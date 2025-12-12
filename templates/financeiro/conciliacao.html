@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Conciliação Bancária - {{ conta.nome }}{% endblock %}
+{% block page_title %}Conciliação Bancária{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bank"></i> {{ conta.nome }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Tipo:</strong> {{ conta.tipo }}</p>
+                        {% if conta.banco %}
+                        <p class="mb-1"><strong>Banco:</strong> {{ conta.banco }}</p>
+                        {% endif %}
+                        {% if conta.agencia and conta.conta %}
+                        <p class="mb-1"><strong>Ag/Conta:</strong> {{ conta.agencia }} / {{ conta.conta }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <div class="alert alert-info mb-0">
+                            <strong>Saldo no Sistema:</strong><br>
+                            <h3 class="mb-0">{{ saldo_sistema|format_currency }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="mb-4">
+                    <i class="bi bi-check2-circle"></i> Realizar Conciliação
+                </h5>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> Compare o saldo calculado pelo sistema com o saldo real do extrato bancário.
+                    Se houver diferença, o sistema criará um lançamento de ajuste automático.
+                </div>
+                
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data_conciliacao" class="form-label">Data da Conciliação *</label>
+                            <input type="date" class="form-control" id="data_conciliacao" name="data_conciliacao" 
+                                   value="{{ datetime.now().strftime('%Y-%m-%d') }}" required>
+                            <small class="text-muted">Data do extrato bancário</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="saldo_extrato" class="form-label">Saldo no Extrato Bancário *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" id="saldo_extrato" name="saldo_extrato" 
+                                       step="0.01" required>
+                            </div>
+                            <small class="text-muted">Digite o saldo exato que aparece no extrato</small>
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="motivo_ajuste" class="form-label">Motivo do Ajuste (se houver diferença)</label>
+                            <textarea class="form-control" id="motivo_ajuste" name="motivo_ajuste" rows="3" 
+                                      placeholder="Ex: Tarifas bancárias não lançadas, rendimentos da poupança, etc.">Ajuste de conciliação bancária</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-calculator"></i> Prévia da Conciliação
+                            </h6>
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Saldo Sistema</small>
+                                    <strong id="preview_sistema">{{ saldo_sistema|format_currency }}</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Saldo Extrato</small>
+                                    <strong id="preview_extrato">R$ 0,00</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Diferença</small>
+                                    <strong id="preview_diferenca" class="text-warning">R$ 0,00</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('financeiro.contas_bancarias') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check2-circle"></i> Conciliar Conta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const saldoSistema = {{ saldo_sistema }};
+    
+    function formatarMoeda(valor) {
+        return 'R$ ' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    
+    document.getElementById('saldo_extrato').addEventListener('input', function() {
+        const saldoExtrato = parseFloat(this.value) || 0;
+        const diferenca = saldoExtrato - saldoSistema;
+        
+        document.getElementById('preview_extrato').textContent = formatarMoeda(saldoExtrato);
+        document.getElementById('preview_diferenca').textContent = formatarMoeda(Math.abs(diferenca));
+        
+        const elementoDiferenca = document.getElementById('preview_diferenca');
+        if (Math.abs(diferenca) < 0.01) {
+            elementoDiferenca.className = 'text-success';
+        } else if (diferenca > 0) {
+            elementoDiferenca.className = 'text-info';
+        } else {
+            elementoDiferenca.className = 'text-danger';
+        }
+    });
+</script>
+{% endblock %}

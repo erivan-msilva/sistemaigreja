@@ -1,0 +1,240 @@
+/**
+ * Sistema de Gestao de Igreja MEVAM
+ * Arquivo: pages/eventos.css
+ * Estilos para o modulo de Eventos
+ */
+
+/* ========================================
+   CARDS DE ESTATISTICAS - ESTILO SAAS
+   ======================================== */
+
+.stat-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-light, #e9ecef);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    border-color: transparent;
+}
+
+/* Barra superior colorida */
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #0d6efd;
+}
+
+.stat-card:nth-child(1)::before { background: #0d6efd; }
+.stat-card:nth-child(2)::before { background: #198754; }
+.stat-card:nth-child(3)::before { background: #dc3545; }
+
+/* Icone do card */
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Cores dos icones */
+.stat-icon.bg-primary {
+    background: rgba(13, 110, 253, 0.1) !important;
+    color: #0d6efd !important;
+}
+
+.stat-icon.bg-success {
+    background: rgba(25, 135, 84, 0.1) !important;
+    color: #198754 !important;
+}
+
+.stat-icon.bg-danger {
+    background: rgba(220, 53, 69, 0.1) !important;
+    color: #dc3545 !important;
+}
+
+.stat-icon.bg-warning {
+    background: rgba(255, 193, 7, 0.1) !important;
+    color: #cc9a06 !important;
+}
+
+.stat-icon.bg-info {
+    background: rgba(13, 202, 240, 0.1) !important;
+    color: #0dcaf0 !important;
+}
+
+/* Remove estilos de gradiente antigos */
+.stat-icon[style*="gradient"] {
+    background: rgba(13, 110, 253, 0.1) !important;
+    color: #0d6efd !important;
+}
+
+/* Valor e label */
+.stat-card h3,
+.stat-card .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary, #1a1d20);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.stat-card p,
+.stat-card .stat-label {
+    font-size: 0.813rem;
+    font-weight: 500;
+    color: var(--text-secondary, #6c757d);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* ========================================
+   TABELA DE EVENTOS
+   ======================================== */
+
+/* Placeholder de data do evento */
+.event-date-placeholder {
+    width: 56px;
+    height: 56px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.event-date-placeholder .day {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a1d20;
+    line-height: 1;
+}
+
+.event-date-placeholder .month {
+    font-size: 0.688rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+/* Imagem do evento na tabela */
+.event-thumbnail {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #e9ecef;
+}
+
+/* ========================================
+   BADGES E TAGS
+   ======================================== */
+
+.badge-categoria {
+    font-size: 0.688rem;
+    font-weight: 500;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: #e9ecef;
+    color: #495057;
+}
+
+.badge-preco {
+    font-size: 0.688rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.badge-preco.gratuito {
+    background: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+.badge-preco.pago {
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+}
+
+/* ========================================
+   BARRA DE PROGRESSO
+   ======================================== */
+
+.progress {
+    height: 6px;
+    background-color: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+/* ========================================
+   FORMULARIO DE EVENTOS
+   ======================================== */
+
+.dropzone-custom {
+    border: 2px dashed #dee2e6;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: #f8f9fa;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.dropzone-custom:hover,
+.dropzone-custom.dragover {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.dropzone-custom i {
+    color: #6c757d;
+}
+
+.dropzone-custom.dragover i {
+    color: #0d6efd;
+}
+
+/* ========================================
+   RESPONSIVO
+   ======================================== */
+
+@media (max-width: 768px) {
+    .stat-card {
+        padding: 1.25rem;
+    }
+    
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.125rem;
+    }
+    
+    .stat-card h3 {
+        font-size: 1.5rem;
+    }
+}

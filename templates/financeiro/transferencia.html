@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Transferência entre Contas - Sistema de Gestão{% endblock %}
+{% block page_title %}Transferência entre Contas{% endblock %}
+
+{% block content %}
+<!-- Cabeçalho -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-arrow-left-right text-success me-2"></i>Transferência entre Contas
+        </h4>
+        <p class="text-muted mb-0">Movimente valores entre suas contas bancárias e carteiras</p>
+    </div>
+    
+    <a href="{{ url_for('financeiro.contas_bancarias') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para Contas
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <form method="POST" id="formTransferencia">
+            <div class="row g-4">
+                <!-- Coluna Principal -->
+                <div class="col-lg-8">
+                    <!-- Card de Transferência Visual -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="row align-items-center">
+                                <!-- Conta Origem -->
+                                <div class="col-md-5">
+                                    <div class="card border-2 border-danger bg-danger bg-opacity-5 h-100">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-danger bg-opacity-10 p-2 rounded-circle me-2">
+                                                    <i class="bi bi-box-arrow-right text-danger"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">DE</small>
+                                                    <span class="fw-semibold text-danger">Conta Origem</span>
+                                                </div>
+                                            </div>
+                                            <select class="form-select" id="conta_origem_id" name="conta_origem_id" required>
+                                                <option value="">Selecione...</option>
+                                                {% for conta in contas %}
+                                                <option value="{{ conta.id }}" data-saldo="{{ conta.saldo_calculado }}" data-tipo="{{ conta.tipo }}">
+                                                    {{ conta.nome }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="mt-2 text-center" id="saldo_origem_container" style="display: none;">
+                                                <small class="text-muted">Saldo disponível:</small>
+                                                <span class="fw-bold text-danger" id="saldo_origem">R$ 0,00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Seta Central -->
+                                <div class="col-md-2 text-center py-3">
+                                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                         style="width: 60px; height: 60px;">
+                                        <i class="bi bi-arrow-right text-success" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted fw-semibold">TRANSFERIR</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Conta Destino -->
+                                <div class="col-md-5">
+                                    <div class="card border-2 border-success bg-success bg-opacity-5 h-100">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-success bg-opacity-10 p-2 rounded-circle me-2">
+                                                    <i class="bi bi-box-arrow-in-right text-success"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">PARA</small>
+                                                    <span class="fw-semibold text-success">Conta Destino</span>
+                                                </div>
+                                            </div>
+                                            <select class="form-select" id="conta_destino_id" name="conta_destino_id" required>
+                                                <option value="">Selecione...</option>
+                                                {% for conta in contas %}
+                                                <option value="{{ conta.id }}" data-tipo="{{ conta.tipo }}">
+                                                    {{ conta.nome }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="mt-2 text-center" id="saldo_destino_container" style="display: none;">
+                                                <small class="text-muted">Tipo:</small>
+                                                <span class="fw-bold text-success" id="tipo_destino">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Alerta de contas iguais -->
+                            <div class="alert alert-danger mt-3 mb-0 d-none" id="alerta_contas_iguais">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <strong>Atenção:</strong> As contas de origem e destino não podem ser iguais!
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Detalhes da Transferência -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-0 pt-4 pb-0">
+                            <h5 class="mb-1 fw-bold">
+                                <i class="bi bi-receipt text-primary me-2"></i>Detalhes da Transferência
+                            </h5>
+                            <p class="text-muted small mb-0">Informações do valor e data</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="valor" class="form-label fw-semibold">Valor da Transferência *</label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-success bg-opacity-10 text-success fw-bold">R$</span>
+                                        <input type="number" class="form-control form-control-lg text-end fw-bold" 
+                                               id="valor" name="valor" 
+                                               step="0.01" min="0.01" 
+                                               placeholder="0,00"
+                                               required>
+                                    </div>
+                                    <div class="form-text text-danger d-none" id="alerta_saldo_insuficiente">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        Valor maior que o saldo disponível
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="data_transferencia" class="form-label fw-semibold">Data da Transferência *</label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light">
+                                            <i class="bi bi-calendar3"></i>
+                                        </span>
+                                        <input type="date" class="form-control form-control-lg" 
+                                               id="data_transferencia" name="data_transferencia" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="observacoes" class="form-label fw-semibold">Observações</label>
+                                    <textarea class="form-control" id="observacoes" name="observacoes" rows="3" 
+                                              placeholder="Ex: Saque para pagamento de despesas, Depósito de ofertas do culto..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Info -->
+                    <div class="card border-0 shadow-sm bg-info bg-opacity-10">
+                        <div class="card-body p-4">
+                            <div class="d-flex">
+                                <div class="bg-info bg-opacity-25 p-2 rounded-circle me-3 align-self-start">
+                                    <i class="bi bi-info-circle text-info"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-2 text-info">Como funciona a transferência?</h6>
+                                    <p class="mb-2 small">O sistema criará automaticamente dois lançamentos:</p>
+                                    <ul class="mb-0 small">
+                                        <li><span class="text-danger fw-semibold">Saída</span> registrada na conta de origem</li>
+                                        <li><span class="text-success fw-semibold">Entrada</span> registrada na conta de destino</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Coluna Lateral -->
+                <div class="col-lg-4">
+                    <!-- Card Resumo -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-0 pt-4 pb-0">
+                            <h5 class="mb-1 fw-bold">
+                                <i class="bi bi-clipboard-check text-warning me-2"></i>Resumo
+                            </h5>
+                            <p class="text-muted small mb-0">Confira antes de confirmar</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3 pb-3 border-bottom">
+                                <small class="text-muted d-block">De:</small>
+                                <span class="fw-semibold" id="resumo_origem">-</span>
+                            </div>
+                            <div class="mb-3 pb-3 border-bottom">
+                                <small class="text-muted d-block">Para:</small>
+                                <span class="fw-semibold" id="resumo_destino">-</span>
+                            </div>
+                            <div class="mb-3 pb-3 border-bottom">
+                                <small class="text-muted d-block">Valor:</small>
+                                <span class="fw-bold fs-4 text-success" id="resumo_valor">R$ 0,00</span>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Data:</small>
+                                <span class="fw-semibold" id="resumo_data">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Exemplos -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 pt-4 pb-0">
+                            <h5 class="mb-1 fw-bold">
+                                <i class="bi bi-lightbulb text-warning me-2"></i>Exemplos
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="bg-warning bg-opacity-10 p-2 rounded me-2">
+                                    <i class="bi bi-cash-stack text-warning small"></i>
+                                </div>
+                                <div>
+                                    <small class="fw-semibold d-block">Saque</small>
+                                    <small class="text-muted">Banco → Caixa</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="bg-success bg-opacity-10 p-2 rounded me-2">
+                                    <i class="bi bi-bank text-success small"></i>
+                                </div>
+                                <div>
+                                    <small class="fw-semibold d-block">Depósito</small>
+                                    <small class="text-muted">Caixa → Banco</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="bg-primary bg-opacity-10 p-2 rounded me-2">
+                                    <i class="bi bi-piggy-bank text-primary small"></i>
+                                </div>
+                                <div>
+                                    <small class="fw-semibold d-block">Reserva</small>
+                                    <small class="text-muted">Corrente → Poupança</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start">
+                                <div class="bg-info bg-opacity-10 p-2 rounded me-2">
+                                    <i class="bi bi-wallet2 text-info small"></i>
+                                </div>
+                                <div>
+                                    <small class="fw-semibold d-block">PIX</small>
+                                    <small class="text-muted">Banco → Carteira Digital</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Barra de Ações -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                        <div class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Transferência segura entre suas contas
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('financeiro.contas_bancarias') }}" class="btn btn-outline-secondary px-4">
+                                <i class="bi bi-x-lg me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success px-4" id="btn_transferir">
+                                <i class="bi bi-check-lg me-1"></i>Realizar Transferência
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contaOrigem = document.getElementById('conta_origem_id');
+    const contaDestino = document.getElementById('conta_destino_id');
+    const valorInput = document.getElementById('valor');
+    const dataInput = document.getElementById('data_transferencia');
+    const alertaContasIguais = document.getElementById('alerta_contas_iguais');
+    const alertaSaldoInsuficiente = document.getElementById('alerta_saldo_insuficiente');
+    const btnTransferir = document.getElementById('btn_transferir');
+    
+    // Resumo
+    const resumoOrigem = document.getElementById('resumo_origem');
+    const resumoDestino = document.getElementById('resumo_destino');
+    const resumoValor = document.getElementById('resumo_valor');
+    const resumoData = document.getElementById('resumo_data');
+    
+    // Saldo origem
+    const saldoOrigemContainer = document.getElementById('saldo_origem_container');
+    const saldoOrigemSpan = document.getElementById('saldo_origem');
+    
+    // Tipo destino
+    const saldoDestinoContainer = document.getElementById('saldo_destino_container');
+    const tipoDestinoSpan = document.getElementById('tipo_destino');
+    
+    let saldoDisponivel = 0;
+    
+    // Definir data atual
+    dataInput.valueAsDate = new Date();
+    atualizarResumoData();
+    
+    // Atualizar conta origem
+    contaOrigem.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        if (option.value) {
+            saldoDisponivel = parseFloat(option.dataset.saldo) || 0;
+            saldoOrigemSpan.textContent = formatarMoeda(saldoDisponivel);
+            saldoOrigemContainer.style.display = 'block';
+            resumoOrigem.textContent = option.text;
+        } else {
+            saldoOrigemContainer.style.display = 'none';
+            resumoOrigem.textContent = '-';
+            saldoDisponivel = 0;
+        }
+        validarContas();
+        validarSaldo();
+    });
+    
+    // Atualizar conta destino
+    contaDestino.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        if (option.value) {
+            tipoDestinoSpan.textContent = option.dataset.tipo;
+            saldoDestinoContainer.style.display = 'block';
+            resumoDestino.textContent = option.text;
+        } else {
+            saldoDestinoContainer.style.display = 'none';
+            resumoDestino.textContent = '-';
+        }
+        validarContas();
+    });
+    
+    // Atualizar valor
+    valorInput.addEventListener('input', function() {
+        const valor = parseFloat(this.value) || 0;
+        resumoValor.textContent = formatarMoeda(valor);
+        validarSaldo();
+    });
+    
+    // Atualizar data
+    dataInput.addEventListener('change', atualizarResumoData);
+    
+    function atualizarResumoData() {
+        if (dataInput.value) {
+            const data = new Date(dataInput.value + 'T00:00:00');
+            resumoData.textContent = data.toLocaleDateString('pt-BR');
+        } else {
+            resumoData.textContent = '-';
+        }
+    }
+    
+    // Validar contas iguais
+    function validarContas() {
+        const origem = contaOrigem.value;
+        const destino = contaDestino.value;
+        
+        if (origem && destino && origem === destino) {
+            alertaContasIguais.classList.remove('d-none');
+            btnTransferir.disabled = true;
+        } else {
+            alertaContasIguais.classList.add('d-none');
+            btnTransferir.disabled = false;
+        }
+    }
+    
+    // Validar saldo
+    function validarSaldo() {
+        const valor = parseFloat(valorInput.value) || 0;
+        
+        if (valor > saldoDisponivel && saldoDisponivel > 0) {
+            alertaSaldoInsuficiente.classList.remove('d-none');
+        } else {
+            alertaSaldoInsuficiente.classList.add('d-none');
+        }
+    }
+    
+    // Formatar moeda
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    
+    // Validação do formulário
+    document.getElementById('formTransferencia').addEventListener('submit', function(e) {
+        const origem = contaOrigem.value;
+        const destino = contaDestino.value;
+        
+        if (origem === destino) {
+            e.preventDefault();
+            alertaContasIguais.classList.remove('d-none');
+            contaDestino.focus();
+        }
+    });
+});
+</script>
+{% endblock %}

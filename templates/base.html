@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ config_igreja.nome }}{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- CSS Customizado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- CSS Personalizado MEVAM - Carregado condicionalmente -->
+    {% if not request.endpoint.endswith('imprimir') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mevam-custom.css') }}">
+    {% endif %}
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet";
+    
+    <!-- CSS SaaS Profissional -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Botão toggle mobile -->
+    <button class="sidebar-toggle d-lg-none" id="sidebarToggle" style="display: none;">
+        <i class="bi bi-list"></i>
+    </button>
+    
+    {% if current_user.is_authenticated %}
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="Logo" class="logo-img">
+                {% else %}
+                <div class="logo-img d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-church" style="font-size: 2rem; color: white;"></i>
+                </div>
+                {% endif %}
+            </div>
+            
+         <!--   <h1 class="brand-title">{{ config_igreja.nome or 'MEVAM' }}</h1>-->
+            <p class="brand-subtitle">Sistema de Gestão</p>
+            
+            <!-- Perfil do usuário -->
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% set nome_completo = current_user.nome_completo or current_user.nome %}
+                    {% set palavras = nome_completo.split() %}
+                    {% set primeira_inicial = palavras[0][0] if palavras|length > 0 else 'U' %}
+                    {% set segunda_inicial = palavras[1][0] if palavras|length > 1 else '' %}
+                    {{ primeira_inicial }}{{ segunda_inicial }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ current_user.nome_completo or current_user.nome }}</div>
+                    <div class="user-role">{{ current_user.perfil }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu de navegação -->
+        <div class="p-0">
+            <div class="nav-section">
+                <h6>Menu Principal</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'membros' in request.endpoint %}active{% endif %}" href="{{ url_for('membros.index') }}">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Membros</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'financeiro' in request.endpoint %}active{% endif %}" 
+                       data-bs-toggle="collapse" href="#financeiroMenu" role="button">
+                        <i class="bi bi-wallet2"></i>
+                        <span>Financeiro</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {% if 'financeiro' in request.endpoint %}show{% endif %}" id="financeiroMenu">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.index') }}">
+                                    <i class="bi bi-list-ul"></i> Lançamentos
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.contas_pagar') }}">
+                                    <i class="bi bi-receipt"></i> Contas a Pagar
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.contas_bancarias') }}">
+                                    <i class="bi bi-bank2"></i> Contas Bancárias
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.fornecedores') }}">
+                                    <i class="bi bi-building"></i> Fornecedores
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.orcamento') }}">
+                                    <i class="bi bi-graph-up-arrow"></i> Orçamento
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('previsao.index') }}">
+                                    <i class="bi bi-calendar-check"></i> Previsão de Gastos
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'eventos' in request.endpoint %}active{% endif %}" href="{{ url_for('eventos.index') }}">
+                        <i class="bi bi-calendar-event-fill"></i>
+                        <span>Eventos</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'relatorios' in request.endpoint %}active{% endif %}" href="{{ url_for('relatorios.index') }}">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+            </ul>
+            
+            {% if current_user.is_admin() %}
+            <div class="nav-section">
+                <h6><i class="bi bi-gear-fill me-2"></i>Administração</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if 'usuarios' in request.endpoint %}active{% endif %}" href="{{ url_for('usuarios.index') }}">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Usuários</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'configuracoes' in request.endpoint %}active{% endif %}" href="{{ url_for('configuracoes.index') }}">
+                        <i class="bi bi-sliders"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+            
+            <div class="nav-section">
+                <h6><i class="bi bi-person-circle me-2"></i>Conta</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.perfil') }}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.logout') }}" style="color: rgba(239, 68, 68, 0.9);">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header superior -->
+    <div class="top-header">
+        <!-- Busca global -->
+        <div class="global-search-container">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-0">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-0" placeholder="Buscar membros, eventos, transações..." id="globalSearchInput">
+                <button class="btn border-0" type="button" id="clearSearch" style="display: none;">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Notificações -->
+        <div class="notification-center">
+            <button class="notification-bell" id="notificationBell">
+                <i class="bi bi-bell-fill"></i>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <main class="main-content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('dashboard.index') }}">
+                        <i class="bi bi-house-door-fill"></i> Início
+                    </a>
+                </li>
+                {% block breadcrumb_items %}{% endblock %}
+            </ol>
+        </nav>
+        
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    {% else %}
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <!-- Scripts customizados -->
+    <script>
+        // Sidebar toggle para mobile
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+        
+        // Animação fade-in para cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in-up');
+                }, index * 100);
+            });
+        });
+        
+        // Auto-hide de alertas
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+
+    <!-- Scripts de Busca Global e Notificações -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // ============= BUSCA GLOBAL =============
+        const searchInput = document.getElementById('globalSearchInput');
+        const clearButton = document.getElementById('clearSearch');
+        let searchTimeout;
+        
+        if (searchInput) {
+            // Evento de digitação no campo de busca
+            searchInput.addEventListener('input', function() {
+                const query = this.value.trim();
+                
+                if (query.length === 0) {
+                    hideSearchResults();
+                    clearButton.style.display = 'none';
+                    return;
+                }
+                
+                if (query.length >= 2) {
+                    clearButton.style.display = 'block';
+                    
+                    // Debounce para evitar muitas chamadas
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        performGlobalSearch(query);
+                    }, 300);
+                }
+            });
+            
+            // Evento do botão limpar
+            if (clearButton) {
+                clearButton.addEventListener('click', function() {
+                    searchInput.value = '';
+                    hideSearchResults();
+                    this.style.display = 'none';
+                    searchInput.focus();
+                });
+            }
+            
+            // Esconder resultados ao clicar fora
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !document.querySelector('.search-results')?.contains(e.target)) {
+                    hideSearchResults();
+                }
+            });
+        }
+        
+        // Função para realizar busca global
+        function performGlobalSearch(query) {
+            fetch(`/api/busca-global?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    showSearchResults(data.results);
+                })
+                .catch(error => {
+                    console.error('Erro na busca:', error);
+                });
+        }
+        
+        // Mostrar resultados da busca
+        function showSearchResults(results) {
+            // Remove resultados anteriores
+            hideSearchResults();
+            
+            if (results.length === 0) {
+                return;
+            }
+            
+            // Cria container de resultados
+            const resultsContainer = document.createElement('div');
+            resultsContainer.className = 'search-results position-absolute bg-white border rounded shadow-lg';
+            resultsContainer.style.cssText = `
+                top: 100%;
+                left: 0;
+                right: 0;
+                max-height: 400px;
+                overflow-y: auto;
+                z-index: 1050;
+                margin-top: 5px;
+            `;
+            
+            results.forEach(result => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'search-result-item p-3 border-bottom';
+                resultItem.style.cursor = 'pointer';
+                resultItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="${result.icone} me-3 text-${result.badge_class.replace('bg-', '')}"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">${result.titulo}</div>
+                            <small class="text-muted">${result.subtitulo || ''}</small>
+                        </div>
+                        <span class="badge ${result.badge_class}">${result.badge}</span>
+                    </div>
+                `;
+                
+                resultItem.addEventListener('click', function() {
+                    window.location.href = result.url;
+                });
+                
+                resultItem.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#f8f9fa';
+                });
+                
+                resultItem.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+                
+                resultsContainer.appendChild(resultItem);
+            });
+            
+            // Adiciona ao DOM
+            const searchContainer = searchInput.closest('.global-search-container');
+            searchContainer.style.position = 'relative';
+            searchContainer.appendChild(resultsContainer);
+        }
+        
+        // Esconder resultados da busca
+        function hideSearchResults() {
+            const existingResults = document.querySelector('.search-results');
+            if (existingResults) {
+                existingResults.remove();
+            }
+        }
+        
+        // ============= NOTIFICAÇÕES =============
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationBadge = document.getElementById('notificationBadge');
+        
+        if (notificationBell) {
+            // Carregar contador inicial
+            loadNotificationCount();
+            
+            // Atualizar contador a cada 30 segundos
+            setInterval(loadNotificationCount, 30000);
+            
+            // Evento do sino
+            notificationBell.addEventListener('click', function() {
+                loadNotificationsPanel();
+            });
+        }
+        
+        // Carregar contador de notificações
+        function loadNotificationCount() {
+            fetch('/api/notificacoes/contador')
+                .then(response => response.json())
+                .then(data => {
+                    updateNotificationBadge(data.nao_lidas);
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar contador:', error);
+                });
+        }
+        
+        // Atualizar badge do sino
+        function updateNotificationBadge(count) {
+            if (count > 0) {
+                notificationBadge.textContent = count > 99 ? '99+' : count;
+                notificationBadge.style.display = 'block';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+        
+        // Carregar painel de notificações
+        function loadNotificationsPanel() {
+            fetch('/api/notificacoes?limite=10')
+                .then(response => response.json())
+                .then(data => {
+                    showNotificationsPanel(data);
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar notificações:', error);
+                });
+        }
+        
+        // Mostrar painel de notificações
+        function showNotificationsPanel(data) {
+            // Remove painel anterior
+            hideNotificationsPanel();
+            
+            const panel = document.createElement('div');
+            panel.id = 'notificationsPanel';
+            panel.className = 'position-fixed bg-white border rounded shadow-lg';
+            panel.style.cssText = `
+                top: 70px;
+                right: 20px;
+                width: 350px;
+                max-height: 500px;
+                z-index: 1050;
+                overflow: hidden;
+            `;
+            
+            let panelHTML = `
+                <div class="p-3 border-bottom bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Notificações</h6>
+                        <div>
+                            <button class="btn btn-sm btn-outline-light me-2" onclick="markAllAsRead()">
+                                <i class="bi bi-check2-all"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-light" onclick="hideNotificationsPanel()">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="notifications-list" style="max-height: 400px; overflow-y: auto;">
+            `;
+            
+            if (data.notificacoes.length === 0) {
+                panelHTML += `
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-bell-slash fs-1 mb-2 d-block"></i>
+                        Nenhuma notificação
+                    </div>
+                `;
+            } else {
+                data.notificacoes.forEach(notif => {
+                    const isRead = notif.lida;
+                    panelHTML += `
+                        <div class="notification-item p-3 border-bottom ${!isRead ? 'bg-light' : ''}" data-id="${notif.id}">
+                            <div class="d-flex">
+                                <i class="${notif.icone || 'bi-bell'} me-3 text-${notif.tipo === 'erro' ? 'danger' : notif.tipo === 'aviso' ? 'warning' : notif.tipo === 'sucesso' ? 'success' : 'primary'}"></i>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold mb-1">${notif.titulo}</div>
+                                    <div class="text-muted small">${notif.mensagem}</div>
+                                    <div class="text-muted small mt-1">
+                                        <i class="bi bi-clock"></i> ${formatNotificationTime(notif.created_at)}
+                                    </div>
+                                </div>
+                                ${!isRead ? '<div class="notification-dot bg-primary rounded-circle" style="width: 8px; height: 8px;"></div>' : ''}
+                            </div>
+                            <div class="mt-2">
+                                ${notif.link ? `<a href="${notif.link}" class="btn btn-sm btn-outline-primary me-2">Ver</a>` : ''}
+                                <button class="btn btn-sm btn-outline-secondary" onclick="markAsRead(${notif.id})">
+                                    ${!isRead ? 'Marcar como lida' : 'Lida'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            panelHTML += '</div>';
+            panel.innerHTML = panelHTML;
+            
+            document.body.appendChild(panel);
+            
+            // Esconder ao clicar fora
+            setTimeout(() => {
+                document.addEventListener('click', function(e) {
+                    if (!panel.contains(e.target) && e.target !== notificationBell) {
+                        hideNotificationsPanel();
+                    }
+                });
+            }, 100);
+        }
+        
+        // Esconder painel de notificações
+        window.hideNotificationsPanel = function() {
+            const panel = document.getElementById('notificationsPanel');
+            if (panel) {
+                panel.remove();
+            }
+        }
+        
+        // Marcar notificação como lida
+        window.markAsRead = function(notifId) {
+            fetch(`/api/notificacoes/${notifId}/marcar-lida`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateNotificationBadge(data.nao_lidas);
+                    loadNotificationsPanel(); // Recarregar painel
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao marcar como lida:', error);
+            });
+        }
+        
+        // Marcar todas como lidas
+        window.markAllAsRead = function() {
+            fetch('/api/notificacoes/marcar-todas-lidas', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateNotificationBadge(0);
+                    loadNotificationsPanel(); // Recarregar painel
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao marcar todas como lidas:', error);
+            });
+        }
+        
+        // Formatar tempo da notificação
+        function formatNotificationTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return 'Agora';
+            if (minutes < 60) return `${minutes}m atrás`;
+            if (hours < 24) return `${hours}h atrás`;
+            if (days < 7) return `${days}d atrás`;
+            return date.toLocaleDateString('pt-BR');
+        }
+        
+    }); // Fim do DOMContentLoaded
+    </script>
+</body>
+</html>

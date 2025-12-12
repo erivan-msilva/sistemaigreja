@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo_relatorio }} - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <!-- Botões de Ação -->
+    <div class="no-print">
+        <div class="action-buttons">
+            <a href="{{ url_for('relatorios.index', aba=tipo_relatorio) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="page-container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="header-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}">
+                {% else %}
+                <div class="logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="header-info">
+                <h1>{{ config_igreja.nome }}</h1>
+                <p>
+                    {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }}<br>{% endif %}
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}{% endif %}
+                </p>
+            </div>
+            <div class="header-meta">
+                <div class="titulo-rel"><i class="bi bi-file-earmark-bar-graph"></i> Relatório</div>
+                <div>Emitido em {{ data_impressao.strftime('%d/%m/%Y') }}</div>
+                <div>às {{ data_impressao.strftime('%H:%M') }}</div>
+            </div>
+        </div>
+        
+        <!-- Título do Documento -->
+        <div class="document-title">
+            <h2><i class="bi bi-{{ icone_relatorio }}"></i> {{ titulo_relatorio }}</h2>
+            <div class="periodo">{{ periodo }}</div>
+        </div>
+        
+        <!-- Conteúdo -->
+        <div class="content">
+            
+            {% if tipo_relatorio == 'financeiro' %}
+            <!-- ========== RELATÓRIO FINANCEIRO ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-piggy-bank"></i> Total Dízimos</div>
+                    <div class="kpi-value text-success">R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-gift"></i> Total Ofertas</div>
+                    <div class="kpi-value">R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-label"><i class="bi bi-receipt"></i> Total Despesas</div>
+                    <div class="kpi-value text-danger">R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card {% if dados.saldo >= 0 %}success{% else %}danger{% endif %}">
+                    <div class="kpi-label"><i class="bi bi-wallet2"></i> Saldo Final</div>
+                    <div class="kpi-value {% if dados.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+            </div>
+            
+            <!-- Tabela Mensal -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-table"></i> Resumo Mensal</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Dízimos</th>
+                            <th class="text-end">Ofertas</th>
+                            <th class="text-end">Despesas</th>
+                            <th class="text-end">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mes in dados.dados_mensais %}
+                        <tr>
+                            <td>{{ mes.nome_mes }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end {% if mes.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(mes.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL ANUAL</strong></td>
+                            <td class="text-end text-success">R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end text-primary">R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end text-danger">R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end {% if dados.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            {% elif tipo_relatorio == 'membros' %}
+            <!-- ========== RELATÓRIO DE MEMBROS ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-people"></i> Total Membros</div>
+                    <div class="kpi-value">{{ dados.total_membros }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-person-check"></i> Ativos</div>
+                    <div class="kpi-value text-success">{{ dados.membros_ativos }}</div>
+                </div>
+                <div class="kpi-card info">
+                    <div class="kpi-label"><i class="bi bi-droplet"></i> Batizados</div>
+                    <div class="kpi-value">{{ dados.batizados }}</div>
+                </div>
+                <div class="kpi-card warning">
+                    <div class="kpi-label"><i class="bi bi-card-heading"></i> Com Carteirinha</div>
+                    <div class="kpi-value">{{ dados.com_carteirinha }}</div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas em Grid -->
+            <div class="stats-grid">
+                <!-- Por Status -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-diagram-3"></i> Por Status</h4>
+                    <div class="stats-item">
+                        <span class="label">Ativos</span>
+                        <span class="value">{{ dados.membros_ativos }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Inativos</span>
+                        <span class="value">{{ dados.membros_inativos }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Afastados</span>
+                        <span class="value">{{ dados.membros_afastados }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Transferidos</span>
+                        <span class="value">{{ dados.membros_transferidos }}</span>
+                    </div>
+                </div>
+                
+                <!-- Por Cargo -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-award"></i> Por Cargo Eclesiástico</h4>
+                    {% for item in dados.por_cargo %}
+                    <div class="stats-item">
+                        <span class="label">{{ item.cargo }}</span>
+                        <span class="value">{{ item.quantidade }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Por Estado Civil -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-heart"></i> Por Estado Civil</h4>
+                    {% for item in dados.por_estado_civil %}
+                    <div class="stats-item">
+                        <span class="label">{{ item.estado }}</span>
+                        <span class="value">{{ item.quantidade }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Por Faixa Etária -->
+            <div class="section avoid-break" style="margin-top: 25px;">
+                <h3 class="section-title"><i class="bi bi-bar-chart"></i> Distribuição por Faixa Etária</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Faixa Etária</th>
+                            <th class="text-end">Quantidade</th>
+                            <th class="text-end">Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.por_faixa_etaria %}
+                        <tr>
+                            <td>{{ item.faixa }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                            <td class="text-end">{{ '{:.1f}'.format((item.quantidade / dados.total_membros * 100) if dados.total_membros > 0 else 0) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Novos Membros por Mês -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-graph-up-arrow"></i> Novos Membros por Mês ({{ ano }})</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Novos Membros</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.novos_por_mes %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL DO ANO</strong></td>
+                            <td class="text-end"><strong>{{ dados.novos_por_mes|sum(attribute='quantidade') }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            {% elif tipo_relatorio == 'eventos' %}
+            <!-- ========== RELATÓRIO DE EVENTOS ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-calendar3"></i> Total Eventos</div>
+                    <div class="kpi-value">{{ dados.total_eventos }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-check-circle"></i> Realizados</div>
+                    <div class="kpi-value text-success">{{ dados.eventos_realizados }}</div>
+                </div>
+                <div class="kpi-card info">
+                    <div class="kpi-label"><i class="bi bi-clock"></i> Futuros</div>
+                    <div class="kpi-value">{{ dados.eventos_futuros }}</div>
+                </div>
+            </div>
+            
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 15px;">
+                <div class="kpi-card warning">
+                    <div class="kpi-label"><i class="bi bi-people"></i> Total Inscrições</div>
+                    <div class="kpi-value">{{ dados.total_inscricoes }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-cash-coin"></i> Total Arrecadado</div>
+                    <div class="kpi-value text-success">R$ {{ '{:,.2f}'.format(dados.total_arrecadado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card secondary">
+                    <div class="kpi-label"><i class="bi bi-percent"></i> Taxa Check-in</div>
+                    <div class="kpi-value">{{ dados.taxa_checkin }}%</div>
+                </div>
+            </div>
+            
+            <!-- Por Categoria -->
+            <div class="section avoid-break" style="margin-top: 25px;">
+                <h3 class="section-title"><i class="bi bi-pie-chart"></i> Eventos por Categoria</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th class="text-end">Quantidade</th>
+                            <th class="text-end">Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.por_categoria %}
+                        {% if item.quantidade > 0 %}
+                        <tr>
+                            <td>{{ item.categoria }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                            <td class="text-end">{{ '{:.1f}'.format((item.quantidade / dados.total_eventos * 100) if dados.total_eventos > 0 else 0) }}%</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Eventos por Mês -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-bar-chart"></i> Eventos por Mês</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Quantidade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.eventos_por_mes %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL DO ANO</strong></td>
+                            <td class="text-end"><strong>{{ dados.total_eventos }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <!-- Top Eventos -->
+            {% if dados.top_eventos %}
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-trophy"></i> Top 5 Eventos com Mais Inscrições</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Evento</th>
+                            <th class="text-end">Inscrições</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evento in dados.top_eventos %}
+                        <tr>
+                            <td><strong>{{ loop.index }}º</strong></td>
+                            <td>{{ evento.titulo }}</td>
+                            <td class="text-end"><strong>{{ evento.inscricoes }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            {% endif %}
+            
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <div class="footer-left">
+                <i class="bi bi-geo-alt"></i>{{ config_igreja.endereco }}
+                {% if config_igreja.telefone %} | <i class="bi bi-telephone"></i>{{ config_igreja.telefone }}{% endif %}
+                {% if config_igreja.email %} | <i class="bi bi-envelope"></i>{{ config_igreja.email }}{% endif %}
+            </div>
+            <div class="footer-right">
+                Relatório gerado pelo Sistema de Gestão<br>
+                {{ data_impressao.strftime('%d/%m/%Y às %H:%M') }}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-print se solicitado via URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === '1') {
+            window.onload = function() {
+                window.print();
+            };
+        }
+    </script>
+</body>
+</html>

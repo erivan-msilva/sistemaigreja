@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ config_igreja.nome }}{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS SaaS Profissional -->
+    <style>
+        :root {
+            /* Cores Principais - Paleta Sóbria */
+            --sidebar-bg: #212529;
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-text-hover: #ffffff;
+            --menu-active-bg: #0d6efd;
+            --menu-active-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+            
+            --page-bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-primary: #1a1d20;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            
+            --border-light: #e9ecef;
+            --border-medium: #dee2e6;
+            
+            /* Sombras Profissionais */
+            --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            
+            /* Layout */
+            --sidebar-width: 260px;
+            --header-height: 72px;
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            
+            /* Transições */
+            --transition-fast: 0.15s ease;
+            --transition-base: 0.2s ease;
+            --transition-slow: 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--page-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ========== SIDEBAR SÓBRIA ========== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1050;
+            box-shadow: var(--shadow-lg);
+            transition: transform var(--transition-base);
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Header da Sidebar */
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+        
+        .brand-logo {
+            margin-bottom: 1rem;
+        }
+        
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius);
+            object-fit: cover;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .brand-title {
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0.75rem 0 0.25rem;
+            letter-spacing: -0.3px;
+        }
+        
+        .brand-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.75rem;
+            font-weight: 400;
+        }
+        
+        /* Perfil do Usuário */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            transition: background var(--transition-fast);
+        }
+        
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+        
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .user-name {
+            color: #ffffff;
+            font-size: 0.813rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+        
+        .user-role {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.688rem;
+            line-height: 1.2;
+        }
+        
+        /* Seções do Menu */
+        .sidebar .nav-section {
+            padding: 1.25rem 1rem 0.5rem;
+        }
+        
+        .sidebar .nav-section h6 {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.688rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 0;
+        }
+        
+        /* Links de Navegação */
+        .sidebar .nav-link {
+            color: var(--sidebar-text);
+            padding: 0.75rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-fast);
+            position: relative;
+            border: 1px solid transparent;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--sidebar-text-hover);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+        
+        .sidebar .nav-link.active {
+            color: #ffffff;
+            background-color: var(--menu-active-bg);
+            box-shadow: var(--menu-active-shadow);
+            font-weight: 600;
+        }
+        
+        .sidebar .nav-link.active:hover {
+            transform: translateX(2px);
+        }
+        
+        .sidebar .nav-link i {
+            font-size: 1.125rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .nav-badge {
+            background: #dc3545;
+            color: #ffffff;
+            font-size: 0.625rem;
+            padding: 0.188rem 0.438rem;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: 600;
+            line-height: 1;
+        }
+        
+        /* Submenu */
+        .sidebar .collapse .nav-link {
+            margin-left: 1.5rem;
+            padding: 0.625rem 1rem;
+            font-size: 0.813rem;
+            font-weight: 400;
+        }
+        
+        /* ========== HEADER SUPERIOR ========== */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--header-height);
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-xs);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            gap: 1.5rem;
+        }
+        
+        /* ========== CONTEÚDO PRINCIPAL ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--header-height));
+        }
+        
+        /* ========== CARDS PROFISSIONAIS ========== */
+        .card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+            transition: all var(--transition-base);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Cards de Estatísticas */
+        .stat-card {
+            position: relative;
+            overflow: visible;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #0d6efd;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+        }
+        
+        .stat-card.success::before { background: #198754; }
+        .stat-card.warning::before { background: #ffc107; }
+        .stat-card.danger::before { background: #dc3545; }
+        .stat-card.info::before { background: #0dcaf0; }
+        
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.813rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .stat-icon {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            opacity: 0.15;
+        }
+        
+        /* ========== BOTÕES MODERNOS ========== */
+        .btn {
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            padding: 0.625rem 1.25rem;
+            border: none;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-xs);
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            color: #ffffff;
+        }
+        
+        .btn-success {
+            background-color: #198754;
+            color: #ffffff;
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            color: #000000;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+        
+        .btn-outline-primary {
+            border: 1px solid #0d6efd;
+            color: #0d6efd;
+            background: transparent;
+            box-shadow: none;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+        
+        /* ========== BADGES ========== */
+        .badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            line-height: 1;
+        }
+        
+        /* ========== TABELAS ========== */
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid var(--border-medium);
+            font-weight: 600;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            padding: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .table tbody td {
+            padding: 0.875rem 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+        
+        .table tbody tr {
+            transition: background-color var(--transition-fast);
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* ========== BUSCA GLOBAL ========== */
+        .global-search-container {
+            flex: 1;
+            max-width: 500px;
+        }
+        
+        .global-search-container .input-group {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background: #f8f9fa;
+            border: 1px solid var(--border-light);
+            transition: all var(--transition-fast);
+        }
+        
+        .global-search-container .input-group:focus-within {
+            background: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+        
+        .global-search-container .form-control {
+            border: none;
+            background: transparent;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .global-search-container .form-control:focus {
+            box-shadow: none;
+        }
+        
+        .global-search-container .input-group-text {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        
+        /* ========== NOTIFICAÇÕES ========== */
+        .notification-bell {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--border-radius);
+            background: #f8f9fa;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+        
+        .notification-bell:hover {
+            background: #0d6efd;
+            color: #ffffff;
+            border-color: #0d6efd;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #dc3545;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 0.188rem 0.438rem;
+            font-size: 0.625rem;
+            font-weight: 700;
+            border: 2px solid var(--card-bg);
+            line-height: 1;
+        }
+        
+        /* ========== BREADCRUMB ========== */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        
+        .breadcrumb-item a:hover {
+            color: #0d6efd;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        /* ========== ALERTAS ========== */
+        .alert {
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border-left: 3px solid;
+            box-shadow: var(--shadow-xs);
+        }
+        
+        .alert-primary { border-left-color: #0d6efd; background: rgba(13, 110, 253, 0.08); color: #084298; }
+        .alert-success { border-left-color: #198754; background: rgba(25, 135, 84, 0.08); color: #0f5132; }
+        .alert-warning { border-left-color: #ffc107; background: rgba(255, 193, 7, 0.08); color: #997404; }
+        .alert-danger { border-left-color: #dc3545; background: rgba(220, 53, 69, 0.08); color: #842029; }
+        .alert-info { border-left-color: #0dcaf0; background: rgba(13, 202, 240, 0.08); color: #055160; }
+        
+        /* ========== FORMULÁRIOS ========== */
+        .form-control,
+        .form-select {
+            border: 1px solid var(--border-medium);
+            border-radius: var(--border-radius);
+            padding: 0.625rem 0.875rem;
+            font-size: 0.875rem;
+            transition: all var(--transition-fast);
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .page-title i {
+            color: #0d6efd;
+        }
+        
+        /* ========== MODAL ========== */
+        .modal-content {
+            border: none;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid var(--border-light);
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid var(--border-light);
+            padding: 1.25rem 1.5rem;
+        }
+        
+        /* ========== MODAIS PROFISSIONAIS ========== */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.5rem 2rem;
+            position: relative;
+        }
+        
+        .modal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0d6efd 0%, #0a58ca 100%);
+        }
+        
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .modal-title i {
+            font-size: 1.5rem;
+            color: #0d6efd;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+            color: var(--text-primary);
+        }
+        
+        .modal-footer {
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            padding: 1.25rem 2rem;
+            gap: 0.75rem;
+        }
+        
+        /* Botão de fechar customizado */
+        .btn-close {
+            background: transparent;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            opacity: 0.6;
+        }
+        
+        .btn-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+        
+        /* Modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(2px);
+        }
+        
+        .modal-backdrop.show {
+            opacity: 0.7;
+        }
+        
+        /* Animação de entrada do modal */
+        .modal.fade .modal-dialog {
+            transform: scale(0.9) translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modal.show .modal-dialog {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        
+        /* Tamanhos de modal */
+        .modal-sm {
+            max-width: 400px;
+        }
+        
+        .modal-lg {
+            max-width: 900px;
+        }
+        
+        .modal-xl {
+            max-width: 1200px;
+        }
+        
+        /* Modal de confirmação (danger) */
+        .modal-danger .modal-header::before {
+            background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .modal-danger .modal-title i {
+            color: #dc3545;
+        }
+        
+        /* Modal de sucesso */
+        .modal-success .modal-header::before {
+            background: linear-gradient(90deg, #198754 0%, #157347 100%);
+        }
+        
+        .modal-success .modal-title i {
+            color: #198754;
+        }
+        
+        /* Modal de aviso */
+        .modal-warning .modal-header::before {
+            background: linear-gradient(90deg, #ffc107 0%, #e0a800 100%);
+        }
+        
+        .modal-warning .modal-title i {
+            color: #ffc107;
+        }
+        
+        /* Formulários dentro do modal */
+        .modal-body .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .modal-body .form-control,
+        .modal-body .form-select {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.875rem;
+            transition: all var(--transition-fast);
+        }
+        
+        .modal-body .form-control:focus,
+        .modal-body .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+        
+        /* Input groups no modal */
+        .modal-body .input-group-text {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-right: none;
+            color: #6c757d;
+            min-width: 45px;
+            justify-content: center;
+        }
+        
+        .modal-body .input-group .form-control {
+            border-left: none;
+        }
+        
+        .modal-body .input-group:focus-within .input-group-text {
+            border-color: #0d6efd;
+            background: rgba(13, 110, 253, 0.05);
+            color: #0d6efd;
+        }
+        
+        .modal-body .input-group:focus-within .form-control {
+            border-color: #0d6efd;
+        }
+        
+        /* Alertas dentro do modal */
+        .modal-body .alert {
+            border-radius: 8px;
+            border: none;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-body .alert-info {
+            background: rgba(13, 202, 240, 0.1);
+            color: #055160;
+            border-left: 3px solid #0dcaf0;
+        }
+        
+        .modal-body .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #664d03;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .modal-body .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: #842029;
+            border-left: 3px solid #dc3545;
+        }
+        
+        /* Lista de informações no modal */
+        .modal-info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .modal-info-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .modal-info-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .modal-info-list li i {
+            color: #0d6efd;
+            font-size: 1.125rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .modal-info-list .label {
+            font-weight: 500;
+            color: #6c757d;
+            min-width: 120px;
+        }
+        
+        .modal-info-list .value {
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        /* Botões no modal */
+        .modal-footer .btn {
+            padding: 0.625rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all var(--transition-fast);
+        }
+        
+        .modal-footer .btn-primary {
+            background: #0d6efd;
+            border: none;
+            box-shadow: 0 2px 4px rgba(13, 110, 253, 0.2);
+        }
+        
+        .modal-footer .btn-primary:hover {
+            background: #0b5ed7;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+        }
+        
+        .modal-footer .btn-secondary {
+            background: #6c757d;
+            border: none;
+        }
+        
+        .modal-footer .btn-secondary:hover {
+            background: #5c636a;
+        }
+        
+        .modal-footer .btn-danger {
+            background: #dc3545;
+            border: none;
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+        }
+        
+        .modal-footer .btn-danger:hover {
+            background: #bb2d3b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+        
+        /* Modal responsivo */
+        @media (max-width: 576px) {
+            .modal-dialog {
+                margin: 0.5rem;
+            }
+            
+            .modal-header {
+                padding: 1.25rem 1.5rem;
+            }
+            
+            .modal-body {
+                padding: 1.5rem;
+            }
+            
+            .modal-footer {
+                padding: 1rem 1.5rem;
+                flex-direction: column-reverse;
+            }
+            
+            .modal-footer .btn {
+                width: 100%;
+                margin: 0;
+            }
+            
+            .modal-footer .btn:not(:last-child) {
+                margin-top: 0.75rem;
+            }
+        }
+        
+        /* ========== MODAL DE CONFIRMAÇÃO CUSTOMIZADO ========== */
+        .modal-confirm-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+        
+        .modal-confirm-icon.danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .modal-confirm-icon.warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        .modal-confirm-icon.success {
+            background: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+        
+        .modal-confirm-icon.info {
+            background: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+        
+        .modal-confirm-message {
+            text-align: center;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+        
+        .modal-confirm-details {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+        
+        /* ========== SCROLLBAR PERSONALIZADA NO MODAL ========== */
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .modal-body::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Botão toggle mobile -->
+    <button class="sidebar-toggle d-lg-none" id="sidebarToggle" style="display: none;">
+        <i class="bi bi-list"></i>
+    </button>
+    
+    {% if current_user.is_authenticated %}
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="Logo" class="logo-img">
+                {% else %}
+                <div class="logo-img d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-church" style="font-size: 2rem; color: white;"></i>
+                </div>
+                {% endif %}
+            </div>
+            
+            <h1 class="brand-title">{{ config_igreja.nome or 'MEVAM' }}</h1>
+            <p class="brand-subtitle">Sistema de Gestão</p>
+            
+            <!-- Perfil do usuário -->
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% set nome_completo = current_user.nome_completo or current_user.nome %}
+                    {% set palavras = nome_completo.split() %}
+                    {% set primeira_inicial = palavras[0][0] if palavras|length > 0 else 'U' %}
+                    {% set segunda_inicial = palavras[1][0] if palavras|length > 1 else '' %}
+                    {{ primeira_inicial }}{{ segunda_inicial }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ current_user.nome_completo or current_user.nome }}</div>
+                    <div class="user-role">{{ current_user.perfil }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu de navegação -->
+        <div class="p-0">
+            <div class="nav-section">
+                <h6>Menu Principal</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'membros' in request.endpoint %}active{% endif %}" href="{{ url_for('membros.index') }}">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Membros</span>
+                        <span class="nav-badge">{{ total_membros or '0' }}</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'financeiro' in request.endpoint %}active{% endif %}" 
+                       data-bs-toggle="collapse" href="#financeiroMenu" role="button">
+                        <i class="bi bi-wallet2"></i>
+                        <span>Financeiro</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {% if 'financeiro' in request.endpoint %}show{% endif %}" id="financeiroMenu">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.index') }}">
+                                    <i class="bi bi-list-ul"></i> Lançamentos
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.contas_bancarias') }}">
+                                    <i class="bi bi-bank2"></i> Contas Bancárias
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('financeiro.orcamento') }}">
+                                    <i class="bi bi-graph-up-arrow"></i> Orçamento
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'eventos' in request.endpoint %}active{% endif %}" href="{{ url_for('eventos.index') }}">
+                        <i class="bi bi-calendar-event-fill"></i>
+                        <span>Eventos</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'relatorios' in request.endpoint %}active{% endif %}" href="{{ url_for('relatorios.index') }}">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+            </ul>
+            
+            {% if current_user.is_admin() %}
+            <div class="nav-section">
+                <h6><i class="bi bi-gear-fill me-2"></i>Administração</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if 'usuarios' in request.endpoint %}active{% endif %}" href="{{ url_for('usuarios.index') }}">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Usuários</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'configuracoes' in request.endpoint %}active{% endif %}" href="{{ url_for('configuracoes.index') }}">
+                        <i class="bi bi-sliders"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+            
+            <div class="nav-section">
+                <h6><i class="bi bi-person-circle me-2"></i>Conta</h6>
+            </div>
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.perfil') }}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.logout') }}" style="color: rgba(239, 68, 68, 0.9);">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header superior -->
+    <div class="top-header">
+        <!-- Busca global -->
+        <div class="global-search-container">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-0">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-0" placeholder="Buscar membros, eventos, transações..." id="globalSearchInput">
+                <button class="btn border-0" type="button" id="clearSearch" style="display: none;">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Notificações -->
+        <div class="notification-center">
+            <button class="notification-bell" id="notificationBell">
+                <i class="bi bi-bell-fill"></i>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <main class="main-content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('dashboard.index') }}">
+                        <i class="bi bi-house-door-fill"></i> Início
+                    </a>
+                </li>
+                {% block breadcrumb_items %}{% endblock %}
+            </ol>
+        </nav>
+        
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    {% else %}
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <!-- Scripts customizados -->
+    <script>
+        // Sidebar toggle para mobile
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+        
+        // Animação fade-in para cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in-up');
+                }, index * 100);
+            });
+        });
+        
+        // Auto-hide de alertas
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

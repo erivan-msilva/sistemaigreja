@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo {{ registro.numero_recibo or registro.id }} - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ========== RESET E BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #212529;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        /* ========== CONFIGURAÇÕES DE IMPRESSÃO A4 ========== */
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .recibo-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-inside: avoid;
+            }
+            
+            .segunda-via {
+                page-break-before: avoid;
+            }
+        }
+        
+        /* ========== BOTÕES DE AÇÃO ========== */
+        .no-print {
+            max-width: 700px;
+            margin: 0 auto 25px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #0d6efd;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0b5ed7;
+        }
+        
+        .btn-success {
+            background: #198754;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #157347;
+        }
+        
+        .btn-outline-secondary {
+            background: white;
+            color: #6c757d;
+            border: 1px solid #6c757d;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            background: white;
+            color: #0d6efd;
+            border: 1px solid #0d6efd;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #0d6efd;
+            color: white;
+        }
+        
+        .agradecimento-status {
+            margin-top: 15px;
+            padding: 12px;
+            background: #d1e7dd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: #0f5132;
+        }
+        
+        /* ========== CONTAINER DO RECIBO ========== */
+        .recibo-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* ========== CABEÇALHO DA IGREJA ========== */
+        .header-igreja {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .logo-container {
+            flex-shrink: 0;
+        }
+        
+        .logo-igreja {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+        }
+        
+        .logo-placeholder {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .info-igreja {
+            flex: 1;
+        }
+        
+        .nome-igreja {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dados-igreja {
+            font-size: 11px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        /* ========== TÍTULO DO DOCUMENTO ========== */
+        .titulo-documento {
+            text-align: center;
+            padding: 15px 30px;
+            background: #198754;
+            color: white;
+        }
+        
+        .titulo-documento h1 {
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        
+        .titulo-documento .numero-recibo {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+        
+        /* ========== CORPO DO RECIBO ========== */
+        .corpo-recibo {
+            padding: 30px;
+        }
+        
+        /* Valor em Destaque */
+        .valor-destaque {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .valor-label {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+        
+        .valor-principal {
+            font-size: 42px;
+            font-weight: 700;
+            color: #198754;
+            line-height: 1;
+        }
+        
+        .valor-extenso {
+            font-size: 12px;
+            color: #495057;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        /* Card do Contribuinte */
+        .contribuinte-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #198754;
+        }
+        
+        .contribuinte-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .contribuinte-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .contribuinte-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+            margin: 0 0 3px 0;
+        }
+        
+        .contribuinte-info p {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        /* Tabela de Detalhes */
+        .detalhes-section {
+            margin-bottom: 25px;
+        }
+        
+        .detalhes-section h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .detalhes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .detalhe-item {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #0d6efd;
+        }
+        
+        .detalhe-item.full-width {
+            grid-column: span 2;
+        }
+        
+        .detalhe-label {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        
+        .detalhe-valor {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #198754;
+            color: white;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .status-badge.pendente {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .status-badge.cancelado {
+            background: #dc3545;
+        }
+        
+        /* Versículo */
+        .versiculo-section {
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 25px;
+        }
+        
+        .versiculo-texto {
+            font-size: 13px;
+            font-style: italic;
+            color: #495057;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        
+        .versiculo-ref {
+            font-size: 12px;
+            font-weight: 600;
+            color: #856404;
+        }
+        
+        /* Área de Assinaturas */
+        .assinaturas-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 40px;
+            padding-top: 20px;
+        }
+        
+        .assinatura-item {
+            text-align: center;
+        }
+        
+        .linha-assinatura {
+            border-top: 1px solid #212529;
+            padding-top: 8px;
+            margin-top: 50px;
+        }
+        
+        .assinatura-label {
+            font-size: 11px;
+            color: #495057;
+        }
+        
+        /* ========== RODAPÉ DO RECIBO ========== */
+        .rodape-recibo {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .rodape-info {
+            font-size: 10px;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+        
+        .rodape-info i {
+            margin-right: 5px;
+            color: #198754;
+        }
+        
+        .emissao-info {
+            font-size: 9px;
+            color: #adb5bd;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #dee2e6;
+        }
+        
+        /* ========== SEGUNDA VIA ========== */
+        .divisor-recorte {
+            border: none;
+            border-top: 2px dashed #dee2e6;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .divisor-recorte::before {
+            content: "✂ Recorte aqui - Via do Contribuinte";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5f5f5;
+            padding: 0 15px;
+            font-size: 10px;
+            color: #adb5bd;
+        }
+        
+        @media print {
+            .divisor-recorte::before {
+                background: white;
+            }
+        }
+        
+        .segunda-via {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .segunda-via .header-compacto {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .segunda-via .header-compacto .logo-mini {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: white;
+            padding: 3px;
+        }
+        
+        .segunda-via .header-compacto .logo-mini-placeholder {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .segunda-via .header-compacto .info-mini {
+            flex: 1;
+            margin-left: 15px;
+        }
+        
+        .segunda-via .header-compacto .nome-mini {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .segunda-via .header-compacto .titulo-mini {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        
+        .segunda-via .header-compacto .numero-mini {
+            text-align: right;
+        }
+        
+        .segunda-via .header-compacto .numero-mini span {
+            display: block;
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        
+        .segunda-via .header-compacto .numero-mini strong {
+            font-size: 14px;
+        }
+        
+        .segunda-via .corpo-compacto {
+            padding: 20px 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .segunda-via .dados-contribuinte {
+            border-right: 1px solid #dee2e6;
+            padding-right: 20px;
+        }
+        
+        .segunda-via .dados-contribuinte h4,
+        .segunda-via .dados-pagamento h4 {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .segunda-via .valor-via {
+            font-size: 24px;
+            font-weight: 700;
+            color: #198754;
+            margin-bottom: 5px;
+        }
+        
+        .segunda-via .info-linha {
+            font-size: 11px;
+            color: #495057;
+            margin-bottom: 3px;
+        }
+        
+        .segunda-via .rodape-compacto {
+            background: #f8f9fa;
+            padding: 10px 25px;
+            font-size: 9px;
+            color: #6c757d;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botões de Ação (não aparecem na impressão) -->
+    <div class="no-print">
+        <div class="action-buttons">
+            <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            {% if registro.membro and (registro.membro.whatsapp or registro.membro.telefone) %}
+            <button onclick="enviarAgradecimento({{ registro.id }})" class="btn btn-success">
+                <i class="bi bi-whatsapp"></i> Enviar Agradecimento
+            </button>
+            {% endif %}
+            <button onclick="compartilhar()" class="btn btn-outline-primary">
+                <i class="bi bi-share"></i> Compartilhar
+            </button>
+        </div>
+        
+        {% if registro.agradecimento_enviado %}
+        <div class="agradecimento-status">
+            <i class="bi bi-check-circle-fill"></i>
+            Agradecimento enviado via {{ registro.agradecimento_tipo|capitalize if registro.agradecimento_tipo else 'mensagem' }} 
+            em {{ registro.agradecimento_enviado_em.strftime('%d/%m/%Y às %H:%M') if registro.agradecimento_enviado_em else 'data não registrada' }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ========== RECIBO PRINCIPAL (Via da Igreja) ========== -->
+    <div class="recibo-container">
+        <!-- Cabeçalho da Igreja -->
+        <div class="header-igreja">
+            <div class="logo-container">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}" class="logo-igreja">
+                {% else %}
+                <div class="logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="info-igreja">
+                <div class="nome-igreja">{{ config_igreja.nome }}</div>
+                <div class="dados-igreja">
+                    {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }}<br>{% endif %}
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}<br>{% endif %}
+                    {% if config_igreja.telefone %}Tel: {{ config_igreja.telefone }}{% endif %}
+                    {% if config_igreja.email %} | {{ config_igreja.email }}{% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Título do Documento -->
+        <div class="titulo-documento">
+            <h1><i class="bi bi-receipt"></i> Recibo de {{ tipo_documento }}</h1>
+            <div class="numero-recibo">Nº {{ registro.numero_recibo or ('REC-' ~ registro.id) }}</div>
+        </div>
+        
+        <!-- Corpo do Recibo -->
+        <div class="corpo-recibo">
+            <!-- Valor em Destaque -->
+            <div class="valor-destaque">
+                <div class="valor-label">Valor Recebido</div>
+                <div class="valor-principal">R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                {% if valor_extenso %}
+                <div class="valor-extenso">({{ valor_extenso }})</div>
+                {% endif %}
+            </div>
+            
+            <!-- Contribuinte -->
+            {% if registro.membro %}
+            <div class="contribuinte-section">
+                <div class="contribuinte-header">
+                    <div class="contribuinte-avatar">
+                        {{ registro.membro.nome_completo[:2].upper() }}
+                    </div>
+                    <div class="contribuinte-info">
+                        <h3>{{ registro.membro.nome_completo }}</h3>
+                        <p><i class="bi bi-person-check"></i> Contribuinte</p>
+                    </div>
+                </div>
+            </div>
+            {% elif registro.descricao %}
+            <div class="contribuinte-section">
+                <div class="contribuinte-header">
+                    <div class="contribuinte-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="contribuinte-info">
+                        <h3>{{ registro.descricao }}</h3>
+                        <p><i class="bi bi-info-circle"></i> Identificação</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Detalhes do Recibo -->
+            <div class="detalhes-section">
+                <h4><i class="bi bi-list-check"></i> Detalhes do Recibo</h4>
+                <div class="detalhes-grid">
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-calendar3"></i> Data</div>
+                        <div class="detalhe-valor">{{ registro.data_registro.strftime('%d/%m/%Y') }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-tag"></i> Tipo</div>
+                        <div class="detalhe-valor">{{ tipo_documento }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-credit-card"></i> Forma de Pagamento</div>
+                        <div class="detalhe-valor">{{ registro.forma_pagamento or 'Não informado' }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-check-circle"></i> Status</div>
+                        <div class="detalhe-valor">
+                            <span class="status-badge {% if registro.status == 'Pendente' %}pendente{% elif registro.status == 'Cancelado' %}cancelado{% endif %}">
+                                {{ registro.status }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if registro.conta_bancaria %}
+                    <div class="detalhe-item full-width">
+                        <div class="detalhe-label"><i class="bi bi-bank"></i> Conta</div>
+                        <div class="detalhe-valor">{{ registro.conta_bancaria.banco }} - {{ registro.conta_bancaria.tipo_conta }}</div>
+                    </div>
+                    {% endif %}
+                    {% if registro.observacoes %}
+                    <div class="detalhe-item full-width">
+                        <div class="detalhe-label"><i class="bi bi-chat-text"></i> Observações</div>
+                        <div class="detalhe-valor">{{ registro.observacoes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Versículo -->
+            <div class="versiculo-section">
+                <div class="versiculo-texto">
+                    "Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."
+                </div>
+                <div class="versiculo-ref">2 Coríntios 9:7</div>
+            </div>
+            
+            <!-- Assinaturas -->
+            <div class="assinaturas-section">
+                <div class="assinatura-item">
+                    <div class="linha-assinatura">
+                        <div class="assinatura-label">Tesoureiro(a)</div>
+                    </div>
+                </div>
+                <div class="assinatura-item">
+                    <div class="linha-assinatura">
+                        <div class="assinatura-label">Contribuinte</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="rodape-recibo">
+            <div class="rodape-info">
+                <i class="bi bi-geo-alt-fill"></i>{{ config_igreja.endereco }}
+            </div>
+            <div class="rodape-info">
+                {% if config_igreja.telefone %}<i class="bi bi-telephone-fill"></i>{{ config_igreja.telefone }}{% endif %}
+                {% if config_igreja.email %} | <i class="bi bi-envelope-fill"></i>{{ config_igreja.email }}{% endif %}
+                {% if config_igreja.site %} | <i class="bi bi-globe"></i>{{ config_igreja.site }}{% endif %}
+            </div>
+            <div class="emissao-info">
+                Documento emitido em {{ data_impressao.strftime('%d/%m/%Y às %H:%M') }} | Via da Igreja
+            </div>
+        </div>
+    </div>
+    
+    <!-- Divisor para Recorte -->
+    <hr class="divisor-recorte">
+    
+    <!-- ========== SEGUNDA VIA (Via do Contribuinte) ========== -->
+    <div class="segunda-via">
+        <!-- Cabeçalho Compacto -->
+        <div class="header-compacto">
+            <div style="display: flex; align-items: center;">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}" class="logo-mini">
+                {% else %}
+                <div class="logo-mini-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+                <div class="info-mini">
+                    <div class="nome-mini">{{ config_igreja.nome }}</div>
+                    <div class="titulo-mini">Recibo de {{ tipo_documento }}</div>
+                </div>
+            </div>
+            <div class="numero-mini">
+                <span>Nº</span>
+                <strong>{{ registro.numero_recibo or ('REC-' ~ registro.id) }}</strong>
+            </div>
+        </div>
+        
+        <!-- Corpo Compacto -->
+        <div class="corpo-compacto">
+            <div class="dados-contribuinte">
+                <h4>Contribuinte</h4>
+                <div class="info-linha"><strong>{{ registro.membro.nome_completo if registro.membro else (registro.descricao or 'Não identificado') }}</strong></div>
+                <div class="info-linha">Data: {{ registro.data_registro.strftime('%d/%m/%Y') }}</div>
+                <div class="info-linha">Forma: {{ registro.forma_pagamento or 'Não informado' }}</div>
+            </div>
+            <div class="dados-pagamento">
+                <h4>Valor</h4>
+                <div class="valor-via">R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                <div class="info-linha">Tipo: {{ tipo_documento }}</div>
+                <div class="info-linha">Status: {{ registro.status }}</div>
+            </div>
+        </div>
+        
+        <!-- Rodapé Compacto -->
+        <div class="rodape-compacto">
+            {{ config_igreja.nome }} | {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }} | {% endif %}Emitido em {{ data_impressao.strftime('%d/%m/%Y') }} | Via do Contribuinte
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enviar agradecimento via WhatsApp
+        async function enviarAgradecimento(id) {
+            try {
+                const response = await fetch(`/financeiro/comprovante/${id}/enviar-whatsapp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.open(data.link_whatsapp, '_blank');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    alert(data.error || 'Erro ao preparar agradecimento');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // Compartilhar
+        function compartilhar() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Recibo de {{ tipo_documento }}',
+                    text: 'Recibo de contribuição - {{ config_igreja.nome }}',
+                    url: window.location.href
+                }).catch(err => console.log('Erro ao compartilhar:', err));
+            } else {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copiado para a área de transferência!');
+                });
+            }
+        }
+        
+        // Auto-print se solicitado via URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === '1') {
+            window.onload = function() {
+                window.print();
+            };
+        }
+    </script>
+</body>
+</html>

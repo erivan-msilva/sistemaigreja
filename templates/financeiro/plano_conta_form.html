@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if conta else 'Nova' }} Conta - Plano de Contas{% endblock %}
+{% block page_title %}{{ 'Editar' if conta else 'Nova' }} Conta no Plano de Contas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Estrutura de Códigos:</strong>
+                    Use o formato hierárquico (ex: 2.1.05). Nível 1 = Grupo (ex: 2), Nível 2 = Subgrupo (ex: 2.1), Nível 3 = Conta (ex: 2.1.05).
+                    Apenas contas de nível 3 devem aceitar lançamentos.
+                </div>
+                
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="codigo" class="form-label">Código *</label>
+                            <input type="text" class="form-control" id="codigo" name="codigo" 
+                                   value="{{ conta.codigo if conta }}" required
+                                   placeholder="Ex: 2.1.05">
+                            <small class="text-muted">Formato: X.Y.ZZ</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Nome da Conta *</label>
+                            <input type="text" class="form-control" id="nome" name="nome" 
+                                   value="{{ conta.nome if conta }}" required
+                                   placeholder="Ex: Energia Elétrica">
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="tipo" class="form-label">Tipo *</label>
+                            <select class="form-select" id="tipo" name="tipo" required>
+                                <option value="Receita" {% if conta and conta.tipo == 'Receita' %}selected{% endif %}>
+                                    Receita
+                                </option>
+                                <option value="Despesa" {% if conta and conta.tipo == 'Despesa' %}selected{% endif %}>
+                                    Despesa
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="nivel" class="form-label">Nível *</label>
+                            <select class="form-select" id="nivel" name="nivel" required>
+                                <option value="1" {% if conta and conta.nivel == 1 %}selected{% endif %}>
+                                    1 - Grupo Principal
+                                </option>
+                                <option value="2" {% if conta and conta.nivel == 2 %}selected{% endif %}>
+                                    2 - Subgrupo
+                                </option>
+                                <option value="3" {% if conta and conta.nivel == 3 %}selected{% endif %}>
+                                    3 - Conta Final
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-5 mb-3">
+                            <label for="categoria_pai_id" class="form-label">Categoria Pai</label>
+                            <select class="form-select" id="categoria_pai_id" name="categoria_pai_id">
+                                <option value="">Nenhuma (Raiz)</option>
+                                {% for conta_pai in contas_pai %}
+                                <option value="{{ conta_pai.id }}" 
+                                        {% if conta and conta.categoria_pai_id == conta_pai.id %}selected{% endif %}>
+                                    {{ conta_pai.codigo }} - {{ conta_pai.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Apenas grupos (não aceitam lançamento)</small>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="ordem" class="form-label">Ordem</label>
+                            <input type="number" class="form-control" id="ordem" name="ordem" 
+                                   value="{{ conta.ordem if conta else 0 }}" min="0">
+                            <small class="text-muted">Para ordenação</small>
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="descricao" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="descricao" name="descricao" rows="2" 
+                                      placeholder="Breve descrição da finalidade desta conta">{{ conta.descricao if conta }}</textarea>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="aceita_lancamento" name="aceita_lancamento" 
+                                       {% if not conta or conta.aceita_lancamento %}checked{% endif %}>
+                                <label class="form-check-label" for="aceita_lancamento">
+                                    <strong>Aceita Lançamentos</strong>
+                                </label>
+                                <br><small class="text-muted">
+                                    Desmarque para grupos/subgrupos que servem apenas para organização
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('financeiro.plano_contas') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> {{ 'Atualizar' if conta else 'Cadastrar' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Exemplos -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="text-primary"><i class="bi bi-lightbulb"></i> Exemplos de Estrutura</h6>
+                <ul class="small mb-0">
+                    <li><strong>Nível 1 (Grupo):</strong> Código: <code>2</code>, Nome: "DESPESAS", Aceita Lançamento: Não</li>
+                    <li><strong>Nível 2 (Subgrupo):</strong> Código: <code>2.2</code>, Nome: "Despesas Administrativas", Pai: "2 - DESPESAS", Aceita Lançamento: Não</li>
+                    <li><strong>Nível 3 (Conta):</strong> Código: <code>2.2.01</code>, Nome: "Água", Pai: "2.2 - Despesas Administrativas", Aceita Lançamento: Sim</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Atualizar automaticamente o campo "aceita_lancamento" baseado no nível
+    document.getElementById('nivel').addEventListener('change', function() {
+        const nivel = parseInt(this.value);
+        const aceitaLancamento = document.getElementById('aceita_lancamento');
+        
+        if (nivel === 3) {
+            // Contas finais normalmente aceitam lançamentos
+            aceitaLancamento.checked = true;
+        } else {
+            // Grupos e subgrupos normalmente não aceitam
+            aceitaLancamento.checked = false;
+        }
+    });
+</script>
+{% endblock %}

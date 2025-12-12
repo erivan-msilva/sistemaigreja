@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo_relatorio }} - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ========== RESET E BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #212529;
+            background: #f5f5f5;
+            padding: 15px;
+        }
+        
+        /* ========== CONFIGURAÇÕES DE IMPRESSÃO A4 ========== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                font-size: 9pt;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .page-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+            
+            .page-break {
+                page-break-before: always;
+            }
+            
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* ========== BOTÕES DE AÇÃO ========== */
+        .no-print {
+            max-width: 210mm;
+            margin: 0 auto 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary { background: #0d6efd; color: white; }
+        .btn-primary:hover { background: #0b5ed7; }
+        .btn-outline-secondary { background: white; color: #6c757d; border: 1px solid #6c757d; }
+        .btn-outline-secondary:hover { background: #6c757d; color: white; }
+        
+        /* ========== CONTAINER DA PÁGINA ========== */
+        .page-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* ========== CABEÇALHO ========== */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .header-logo {
+            flex-shrink: 0;
+            margin-right: 20px;
+        }
+        
+        .header-logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+        }
+        
+        .header-logo .logo-placeholder {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .header-info {
+            flex: 1;
+        }
+        
+        .header-info h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        
+        .header-info p {
+            font-size: 10px;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .header-meta {
+            text-align: right;
+            font-size: 10px;
+        }
+        
+        .header-meta .titulo-rel {
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+        
+        /* ========== TÍTULO DO DOCUMENTO ========== */
+        .document-title {
+            text-align: center;
+            padding: 15px 25px;
+            background: #198754;
+            color: white;
+        }
+        
+        .document-title h2 {
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+        
+        .document-title .periodo {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+        
+        /* ========== CONTEÚDO ========== */
+        .content {
+            padding: 25px;
+        }
+        
+        /* ========== CARDS DE KPI ========== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .kpi-card {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .kpi-card.success { border-left-color: #198754; }
+        .kpi-card.danger { border-left-color: #dc3545; }
+        .kpi-card.warning { border-left-color: #ffc107; }
+        .kpi-card.info { border-left-color: #0dcaf0; }
+        .kpi-card.secondary { border-left-color: #6c757d; }
+        
+        .kpi-card .kpi-label {
+            font-size: 9px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        
+        .kpi-card .kpi-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .kpi-card .kpi-value.text-success { color: #198754; }
+        .kpi-card .kpi-value.text-danger { color: #dc3545; }
+        
+        /* ========== SEÇÕES ========== */
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            color: #0d6efd;
+        }
+        
+        /* ========== TABELAS ========== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #495057;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        .data-table tr:hover {
+            background: #f0f0f0;
+        }
+        
+        .data-table .text-end {
+            text-align: right;
+        }
+        
+        .data-table .text-success { color: #198754; }
+        .data-table .text-danger { color: #dc3545; }
+        .data-table .text-primary { color: #0d6efd; }
+        
+        .data-table tfoot {
+            font-weight: 700;
+            background: #e9ecef;
+        }
+        
+        .data-table tfoot td {
+            border-top: 2px solid #dee2e6;
+        }
+        
+        /* ========== GRID DE ESTATÍSTICAS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .stats-card {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .stats-card h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 9pt;
+            border-bottom: 1px dashed #e9ecef;
+        }
+        
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stats-item .label {
+            color: #6c757d;
+        }
+        
+        .stats-item .value {
+            font-weight: 600;
+        }
+        
+        /* ========== GRÁFICO PLACEHOLDER ========== */
+        .chart-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 11px;
+        }
+        
+        /* ========== RODAPÉ ========== */
+        .footer {
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9px;
+            color: #6c757d;
+        }
+        
+        .footer-left i {
+            margin-right: 5px;
+            color: #198754;
+        }
+        
+        .footer-right {
+            text-align: right;
+        }
+        
+        /* ========== RESPONSIVO PARA 2 COLUNAS EM TELAS MENORES ========== */
+        @media (max-width: 600px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botões de Ação -->
+    <div class="no-print">
+        <div class="action-buttons">
+            <a href="{{ url_for('relatorios.index', aba=tipo_relatorio) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <div class="page-container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="header-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}">
+                {% else %}
+                <div class="logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="header-info">
+                <h1>{{ config_igreja.nome }}</h1>
+                <p>
+                    {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }}<br>{% endif %}
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}{% endif %}
+                </p>
+            </div>
+            <div class="header-meta">
+                <div class="titulo-rel"><i class="bi bi-file-earmark-bar-graph"></i> Relatório</div>
+                <div>Emitido em {{ data_impressao.strftime('%d/%m/%Y') }}</div>
+                <div>às {{ data_impressao.strftime('%H:%M') }}</div>
+            </div>
+        </div>
+        
+        <!-- Título do Documento -->
+        <div class="document-title">
+            <h2><i class="bi bi-{{ icone_relatorio }}"></i> {{ titulo_relatorio }}</h2>
+            <div class="periodo">{{ periodo }}</div>
+        </div>
+        
+        <!-- Conteúdo -->
+        <div class="content">
+            
+            {% if tipo_relatorio == 'financeiro' %}
+            <!-- ========== RELATÓRIO FINANCEIRO ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-piggy-bank"></i> Total Dízimos</div>
+                    <div class="kpi-value text-success">R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-gift"></i> Total Ofertas</div>
+                    <div class="kpi-value">R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-label"><i class="bi bi-receipt"></i> Total Despesas</div>
+                    <div class="kpi-value text-danger">R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card {% if dados.saldo >= 0 %}success{% else %}danger{% endif %}">
+                    <div class="kpi-label"><i class="bi bi-wallet2"></i> Saldo Final</div>
+                    <div class="kpi-value {% if dados.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+            </div>
+            
+            <!-- Tabela Mensal -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-table"></i> Resumo Mensal</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Dízimos</th>
+                            <th class="text-end">Ofertas</th>
+                            <th class="text-end">Despesas</th>
+                            <th class="text-end">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mes in dados.dados_mensais %}
+                        <tr>
+                            <td>{{ mes.nome_mes }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(mes.despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end {% if mes.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(mes.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL ANUAL</strong></td>
+                            <td class="text-end text-success">R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end text-primary">R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end text-danger">R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end {% if dados.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            {% elif tipo_relatorio == 'membros' %}
+            <!-- ========== RELATÓRIO DE MEMBROS ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-people"></i> Total Membros</div>
+                    <div class="kpi-value">{{ dados.total_membros }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-person-check"></i> Ativos</div>
+                    <div class="kpi-value text-success">{{ dados.membros_ativos }}</div>
+                </div>
+                <div class="kpi-card info">
+                    <div class="kpi-label"><i class="bi bi-droplet"></i> Batizados</div>
+                    <div class="kpi-value">{{ dados.batizados }}</div>
+                </div>
+                <div class="kpi-card warning">
+                    <div class="kpi-label"><i class="bi bi-card-heading"></i> Com Carteirinha</div>
+                    <div class="kpi-value">{{ dados.com_carteirinha }}</div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas em Grid -->
+            <div class="stats-grid">
+                <!-- Por Status -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-diagram-3"></i> Por Status</h4>
+                    <div class="stats-item">
+                        <span class="label">Ativos</span>
+                        <span class="value">{{ dados.membros_ativos }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Inativos</span>
+                        <span class="value">{{ dados.membros_inativos }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Afastados</span>
+                        <span class="value">{{ dados.membros_afastados }}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="label">Transferidos</span>
+                        <span class="value">{{ dados.membros_transferidos }}</span>
+                    </div>
+                </div>
+                
+                <!-- Por Cargo -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-award"></i> Por Cargo Eclesiástico</h4>
+                    {% for item in dados.por_cargo %}
+                    <div class="stats-item">
+                        <span class="label">{{ item.cargo }}</span>
+                        <span class="value">{{ item.quantidade }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Por Estado Civil -->
+                <div class="stats-card avoid-break">
+                    <h4><i class="bi bi-heart"></i> Por Estado Civil</h4>
+                    {% for item in dados.por_estado_civil %}
+                    <div class="stats-item">
+                        <span class="label">{{ item.estado }}</span>
+                        <span class="value">{{ item.quantidade }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Por Faixa Etária -->
+            <div class="section avoid-break" style="margin-top: 25px;">
+                <h3 class="section-title"><i class="bi bi-bar-chart"></i> Distribuição por Faixa Etária</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Faixa Etária</th>
+                            <th class="text-end">Quantidade</th>
+                            <th class="text-end">Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.por_faixa_etaria %}
+                        <tr>
+                            <td>{{ item.faixa }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                            <td class="text-end">{{ '{:.1f}'.format((item.quantidade / dados.total_membros * 100) if dados.total_membros > 0 else 0) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Novos Membros por Mês -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-graph-up-arrow"></i> Novos Membros por Mês ({{ ano }})</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Novos Membros</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.novos_por_mes %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL DO ANO</strong></td>
+                            <td class="text-end"><strong>{{ dados.novos_por_mes|sum(attribute='quantidade') }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            {% elif tipo_relatorio == 'eventos' %}
+            <!-- ========== RELATÓRIO DE EVENTOS ========== -->
+            
+            <!-- KPIs -->
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="kpi-card">
+                    <div class="kpi-label"><i class="bi bi-calendar3"></i> Total Eventos</div>
+                    <div class="kpi-value">{{ dados.total_eventos }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-check-circle"></i> Realizados</div>
+                    <div class="kpi-value text-success">{{ dados.eventos_realizados }}</div>
+                </div>
+                <div class="kpi-card info">
+                    <div class="kpi-label"><i class="bi bi-clock"></i> Futuros</div>
+                    <div class="kpi-value">{{ dados.eventos_futuros }}</div>
+                </div>
+            </div>
+            
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 15px;">
+                <div class="kpi-card warning">
+                    <div class="kpi-label"><i class="bi bi-people"></i> Total Inscrições</div>
+                    <div class="kpi-value">{{ dados.total_inscricoes }}</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label"><i class="bi bi-cash-coin"></i> Total Arrecadado</div>
+                    <div class="kpi-value text-success">R$ {{ '{:,.2f}'.format(dados.total_arrecadado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                </div>
+                <div class="kpi-card secondary">
+                    <div class="kpi-label"><i class="bi bi-percent"></i> Taxa Check-in</div>
+                    <div class="kpi-value">{{ dados.taxa_checkin }}%</div>
+                </div>
+            </div>
+            
+            <!-- Por Categoria -->
+            <div class="section avoid-break" style="margin-top: 25px;">
+                <h3 class="section-title"><i class="bi bi-pie-chart"></i> Eventos por Categoria</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th class="text-end">Quantidade</th>
+                            <th class="text-end">Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.por_categoria %}
+                        {% if item.quantidade > 0 %}
+                        <tr>
+                            <td>{{ item.categoria }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                            <td class="text-end">{{ '{:.1f}'.format((item.quantidade / dados.total_eventos * 100) if dados.total_eventos > 0 else 0) }}%</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Eventos por Mês -->
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-bar-chart"></i> Eventos por Mês</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Quantidade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dados.eventos_por_mes %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td class="text-end">{{ item.quantidade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>TOTAL DO ANO</strong></td>
+                            <td class="text-end"><strong>{{ dados.total_eventos }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <!-- Top Eventos -->
+            {% if dados.top_eventos %}
+            <div class="section avoid-break">
+                <h3 class="section-title"><i class="bi bi-trophy"></i> Top 5 Eventos com Mais Inscrições</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Evento</th>
+                            <th class="text-end">Inscrições</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evento in dados.top_eventos %}
+                        <tr>
+                            <td><strong>{{ loop.index }}º</strong></td>
+                            <td>{{ evento.titulo }}</td>
+                            <td class="text-end"><strong>{{ evento.inscricoes }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            {% endif %}
+            
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <div class="footer-left">
+                <i class="bi bi-geo-alt"></i>{{ config_igreja.endereco }}
+                {% if config_igreja.telefone %} | <i class="bi bi-telephone"></i>{{ config_igreja.telefone }}{% endif %}
+                {% if config_igreja.email %} | <i class="bi bi-envelope"></i>{{ config_igreja.email }}{% endif %}
+            </div>
+            <div class="footer-right">
+                Relatório gerado pelo Sistema de Gestão<br>
+                {{ data_impressao.strftime('%d/%m/%Y às %H:%M') }}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-print se solicitado via URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === '1') {
+            window.onload = function() {
+                window.print();
+            };
+        }
+    </script>
+</body>
+</html>

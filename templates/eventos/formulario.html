@@ -1,0 +1,247 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/eventos.css') }}">
+{% endblock %}
+
+
+{% block title %}{{ 'Editar' if evento else 'Novo' }} Evento - Sistema de Gestão{% endblock %}
+{% block page_title %}{{ 'Editar' if evento else 'Novo' }} Evento{% endblock %}
+
+{% block content %}
+<form method="POST" enctype="multipart/form-data">
+    <div class="row g-4">
+        <!-- Coluna Esquerda: Informações principais -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="mb-4 fw-bold text-primary"><i class="bi bi-info-circle"></i> Informações do Evento</h5>
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título do Evento *</label>
+                        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ evento.titulo if evento }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="descricao" name="descricao" rows="4">{{ evento.descricao if evento }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="categoria" class="form-label">Categoria *</label>
+                            <select class="form-select" id="categoria" name="categoria" required>
+                                <option value="">Selecione...</option>
+                                <option value="Culto" {% if evento and evento.categoria == 'Culto' %}selected{% endif %}>Culto</option>
+                                <option value="Conferência" {% if evento and evento.categoria == 'Conferência' %}selected{% endif %}>Conferência</option>
+                                <option value="Retiro" {% if evento and evento.categoria == 'Retiro' %}selected{% endif %}>Retiro</option>
+                                <option value="Encontro" {% if evento and evento.categoria == 'Encontro' %}selected{% endif %}>Encontro</option>
+                                <option value="Curso" {% if evento and evento.categoria == 'Curso' %}selected{% endif %}>Curso</option>
+                                <option value="Reunião" {% if evento and evento.categoria == 'Reunião' %}selected{% endif %}>Reunião</option>
+                                <option value="Celebração" {% if evento and evento.categoria == 'Celebração' %}selected{% endif %}>Celebração</option>
+                                <option value="Outro" {% if evento and evento.categoria == 'Outro' %}selected{% endif %}>Outro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="publico_alvo" class="form-label">Público Alvo</label>
+                            <select class="form-select" id="publico_alvo" name="publico_alvo">
+                                <option value="Todos" {% if evento and evento.publico_alvo == 'Todos' %}selected{% endif %}>Todos</option>
+                                <option value="Membros" {% if evento and evento.publico_alvo == 'Membros' %}selected{% endif %}>Apenas Membros</option>
+                                <option value="Líderes" {% if evento and evento.publico_alvo == 'Líderes' %}selected{% endif %}>Líderes</option>
+                                <option value="Jovens" {% if evento and evento.publico_alvo == 'Jovens' %}selected{% endif %}>Jovens</option>
+                                <option value="Crianças" {% if evento and evento.publico_alvo == 'Crianças' %}selected{% endif %}>Crianças</option>
+                                <option value="Casais" {% if evento and evento.publico_alvo == 'Casais' %}selected{% endif %}>Casais</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data_inicio" class="form-label">Data/Hora Início *</label>
+                            <input type="datetime-local" class="form-control" id="data_inicio" name="data_inicio" value="{{ evento.data_inicio.strftime('%Y-%m-%dT%H:%M') if evento }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="data_fim" class="form-label">Data/Hora Fim</label>
+                            <input type="datetime-local" class="form-control" id="data_fim" name="data_fim" value="{{ evento.data_fim.strftime('%Y-%m-%dT%H:%M') if evento and evento.data_fim }}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="local" class="form-label">Local *</label>
+                            <input type="text" class="form-control" id="local" name="local" value="{{ evento.local if evento }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="link_streaming" class="form-label">Link de Streaming</label>
+                            <input type="url" class="form-control" id="link_streaming" name="link_streaming" value="{{ evento.link_streaming if evento }}" placeholder="https://">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="endereco_completo" class="form-label">Endereço Completo</label>
+                        <input type="text" class="form-control" id="endereco_completo" name="endereco_completo" value="{{ evento.endereco_completo if evento }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Configurações de Inscrição (condicional) -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-person-check"></i> Configurações de Inscrição</h6>
+                        <div class="form-check form-switch ms-2">
+                            <input class="form-check-input" type="checkbox" id="requer_inscricao" name="requer_inscricao" {% if not evento or evento.requer_inscricao %}checked{% endif %}>
+                            <label class="form-check-label" for="requer_inscricao">Requer Inscrição?</label>
+                        </div>
+                    </div>
+                    <div id="inscricao_fields" class="row g-3 d-none">
+                        <div class="col-md-6">
+                            <label for="capacidade_maxima" class="form-label">Capacidade Máxima</label>
+                            <input type="number" class="form-control" id="capacidade_maxima" name="capacidade_maxima" value="{{ evento.capacidade_maxima if evento }}" min="1">
+                            <small class="text-muted">Deixe vazio para ilimitado</small>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" id="inscricoes_abertas" name="inscricoes_abertas" {% if not evento or evento.inscricoes_abertas %}checked{% endif %}>
+                                <label class="form-check-label" for="inscricoes_abertas">Inscrições Abertas?</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Pagamento (condicional) -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-cash-coin"></i> Configurações de Pagamento</h6>
+                        <div class="form-check form-switch ms-2">
+                            <input class="form-check-input" type="checkbox" id="requer_pagamento" name="requer_pagamento" {% if evento and evento.requer_pagamento %}checked{% endif %}>
+                            <label class="form-check-label" for="requer_pagamento">Requer Pagamento?</label>
+                        </div>
+                    </div>
+                    <div id="pagamento_fields" class="row g-3 d-none">
+                        <div class="col-md-4">
+                            <label for="valor_inscricao" class="form-label">Valor da Inscrição</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" id="valor_inscricao" name="valor_inscricao" value="{{ evento.valor_inscricao if evento else 0 }}" min="0" step="0.01">
+                            </div>
+                            <small class="text-muted">R$ 0,00 = Gratuito</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="metodo_pagamento" class="form-label">Método de Pagamento</label>
+                            <select class="form-select" id="metodo_pagamento" name="metodo_pagamento">
+                                <option value="">Não especificado</option>
+                                <option value="PIX" {% if evento and evento.metodo_pagamento == 'PIX' %}selected{% endif %}>PIX</option>
+                                <option value="Transferência" {% if evento and evento.metodo_pagamento == 'Transferência' %}selected{% endif %}>Transferência</option>
+                                <option value="Dinheiro" {% if evento and evento.metodo_pagamento == 'Dinheiro' %}selected{% endif %}>Dinheiro</option>
+                                <option value="Cartão" {% if evento and evento.metodo_pagamento == 'Cartão' %}selected{% endif %}>Cartão</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="chave_pix" class="form-label">Chave PIX</label>
+                            <input type="text" class="form-control" id="chave_pix" name="chave_pix" value="{{ evento.chave_pix if evento }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('eventos.index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-{{ 'save' if evento else 'plus-circle' }}"></i>
+                    {{ 'Salvar Alterações' if evento else 'Criar Evento' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Coluna Direita: Imagem e switches -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-image"></i> Imagem do Evento</h6>
+                    <div class="mb-3">
+                        <div id="dropzone" class="dropzone-custom position-relative text-center rounded mb-2" style="height: 220px; border: 2px dashed #764ba2; background: #f8f9fa; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #764ba2;">
+                            {% if evento and evento.imagem_evento %}
+                                <img id="preview" src="{{ url_for('static', filename='uploads/eventos/' + evento.imagem_evento) }}" class="img-fluid rounded" style="max-height: 180px; max-width: 100%; object-fit: contain;">
+                            {% else %}
+                                <div id="preview" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <i class="bi bi-image" style="font-size: 3rem;"></i>
+                                    <span class="mt-2">Arraste ou clique para enviar</span>
+                                </div>
+                            {% endif %}
+                            <input type="file" class="form-control position-absolute top-0 start-0 w-100 h-100 opacity-0" id="imagem_evento" name="imagem_evento" accept="image/*" style="cursor:pointer;">
+                        </div>
+                        <small class="text-muted">Formatos: JPG, PNG, GIF</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+// Dropzone preview e dragover
+const dropzone = document.getElementById('dropzone');
+const inputFile = document.getElementById('imagem_evento');
+const preview = document.getElementById('preview');
+
+dropzone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+});
+dropzone.addEventListener('dragleave', function(e) {
+    dropzone.classList.remove('dragover');
+});
+dropzone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+        inputFile.files = e.dataTransfer.files;
+        updatePreview(inputFile.files[0]);
+    }
+});
+dropzone.addEventListener('click', function() {
+    inputFile.click();
+});
+inputFile.addEventListener('change', function(e) {
+    if (e.target.files[0]) {
+        updatePreview(e.target.files[0]);
+    }
+});
+
+function updatePreview(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        // Substitui o preview por uma nova imagem
+        if (preview.tagName === 'IMG') {
+            preview.src = e.target.result;
+        } else {
+            preview.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'img-fluid rounded';
+            img.style.maxHeight = '180px';
+            img.style.maxWidth = '100%';
+            img.style.objectFit = 'contain';
+            preview.appendChild(img);
+        }
+    }
+    reader.readAsDataURL(file);
+}
+
+// Campos condicionais: Inscrição
+function toggleInscricaoFields() {
+    const checked = document.getElementById('requer_inscricao').checked;
+    document.getElementById('inscricao_fields').classList.toggle('d-none', !checked);
+}
+document.getElementById('requer_inscricao').addEventListener('change', toggleInscricaoFields);
+window.addEventListener('DOMContentLoaded', toggleInscricaoFields);
+
+// Campos condicionais: Pagamento
+function togglePagamentoFields() {
+    const checked = document.getElementById('requer_pagamento').checked;
+    document.getElementById('pagamento_fields').classList.toggle('d-none', !checked);
+}
+document.getElementById('requer_pagamento').addEventListener('change', togglePagamentoFields);
+window.addEventListener('DOMContentLoaded', togglePagamentoFields);
+</script>
+{% endblock %}

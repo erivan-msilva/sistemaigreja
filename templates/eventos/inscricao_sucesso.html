@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscrição Realizada - {{ evento.titulo }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/public.css') }}">
+</head>
+<body>
+    <div class="card card-sucesso bg-white">
+        <div class="icon-success">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h2 class="mb-3">Inscrição Realizada!</h2>
+        <p class="text-muted mb-4">
+            Sua inscrição para <strong>{{ evento.titulo }}</strong> foi recebida com sucesso.
+            Enviamos um e-mail com os detalhes para <strong>{{ inscricao.email }}</strong>.
+        </p>
+        
+        {% if evento.requer_pagamento and evento.valor_inscricao > 0 and inscricao.status_pagamento != 'Pago' %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> O pagamento ainda está pendente.
+        </div>
+        <a href="{{ url_for('eventos.pagamento_evento', token=inscricao.token_confirmacao) }}" class="btn btn-primary btn-lg w-100 mb-3">
+            <i class="bi bi-credit-card"></i> Realizar Pagamento Agora
+        </a>
+        {% endif %}
+        
+        <a href="{{ url_for('eventos.minha_inscricao', token=inscricao.token_confirmacao) }}" class="btn btn-outline-secondary w-100">
+            Ver Detalhes da Inscrição
+        </a>
+    </div>
+</body>
+</html>

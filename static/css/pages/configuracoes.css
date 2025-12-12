@@ -1,0 +1,23 @@
+/**
+ * Sistema de Gestao de Igreja MEVAM
+ * Arquivo: pages/configuracoes.css
+ * Gerado automaticamente em: 04/12/2025 12:53
+ * 
+ * NAO EDITE DIRETAMENTE - Use a estrutura modular de CSS
+ */
+
+
+/* ========================================
+   Origem: configuracoes/index.html
+   ======================================== */
+
+.list-group-item.active {
+    background-color: #f8f9fa !important;
+    border-left: 4px solid #0d6efd !important;
+    color: inherit !important;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+

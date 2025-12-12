@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo {{ registro.numero_recibo or registro.id }} - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <!-- Botões de Ação (não aparecem na impressão) -->
+    <div class="no-print">
+        <div class="action-buttons">
+            <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            {% if registro.membro and (registro.membro.whatsapp or registro.membro.telefone) %}
+            <button onclick="enviarAgradecimento({{ registro.id }})" class="btn btn-success">
+                <i class="bi bi-whatsapp"></i> Enviar Agradecimento
+            </button>
+            {% endif %}
+            <button onclick="compartilhar()" class="btn btn-outline-primary">
+                <i class="bi bi-share"></i> Compartilhar
+            </button>
+        </div>
+        
+        {% if registro.agradecimento_enviado %}
+        <div class="agradecimento-status">
+            <i class="bi bi-check-circle-fill"></i>
+            Agradecimento enviado via {{ registro.agradecimento_tipo|capitalize if registro.agradecimento_tipo else 'mensagem' }} 
+            em {{ registro.agradecimento_enviado_em.strftime('%d/%m/%Y às %H:%M') if registro.agradecimento_enviado_em else 'data não registrada' }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ========== RECIBO PRINCIPAL (Via da Igreja) ========== -->
+    <div class="recibo-container">
+        <!-- Cabeçalho da Igreja -->
+        <div class="header-igreja">
+            <div class="logo-container">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}" class="logo-igreja">
+                {% else %}
+                <div class="logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="info-igreja">
+                <div class="nome-igreja">{{ config_igreja.nome }}</div>
+                <div class="dados-igreja">
+                    {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }}<br>{% endif %}
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}<br>{% endif %}
+                    {% if config_igreja.telefone %}Tel: {{ config_igreja.telefone }}{% endif %}
+                    {% if config_igreja.email %} | {{ config_igreja.email }}{% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Título do Documento -->
+        <div class="titulo-documento">
+            <h1><i class="bi bi-receipt"></i> Recibo de {{ tipo_documento }}</h1>
+            <div class="numero-recibo">Nº {{ registro.numero_recibo or ('REC-' ~ registro.id) }}</div>
+        </div>
+        
+        <!-- Corpo do Recibo -->
+        <div class="corpo-recibo">
+            <!-- Valor em Destaque -->
+            <div class="valor-destaque">
+                <div class="valor-label">Valor Recebido</div>
+                <div class="valor-principal">R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                {% if valor_extenso %}
+                <div class="valor-extenso">({{ valor_extenso }})</div>
+                {% endif %}
+            </div>
+            
+            <!-- Contribuinte -->
+            {% if registro.membro %}
+            <div class="contribuinte-section">
+                <div class="contribuinte-header">
+                    <div class="contribuinte-avatar">
+                        {{ registro.membro.nome_completo[:2].upper() }}
+                    </div>
+                    <div class="contribuinte-info">
+                        <h3>{{ registro.membro.nome_completo }}</h3>
+                        <p><i class="bi bi-person-check"></i> Contribuinte</p>
+                    </div>
+                </div>
+            </div>
+            {% elif registro.descricao %}
+            <div class="contribuinte-section">
+                <div class="contribuinte-header">
+                    <div class="contribuinte-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="contribuinte-info">
+                        <h3>{{ registro.descricao }}</h3>
+                        <p><i class="bi bi-info-circle"></i> Identificação</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Detalhes do Recibo -->
+            <div class="detalhes-section">
+                <h4><i class="bi bi-list-check"></i> Detalhes do Recibo</h4>
+                <div class="detalhes-grid">
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-calendar3"></i> Data</div>
+                        <div class="detalhe-valor">{{ registro.data_registro.strftime('%d/%m/%Y') }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-tag"></i> Tipo</div>
+                        <div class="detalhe-valor">{{ tipo_documento }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-credit-card"></i> Forma de Pagamento</div>
+                        <div class="detalhe-valor">{{ registro.forma_pagamento or 'Não informado' }}</div>
+                    </div>
+                    <div class="detalhe-item">
+                        <div class="detalhe-label"><i class="bi bi-check-circle"></i> Status</div>
+                        <div class="detalhe-valor">
+                            <span class="status-badge {% if registro.status == 'Pendente' %}pendente{% elif registro.status == 'Cancelado' %}cancelado{% endif %}">
+                                {{ registro.status }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if registro.conta_bancaria %}
+                    <div class="detalhe-item full-width">
+                        <div class="detalhe-label"><i class="bi bi-bank"></i> Conta</div>
+                        <div class="detalhe-valor">{{ registro.conta_bancaria.banco }} - {{ registro.conta_bancaria.tipo_conta }}</div>
+                    </div>
+                    {% endif %}
+                    {% if registro.observacoes %}
+                    <div class="detalhe-item full-width">
+                        <div class="detalhe-label"><i class="bi bi-chat-text"></i> Observações</div>
+                        <div class="detalhe-valor">{{ registro.observacoes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Versículo -->
+            <div class="versiculo-section">
+                <div class="versiculo-texto">
+                    "Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."
+                </div>
+                <div class="versiculo-ref">2 Coríntios 9:7</div>
+            </div>
+            
+            <!-- Assinaturas -->
+            <div class="assinaturas-section">
+                <div class="assinatura-item">
+                    <div class="linha-assinatura">
+                        <div class="assinatura-label">Tesoureiro(a)</div>
+                    </div>
+                </div>
+                <div class="assinatura-item">
+                    <div class="linha-assinatura">
+                        <div class="assinatura-label">Contribuinte</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="rodape-recibo">
+            <div class="rodape-info">
+                <i class="bi bi-geo-alt-fill"></i>{{ config_igreja.endereco }}
+            </div>
+            <div class="rodape-info">
+                {% if config_igreja.telefone %}<i class="bi bi-telephone-fill"></i>{{ config_igreja.telefone }}{% endif %}
+                {% if config_igreja.email %} | <i class="bi bi-envelope-fill"></i>{{ config_igreja.email }}{% endif %}
+                {% if config_igreja.site %} | <i class="bi bi-globe"></i>{{ config_igreja.site }}{% endif %}
+            </div>
+            <div class="emissao-info">
+                Documento emitido em {{ data_impressao.strftime('%d/%m/%Y às %H:%M') }} | Via da Igreja
+            </div>
+        </div>
+    </div>
+    
+    <!-- Divisor para Recorte -->
+    <hr class="divisor-recorte">
+    
+    <!-- ========== SEGUNDA VIA (Via do Contribuinte) ========== -->
+    <div class="segunda-via">
+        <!-- Cabeçalho Compacto -->
+        <div class="header-compacto">
+            <div style="display: flex; align-items: center;">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="{{ config_igreja.nome }}" class="logo-mini">
+                {% else %}
+                <div class="logo-mini-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+                <div class="info-mini">
+                    <div class="nome-mini">{{ config_igreja.nome }}</div>
+                    <div class="titulo-mini">Recibo de {{ tipo_documento }}</div>
+                </div>
+            </div>
+            <div class="numero-mini">
+                <span>Nº</span>
+                <strong>{{ registro.numero_recibo or ('REC-' ~ registro.id) }}</strong>
+            </div>
+        </div>
+        
+        <!-- Corpo Compacto -->
+        <div class="corpo-compacto">
+            <div class="dados-contribuinte">
+                <h4>Contribuinte</h4>
+                <div class="info-linha"><strong>{{ registro.membro.nome_completo if registro.membro else (registro.descricao or 'Não identificado') }}</strong></div>
+                <div class="info-linha">Data: {{ registro.data_registro.strftime('%d/%m/%Y') }}</div>
+                <div class="info-linha">Forma: {{ registro.forma_pagamento or 'Não informado' }}</div>
+            </div>
+            <div class="dados-pagamento">
+                <h4>Valor</h4>
+                <div class="valor-via">R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                <div class="info-linha">Tipo: {{ tipo_documento }}</div>
+                <div class="info-linha">Status: {{ registro.status }}</div>
+            </div>
+        </div>
+        
+        <!-- Rodapé Compacto -->
+        <div class="rodape-compacto">
+            {{ config_igreja.nome }} | {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }} | {% endif %}Emitido em {{ data_impressao.strftime('%d/%m/%Y') }} | Via do Contribuinte
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enviar agradecimento via WhatsApp
+        async function enviarAgradecimento(id) {
+            try {
+                const response = await fetch(`/financeiro/comprovante/${id}/enviar-whatsapp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.open(data.link_whatsapp, '_blank');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    alert(data.error || 'Erro ao preparar agradecimento');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // Compartilhar
+        function compartilhar() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Recibo de {{ tipo_documento }}',
+                    text: 'Recibo de contribuição - {{ config_igreja.nome }}',
+                    url: window.location.href
+                }).catch(err => console.log('Erro ao compartilhar:', err));
+            } else {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copiado para a área de transferência!');
+                });
+            }
+        }
+        
+        // Auto-print se solicitado via URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === '1') {
+            window.onload = function() {
+                window.print();
+            };
+        }
+    </script>
+</body>
+</html>

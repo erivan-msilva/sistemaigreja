@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Teste Ícones</title>
+    <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <style>
+        body { padding: 50px; font-family: Arial; background: #f5f5f5; }
+        .icon { font-size: 48px; margin: 20px; color: #00b4d8; }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <h1>Teste de Ícones Bootstrap Icons</h1>
+    <p>Se você vê ícones abaixo, está funcionando:</p>
+    
+    <div>
+        <i class="bi bi-house-fill icon"></i>
+        <i class="bi bi-people-fill icon"></i>
+        <i class="bi bi-calendar-event-fill icon"></i>
+        <i class="bi bi-cash-stack icon"></i>
+        <i class="bi bi-gear-fill icon"></i>
+    </div>
+    
+    <hr>
+    
+    <script>
+        // Diagnóstico
+        const test = document.querySelector('.bi-house-fill');
+        const computed = window.getComputedStyle(test);
+        
+        document.write('<h3>Diagnóstico:</h3>');
+        document.write('<pre>');
+        document.write('Font-family: ' + computed.fontFamily + '\n');
+        document.write('Content: ' + computed.content + '\n');
+        document.write('Font-size: ' + computed.fontSize + '\n');
+        document.write('</pre>');
+        
+        // Verificar se arquivo CSS foi carregado
+        fetch('/static/vendor/bootstrap-icons/bootstrap-icons.min.css')
+            .then(r => {
+                if (r.ok) {
+                    document.write('<p style="color:green">✅ CSS carregado com sucesso!</p>');
+                } else {
+                    document.write('<p style="color:red">❌ CSS não foi encontrado (erro ' + r.status + ')</p>');
+                }
+            })
+            .catch(e => {
+                document.write('<p style="color:red">❌ Erro ao carregar CSS: ' + e + '</p>');
+            });
+        
+        // Verificar fontes
+        fetch('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2')
+            .then(r => {
+                if (r.ok) {
+                    document.write('<p style="color:green">✅ Fonte WOFF2 encontrada!</p>');
+                } else {
+                    document.write('<p style="color:red">❌ Fonte WOFF2 não encontrada (erro ' + r.status + ')</p>');
+                }
+            });
+    </script>
+</body>
+</html>

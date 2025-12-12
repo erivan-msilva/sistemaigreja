@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Plano de Contas - Sistema de Gestão{% endblock %}
+{% block page_title %}Plano de Contas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="bi bi-diagram-3"></i> Plano de Contas</h4>
+        <p class="text-muted mb-0">Organização hierárquica de receitas e despesas</p>
+    </div>
+    {% if current_user.is_admin() %}
+    <a href="{{ url_for('financeiro.novo_plano_conta') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nova Conta
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <!-- Receitas -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Receitas</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for conta in receitas %}
+                    <div class="list-group-item" style="padding-left: {{ (conta.nivel - 1) * 20 + 10 }}px;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ conta.codigo }}</strong> - {{ conta.nome }}
+                                {% if not conta.aceita_lancamento %}
+                                <span class="badge bg-secondary ms-2">Grupo</span>
+                                {% endif %}
+                            </div>
+                            {% if conta.aceita_lancamento %}
+                            <span class="badge bg-success">Ativa</span>
+                            {% endif %}
+                        </div>
+                        {% if conta.descricao %}
+                        <small class="text-muted d-block mt-1">{{ conta.descricao }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Despesas -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Despesas</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for conta in despesas %}
+                    <div class="list-group-item" style="padding-left: {{ (conta.nivel - 1) * 20 + 10 }}px;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ conta.codigo }}</strong> - {{ conta.nome }}
+                                {% if not conta.aceita_lancamento %}
+                                <span class="badge bg-secondary ms-2">Grupo</span>
+                                {% endif %}
+                            </div>
+                            {% if conta.aceita_lancamento %}
+                            <span class="badge bg-danger">Ativa</span>
+                            {% endif %}
+                        </div>
+                        {% if conta.descricao %}
+                        <small class="text-muted d-block mt-1">{{ conta.descricao }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    <strong>Sobre o Plano de Contas:</strong> Este sistema organiza as receitas e despesas de forma hierárquica.
+    Contas marcadas como <span class="badge bg-secondary">Grupo</span> servem apenas para organização.
+    Apenas contas marcadas como <span class="badge bg-success">Ativa</span> ou <span class="badge bg-danger">Ativa</span> 
+    podem receber lançamentos financeiros.
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Membros - {{ config_igreja.nome }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <!-- Controles (só na tela) -->
+    <div class="controles">
+        <button class="btn-controle btn-imprimir" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+        <a href="{{ url_for('membros.index') }}" class="btn-controle btn-voltar">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+    
+    <!-- Documento -->
+    <div class="documento">
+        <!-- Cabeçalho -->
+        <header class="header-horizontal">
+            <div class="logo-section">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" class="logo-impressao" alt="Logo {{ config_igreja.nome }}">
+                {% else %}
+                <div class="logo-fallback">
+                    <div class="logo-text">{{ config_igreja.nome or config_igreja.sigla or 'Igreja' }}</div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="church-section">
+                <h1 class="church-title">{{ config_igreja.nome }}</h1>
+                <div class="church-details">
+                    <p class="church-full-name">{{ config_igreja.razao_social }}</p>
+                    <p class="detail-line">
+                        <strong>CNPJ:</strong> {{ config_igreja.cnpj }} | 
+                        {{ config_igreja.endereco }}
+                    </p>
+                    <p class="contact-line">
+                        <strong>Tel:</strong> {{ config_igreja.telefone }} | 
+                        <strong>E-mail:</strong> {{ config_igreja.email }} | 
+                        {{ config_igreja.site }}
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="doc-title">
+            <h2>Lista de Membros</h2>
+            <div class="doc-meta">Documento gerado em {{ now().strftime('%d/%m/%Y às %H:%M') }}</div>
+        </div>
+        
+        <!-- Filtros aplicados -->
+        {% if filtros_ativos %}
+        <div class="filtros-aplicados">
+            <strong><i class="bi bi-funnel"></i> Filtros:</strong>
+            {% if filtros.status %}<span>Status: {{ filtros.status }}</span>{% endif %}
+            {% if filtros.cargo %}<span>Cargo: {{ filtros.cargo }}</span>{% endif %}
+            {% if filtros.estado_civil %}<span>Estado Civil: {{ filtros.estado_civil }}</span>{% endif %}
+            {% if filtros.busca %}<span>Busca: "{{ filtros.busca }}"</span>{% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Resumo -->
+        <div class="resumo">
+            <div class="resumo-item">
+                <div class="numero">{{ total_membros }}</div>
+                <div class="label">Total</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero">{{ total_ativos }}</div>
+                <div class="label">Ativos</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero">{{ total_batizados }}</div>
+                <div class="label">Batizados</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero">{{ total_carteirinha }}</div>
+                <div class="label">Com Carteirinha</div>
+            </div>
+        </div>
+        
+        <!-- Tabela de Membros -->
+        <table class="data-table member-table">
+            <thead>
+                <tr>
+                    <th class="col-codigo text-center">#</th>
+                    <th class="col-nome">Nome Completo</th>
+                    <th class="col-telefone text-center">Telefone</th>
+                    <th class="col-cargo text-center">Cargo</th>
+                    <th class="col-status text-center">Status</th>
+                    <th class="col-nascimento text-center">Entrada</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membro in membros %}
+                <tr>
+                    <td class="col-codigo text-center">{{ loop.index }}</td>
+                    <td class="col-nome">{{ membro.nome_completo }}</td>
+                    <td class="col-telefone text-center">{{ membro.telefone or membro.whatsapp or '-' }}</td>
+                    <td class="col-cargo text-center">{{ membro.cargo_eclesiastico or '-' }}</td>
+                    <td class="col-status text-center">
+                        {% if membro.status_eclesiastico == 'Ativo' %}
+                        <span class="badge badge-ativo">Ativo</span>
+                        {% elif membro.status_eclesiastico == 'Inativo' %}
+                        <span class="badge badge-inativo">Inativo</span>
+                        {% elif membro.status_eclesiastico == 'Visitante' %}
+                        <span class="badge badge-visitante">Visitante</span>
+                        {% elif membro.status_eclesiastico == 'Em Treinamento' %}
+                        <span class="badge badge-treinamento">Treinamento</span>
+                        {% else %}
+                        <span class="badge">{{ membro.status_eclesiastico }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-nascimento text-center">{{ membro.data_entrada.strftime('%d/%m/%Y') if membro.data_entrada else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 10mm; color: #888;">
+                        Nenhum membro encontrado com os filtros aplicados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <div>{{ config_igreja.nome }} • Sistema de Gestão Integrada</div>
+            <div>Total de {{ membros|length }} registro(s)</div>
+        </div>
+        
+        {% if mostrar_assinatura %}
+        <!-- Área de assinatura (opcional) -->
+        <div class="footer-assinatura">
+            <div class="linha"></div>
+            <div class="cargo">Responsável pela Secretaria</div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

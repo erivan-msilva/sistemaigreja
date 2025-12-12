@@ -1,0 +1,792 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/configuracoes.css') }}">
+{% endblock %}
+
+
+{% block title %}Configurações do Sistema - MEVAM{% endblock %}
+{% block page_title %}Configurações do Sistema{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="bi bi-gear-fill"></i> Configurações do Sistema</h4>
+        <p class="text-muted mb-0">Personalize o sistema de acordo com as necessidades da igreja</p>
+    </div>
+</div>
+
+<!-- Layout Vertical: Menu Lateral + Conteúdo -->
+<div class="row g-4">
+    <!-- Menu Lateral -->
+    <div class="col-lg-3">
+        <div class="position-sticky" style="top: 100px;">
+            <div class="list-group shadow-sm">
+                <a href="#geral" class="list-group-item list-group-item-action active border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-geral">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Geral</h6>
+                            <small class="text-muted">Logo e dados da igreja</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#financeiro" class="list-group-item list-group-item-action border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-financeiro">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-cash-stack text-success" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Financeiro</h6>
+                            <small class="text-muted">Orçamentos e taxas</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#departamentos" class="list-group-item list-group-item-action border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-departamentos">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-info bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-diagram-3 text-info" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Departamentos</h6>
+                            <small class="text-muted">Ministérios da igreja</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#categorias" class="list-group-item list-group-item-action border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-categorias">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-tags text-warning" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Categorias</h6>
+                            <small class="text-muted">Entradas e saídas</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#pagamentos" class="list-group-item list-group-item-action border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-pagamentos">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-credit-card text-danger" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Pagamentos</h6>
+                            <small class="text-muted">Métodos aceitos</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#notificacoes" class="list-group-item list-group-item-action border-0 mb-2 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-notificacoes">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-secondary bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-bell text-secondary" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Notificações</h6>
+                            <small class="text-muted">Alertas e avisos</small>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="#aparencia" class="list-group-item list-group-item-action border-0 rounded" 
+                   data-bs-toggle="list" role="tab" id="menu-aparencia">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-dark bg-opacity-10 p-3 rounded me-3">
+                            <i class="bi bi-palette text-dark" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Aparência</h6>
+                            <small class="text-muted">Cores e estilos</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conteúdo das Abas -->
+    <div class="col-lg-9">
+        <div class="tab-content" id="configTabsContent">
+    
+    <!-- ABA GERAL -->
+    <div class="tab-pane fade show active" id="geral" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Informações Gerais da Igreja</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('configuracoes.salvar') }}" enctype="multipart/form-data">
+                    
+                    <!-- Upload de Logo - Dropzone Moderna -->
+                    <div class="mb-5">
+                        <label class="form-label fw-semibold"><i class="bi bi-image me-2"></i>Logo da Igreja</label>
+                        <div class="border border-2 border-dashed rounded p-5 text-center" style="border-color: #e0e0e0 !important;">
+                            {% if logo_atual %}
+                            <img src="{{ url_for('static', filename=logo_atual) }}?" alt="Logo" 
+                                 style="max-height: 150px; max-width: 100%;" class="mb-3">
+                            {% else %}
+                            <div class="mb-3">
+                                <i class="bi bi-cloud-upload text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <label for="logoUpload" class="btn btn-primary mb-2">
+                                    <i class="bi bi-upload me-2"></i>{{ 'Alterar Logo' if logo_atual else 'Fazer Upload da Logo' }}
+                                </label>
+                                <input type="file" class="d-none" id="logoUpload" name="logo_igreja" accept="image/*"
+                                       onchange="previewLogo(this)">
+                                <p class="text-muted small mb-0">PNG ou JPG. Será usada nas carteirinhas e documentos.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="row g-4">
+                        {% for config in configs_geral %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ config.descricao }}</label>
+                            {% if config.tipo == 'booleano' %}
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="config_{{ config.chave }}" 
+                                       id="{{ config.chave }}" {{ 'checked' if config.valor in ['true', '1', 'sim'] else '' }}
+                                       {{ 'disabled' if not config.editavel else '' }}>
+                            </div>
+                            {% else %}
+                            <input type="{{ 'email' if config.tipo == 'email' else 'url' if config.tipo == 'url' else 'number' if config.tipo == 'numero' else 'text' }}"
+                                   class="form-control" name="config_{{ config.chave }}" 
+                                   value="{{ config.valor or '' }}"
+                                   {{ 'readonly' if not config.editavel else '' }}>
+                            {% endif %}
+                            <small class="text-muted">Chave: {{ config.chave }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr class="my-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-save me-2"></i>Salvar Configurações
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA FINANCEIRO -->
+    <div class="tab-pane fade" id="financeiro" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Configurações Financeiras</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('configuracoes.salvar') }}">
+                    <div class="row g-3">
+                        {% for config in configs_financeiro %}
+                        <div class="col-md-6">
+                            <label class="form-label">{{ config.descricao }}</label>
+                            {% if config.tipo == 'booleano' %}
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="config_{{ config.chave }}" 
+                                       id="{{ config.chave }}" {{ 'checked' if config.valor in ['true', '1', 'sim'] else '' }}
+                                       {{ 'disabled' if not config.editavel else '' }}>
+                            </div>
+                            {% else %}
+                            <input type="{{ 'number' if config.tipo == 'numero' else 'text' }}"
+                                   class="form-control" name="config_{{ config.chave }}" 
+                                   value="{{ config.valor or '' }}"
+                                   {{ 'readonly' if not config.editavel else '' }}
+                                   {{ 'step="0.01"' if config.tipo == 'numero' else '' }}>
+                            {% endif %}
+                            <small class="text-muted">{{ config.chave }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Dica:</strong> O percentual de alerta de orçamento é usado para notificar quando um departamento 
+                        atingir este percentual de utilização do orçamento previsto.
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Salvar Configurações
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA DEPARTAMENTOS -->
+    <div class="tab-pane fade" id="departamentos" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3 me-2"></i>Departamentos / Ministérios</h5>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoDepartamentoModal">
+                    <i class="bi bi-plus-circle me-2"></i>Novo Departamento
+                </button>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Gerencie os departamentos e ministérios da igreja. Cada departamento pode ter seu próprio orçamento anual.
+                </p>
+                
+                {% if departamentos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nome</th>
+                                <th>Responsável</th>
+                                <th>Contato</th>
+                                <th>Cor</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in departamentos %}
+                            <tr>
+                                <td>
+                                    <strong>{{ dept.nome }}</strong>
+                                    {% if dept.descricao %}
+                                    <br><small class="text-muted">{{ dept.descricao }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if dept.responsavel_nome %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px; min-width: 40px;">
+                                            <span class="text-primary fw-bold">{{ dept.responsavel_nome.split()[0][:2].upper() }}</span>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ dept.responsavel_nome }}</div>
+                                            {% if dept.responsavel_telefone %}
+                                            <small class="text-muted"><i class="bi bi-phone"></i> {{ dept.responsavel_telefone }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if dept.responsavel_email %}
+                                    <i class="bi bi-envelope me-1"></i>{{ dept.responsavel_email }}
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle" 
+                                             style="width: 24px; height: 24px; background-color: {{ dept.cor_identificacao }};"></div>
+                                        <small class="text-muted">{{ dept.cor_identificacao }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if dept.ativo else 'secondary' }}-subtle text-{{ 'success' if dept.ativo else 'secondary' }}">
+                                        {{ 'Ativo' if dept.ativo else 'Inativo' }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-warning" 
+                                            onclick="editarDepartamento({{ dept.id }}, '{{ dept.nome }}', '{{ dept.descricao }}', '{{ dept.responsavel_nome }}', '{{ dept.responsavel_telefone }}', '{{ dept.responsavel_email }}', '{{ dept.cor_identificacao }}', {{ 'true' if dept.ativo else 'false' }})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('configuracoes.excluir_departamento', id=dept.id) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Deseja realmente excluir este departamento?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info border-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Nenhum departamento cadastrado. Clique em "Novo Departamento" para começar.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA CATEGORIAS -->
+    <div class="tab-pane fade" id="categorias" role="tabpanel">
+        <div class="row">
+            <!-- Categorias de Entrada -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Categorias de Entrada</h5>
+                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#novaCategoriaModal" 
+                                onclick="document.getElementById('categoriaTipo').value='Entrada'">
+                            <i class="bi bi-plus-circle"></i> Nova
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if categorias_entrada %}
+                        <ul class="list-group list-group-flush">
+                            {% for cat in categorias_entrada %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="{{ cat.icone }}" style="color: {{ cat.cor }};"></i>
+                                    <strong>{{ cat.nome }}</strong>
+                                    {% if cat.descricao %}
+                                    <br><small class="text-muted">{{ cat.descricao }}</small>
+                                    {% endif %}
+                                </div>
+                                <form method="POST" action="{{ url_for('configuracoes.excluir_categoria', id=cat.id) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Deseja excluir esta categoria?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="p-3 text-muted mb-0">Nenhuma categoria cadastrada</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categorias de Saída -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Categorias de Saída</h5>
+                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#novaCategoriaModal"
+                                onclick="document.getElementById('categoriaTipo').value='Saida'">
+                            <i class="bi bi-plus-circle"></i> Nova
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if categorias_saida %}
+                        <ul class="list-group list-group-flush">
+                            {% for cat in categorias_saida %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="{{ cat.icone }}" style="color: {{ cat.cor }};"></i>
+                                    <strong>{{ cat.nome }}</strong>
+                                    {% if cat.descricao %}
+                                    <br><small class="text-muted">{{ cat.descricao }}</small>
+                                    {% endif %}
+                                </div>
+                                <form method="POST" action="{{ url_for('configuracoes.excluir_categoria', id=cat.id) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Deseja excluir esta categoria?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="p-3 text-muted mb-0">Nenhuma categoria cadastrada</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA MÉTODOS DE PAGAMENTO -->
+    <div class="tab-pane fade" id="pagamentos" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-credit-card"></i> Métodos de Pagamento</h5>
+                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#novoMetodoPagamentoModal">
+                    <i class="bi bi-plus-circle"></i> Novo Método
+                </button>
+            </div>
+            <div class="card-body">
+                {% if metodos_pagamento %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Descrição</th>
+                                <th>Taxa (%)</th>
+                                <th>Taxa Fixa</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for metodo in metodos_pagamento %}
+                            <tr>
+                                <td>
+                                    <i class="{{ metodo.icone }}"></i>
+                                    <strong>{{ metodo.nome }}</strong>
+                                </td>
+                                <td>{{ metodo.descricao or '-' }}</td>
+                                <td>{{ "%.2f"|format(metodo.taxa_percentual) }}%</td>
+                                <td>R$ {{ "%.2f"|format(metodo.taxa_fixa) }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if metodo.ativo else 'secondary' }}">
+                                        {{ 'Ativo' if metodo.ativo else 'Inativo' }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <form method="POST" action="{{ url_for('configuracoes.excluir_metodo_pagamento', id=metodo.id) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Deseja excluir este método?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Nenhum método de pagamento cadastrado.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA NOTIFICAÇÕES -->
+    <div class="tab-pane fade" id="notificacoes" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bell"></i> Configurações de Notificações</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('configuracoes.salvar') }}">
+                    <div class="row g-3">
+                        {% for config in configs_notificacoes %}
+                        <div class="col-md-6">
+                            <label class="form-label">{{ config.descricao }}</label>
+                            {% if config.tipo == 'booleano' %}
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="config_{{ config.chave }}" 
+                                       id="{{ config.chave }}" {{ 'checked' if config.valor in ['true', '1', 'sim'] else '' }}>
+                            </div>
+                            {% else %}
+                            <input type="{{ 'number' if config.tipo == 'numero' else 'text' }}"
+                                   class="form-control" name="config_{{ config.chave }}" 
+                                   value="{{ config.valor or '' }}">
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Salvar Configurações
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA APARÊNCIA -->
+    <div class="tab-pane fade" id="aparencia" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-palette"></i> Personalização Visual</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('configuracoes.salvar') }}">
+                    <div class="row g-3">
+                        {% for config in configs_aparencia %}
+                        <div class="col-md-6">
+                            <label class="form-label">{{ config.descricao }}</label>
+                            {% if config.tipo == 'cor' %}
+                            <input type="color" class="form-control form-control-color" 
+                                   name="config_{{ config.chave }}" value="{{ config.valor or '#007bff' }}">
+                            {% elif config.tipo == 'url' %}
+                            <input type="url" class="form-control" name="config_{{ config.chave }}" 
+                                   value="{{ config.valor or '' }}" placeholder="https://...">
+                            {% else %}
+                            <input type="text" class="form-control" name="config_{{ config.chave }}" 
+                                   value="{{ config.valor or '' }}">
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Atenção:</strong> Alterações nas cores podem afetar a aparência geral do sistema. 
+                        Teste em um ambiente de desenvolvimento primeiro.
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Salvar Configurações
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal Novo Departamento -->
+<div class="modal fade" id="novoDepartamentoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('configuracoes.novo_departamento') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo Departamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome *</label>
+                        <input type="text" class="form-control" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="descricao" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsável</label>
+                        <input type="text" class="form-control" name="responsavel_nome">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Telefone</label>
+                            <input type="text" class="form-control" name="responsavel_telefone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">E-mail</label>
+                            <input type="email" class="form-control" name="responsavel_email">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cor de Identificação</label>
+                        <input type="color" class="form-control form-control-color" name="cor_identificacao" value="#007bff">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Departamento -->
+<div class="modal fade" id="editarDepartamentoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="formEditarDepartamento">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Departamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome *</label>
+                        <input type="text" class="form-control" name="nome" id="editNome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="descricao" id="editDescricao" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsável</label>
+                        <input type="text" class="form-control" name="responsavel_nome" id="editResponsavel">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Telefone</label>
+                            <input type="text" class="form-control" name="responsavel_telefone" id="editTelefone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">E-mail</label>
+                            <input type="email" class="form-control" name="responsavel_email" id="editEmail">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cor de Identificação</label>
+                        <input type="color" class="form-control form-control-color" name="cor_identificacao" id="editCor">
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="ativo" id="editAtivo">
+                        <label class="form-check-label" for="editAtivo">Ativo</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova Categoria -->
+<div class="modal fade" id="novaCategoriaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('configuracoes.nova_categoria') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nova Categoria Financeira</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="tipo" id="categoriaTipo" value="Entrada">
+                    <div class="mb-3">
+                        <label class="form-label">Nome *</label>
+                        <input type="text" class="form-control" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="descricao" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ícone (Bootstrap Icons)</label>
+                            <input type="text" class="form-control" name="icone" value="bi-circle" placeholder="bi-circle">
+                            <small class="text-muted"><a href="https://icons.getbootstrap.com/" target="_blank">Ver ícones</a></small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cor</label>
+                            <input type="color" class="form-control form-control-color" name="cor" value="#6c757d">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Novo Método de Pagamento -->
+<div class="modal fade" id="novoMetodoPagamentoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('configuracoes.novo_metodo_pagamento') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo Método de Pagamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome *</label>
+                        <input type="text" class="form-control" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" name="descricao" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ícone (Bootstrap Icons)</label>
+                        <input type="text" class="form-control" name="icone" value="bi-credit-card">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Taxa Percentual (%)</label>
+                            <input type="number" class="form-control" name="taxa_percentual" value="0" step="0.01" min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Taxa Fixa (R$)</label>
+                            <input type="number" class="form-control" name="taxa_fixa" value="0" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const container = input.closest('.border-dashed');
+            const existingImg = container.querySelector('img');
+            if (existingImg) {
+                existingImg.src = e.target.result;
+            } else {
+                const icon = container.querySelector('.bi-cloud-upload');
+                if (icon) {
+                    icon.parentElement.innerHTML = `<img src="${e.target.result}" style="max-height: 150px; max-width: 100%;" class="mb-3">`;
+                }
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabLinks = document.querySelectorAll('[data-bs-toggle="list"]');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    // Função para ativar aba e conteúdo
+    function ativarAba(link) {
+        // Ativa o link
+        tabLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        // Ativa o conteúdo
+        const targetId = link.getAttribute('href').replace('#', '');
+        tabPanes.forEach(pane => pane.classList.remove('active', 'show'));
+        const targetPane = document.getElementById(targetId);
+        if (targetPane) {
+            targetPane.classList.add('active', 'show');
+        }
+    }
+    // Ativa a aba do hash da URL, se existir
+    let activated = false;
+    if (window.location.hash) {
+        const hash = window.location.hash;
+        const target = document.querySelector(`[data-bs-toggle="list"][href="${hash}"]`);
+        if (target) {
+            ativarAba(target);
+            activated = true;
+        }
+    }
+    // Se não ativou nenhuma, ativa a primeira
+    if (!activated && tabLinks.length > 0) {
+        ativarAba(tabLinks[0]);
+    }
+    // Corrige o clique para não mudar o hash e ativa a aba
+    tabLinks.forEach(function(tabLink) {
+        tabLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            ativarAba(this);
+        });
+    });
+});
+</script>
+{% endblock %}

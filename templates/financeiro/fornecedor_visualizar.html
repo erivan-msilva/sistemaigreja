@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}{{ fornecedor.nome }} - Fornecedor{% endblock %}
+{% block page_title %}Detalhes do Fornecedor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <!-- Card de Informações do Fornecedor -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-building"></i> Informações Cadastrais</h5>
+            </div>
+            <div class="card-body">
+                <h4>{{ fornecedor.nome }}</h4>
+                
+                {% if fornecedor.razao_social %}
+                <p class="text-muted mb-3">{{ fornecedor.razao_social }}</p>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <span class="badge bg-info">{{ fornecedor.tipo_pessoa }}</span>
+                    {% if fornecedor.ativo %}
+                    <span class="badge bg-success">Ativo</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inativo</span>
+                    {% endif %}
+                    {% if fornecedor.categoria %}
+                    <span class="badge bg-primary">{{ fornecedor.categoria }}</span>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12 mb-2">
+                        <small class="text-muted">Documento:</small>
+                        <p class="mb-0">
+                            {% if fornecedor.cpf %}
+                            <strong>CPF:</strong> {{ fornecedor.cpf }}
+                            {% elif fornecedor.cnpj %}
+                            <strong>CNPJ:</strong> {{ fornecedor.cnpj }}
+                            {% else %}
+                            <span class="text-muted">Não informado</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    {% if fornecedor.telefone %}
+                    <div class="col-12 mb-2">
+                        <small class="text-muted">Telefone:</small>
+                        <p class="mb-0"><i class="bi bi-telephone"></i> {{ fornecedor.telefone }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if fornecedor.email %}
+                    <div class="col-12 mb-2">
+                        <small class="text-muted">E-mail:</small>
+                        <p class="mb-0"><i class="bi bi-envelope"></i> {{ fornecedor.email }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if fornecedor.endereco or fornecedor.cidade %}
+                    <div class="col-12 mb-2">
+                        <small class="text-muted">Endereço:</small>
+                        <p class="mb-0">
+                            {{ fornecedor.endereco or '' }}
+                            {% if fornecedor.cidade %}
+                            <br>{{ fornecedor.cidade }}{% if fornecedor.uf %}/{{ fornecedor.uf }}{% endif %}
+                            {% endif %}
+                            {% if fornecedor.cep %}
+                            <br>CEP: {{ fornecedor.cep }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if fornecedor.chave_pix or fornecedor.banco %}
+                <hr>
+                <h6 class="text-primary"><i class="bi bi-wallet2"></i> Dados Bancários</h6>
+                
+                {% if fornecedor.chave_pix %}
+                <div class="mb-2">
+                    <small class="text-muted">Chave PIX:</small>
+                    <p class="mb-0"><strong>{{ fornecedor.chave_pix }}</strong></p>
+                </div>
+                {% endif %}
+                
+                {% if fornecedor.banco %}
+                <div class="mb-2">
+                    <small class="text-muted">Banco:</small>
+                    <p class="mb-0">{{ fornecedor.banco }}</p>
+                </div>
+                {% endif %}
+                
+                {% if fornecedor.agencia or fornecedor.conta %}
+                <div class="mb-2">
+                    <small class="text-muted">Agência/Conta:</small>
+                    <p class="mb-0">
+                        {% if fornecedor.agencia %}Ag: {{ fornecedor.agencia }}{% endif %}
+                        {% if fornecedor.conta %} / Cc: {{ fornecedor.conta }}{% endif %}
+                    </p>
+                </div>
+                {% endif %}
+                {% endif %}
+                
+                {% if fornecedor.observacoes %}
+                <hr>
+                <small class="text-muted">Observações:</small>
+                <p class="mb-0">{{ fornecedor.observacoes }}</p>
+                {% endif %}
+                
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('financeiro.editar_fornecedor', id=fornecedor.id) }}" 
+                       class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Editar Cadastro
+                    </a>
+                    <a href="{{ url_for('financeiro.fornecedores') }}" 
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Cards de Resumo Financeiro -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-check-circle"></i> Total Pago
+                        </h6>
+                        <h3 class="mb-0">R$ {{ "%.2f"|format(total_gasto) }}</h3>
+                        <small>Despesas confirmadas/pagas</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-clock"></i> Total Pendente
+                        </h6>
+                        <h3 class="mb-0">R$ {{ "%.2f"|format(total_pendente) }}</h3>
+                        <small>Despesas pendentes/agendadas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Histórico de Despesas -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i> Histórico de Despesas
+                    <span class="badge bg-primary float-end">{{ despesas|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if despesas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Nº Recibo</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Comprovante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for despesa in despesas %}
+                            <tr>
+                                <td>
+                                    <strong>{{ despesa.data_registro.strftime('%d/%m/%Y') }}</strong>
+                                    {% if despesa.data_vencimento %}
+                                    <br><small class="text-muted">
+                                        Venc: {{ despesa.data_vencimento.strftime('%d/%m/%Y') }}
+                                    </small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <code>{{ despesa.numero_recibo }}</code>
+                                    {% if despesa.numero_documento %}
+                                    <br><small class="text-muted">Doc: {{ despesa.numero_documento }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ despesa.subtipo or despesa.tipo }}
+                                    {% if despesa.centro_custo %}
+                                    <br><small class="text-muted">{{ despesa.centro_custo }}</small>
+                                    {% endif %}
+                                </td>
+                                <td><strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong></td>
+                                <td>
+                                    {% if despesa.status == 'Pago' or despesa.status == 'Confirmado' %}
+                                    <span class="badge bg-success">{{ despesa.status }}</span>
+                                    {% elif despesa.status == 'Vencido' %}
+                                    <span class="badge bg-danger">{{ despesa.status }}</span>
+                                    {% elif despesa.status == 'Pendente' or despesa.status == 'Agendado' %}
+                                    <span class="badge bg-warning">{{ despesa.status }}</span>
+                                    {% elif despesa.status == 'Cancelado' %}
+                                    <span class="badge bg-secondary">{{ despesa.status }}</span>
+                                    {% else %}
+                                    <span class="badge bg-info">{{ despesa.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if despesa.comprovante %}
+                                    <a href="{{ url_for('static', filename='uploads/comprovantes/' + despesa.comprovante) }}" 
+                                       target="_blank" class="btn btn-sm btn-outline-primary" title="Ver Comprovante">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="3" class="text-end"><strong>Total Exibido:</strong></td>
+                                <td colspan="3">
+                                    <strong>R$ {{ "%.2f"|format(despesas|sum(attribute='valor')) }}</strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                    <p class="text-muted mt-3">Nenhuma despesa registrada para este fornecedor</p>
+                    <a href="{{ url_for('financeiro.novo') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Registrar Primeira Despesa
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

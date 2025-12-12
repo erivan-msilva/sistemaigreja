@@ -1,0 +1,31 @@
+<!-- Modal de Confirmação Reutilizável -->
+<div class="modal fade" id="{{ modal_id or 'confirmModal' }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content {{ modal_class or '' }}">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi {{ icon or 'bi-question-circle' }}"></i>
+                    {{ titulo or 'Confirmar Ação' }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="modal-confirm-icon {{ tipo or 'warning' }}">
+                    <i class="bi {{ icon_corpo or 'bi-exclamation-triangle-fill' }}"></i>
+                </div>
+                <p class="modal-confirm-message">{{ mensagem }}</p>
+                {% if detalhes %}
+                <p class="modal-confirm-details">{{ detalhes }}</p>
+                {% endif %}
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-2"></i>{{ btn_cancelar or 'Cancelar' }}
+                </button>
+                <button type="button" class="btn {{ btn_confirmar_class or 'btn-primary' }}" id="{{ btn_confirmar_id or 'confirmBtn' }}">
+                    <i class="bi {{ btn_confirmar_icon or 'bi-check-lg' }} me-2"></i>{{ btn_confirmar_texto or 'Confirmar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

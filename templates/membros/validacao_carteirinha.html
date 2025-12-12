@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/public.css') }}">
+{% endblock %}
+
+
+{% block title %}Validação de Carteirinha - {{ 'MEVAM' }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                {% if valida %}
+                <!-- CARTEIRINHA VÁLIDA -->
+                <div class="card-header bg-success text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-check-circle-fill"></i> Carteirinha Válida
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        {% if membro.foto_perfil %}
+                        <img src="{{ url_for('static', filename=membro.foto_perfil) }}" 
+                             class="rounded-circle" 
+                             style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #28a745;">
+                        {% else %}
+                        <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center" 
+                             style="width: 120px; height: 120px; border: 4px solid #28a745;">
+                            <i class="bi bi-person-fill" style="font-size: 4rem; color: white;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="text-success mb-3">{{ membro.nome_completo }}</h3>
+                    
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> {{ mensagem }}
+                    </div>
+                    
+                    <div class="row text-start mt-4">
+                        <div class="col-6 mb-3">
+                            <strong>Número:</strong><br>
+                            <span class="text-muted">{{ membro.numero_membro }}</span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <strong>Cargo:</strong><br>
+                            <span class="text-muted">{{ membro.cargo_eclesiastico }}</span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <strong>Status:</strong><br>
+                            <span class="badge bg-success">{{ membro.status_eclesiastico }}</span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <strong>Validade:</strong><br>
+                            <span class="text-muted">{{ membro.carteirinha_validade.strftime('%d/%m/%Y') }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <i class="bi bi-info-circle text-success"></i>
+                        <small class="text-muted">
+                            Este membro está ativo e sua carteirinha é válida.
+                        </small>
+                    </div>
+                </div>
+                {% else %}
+                <!-- CARTEIRINHA INVÁLIDA -->
+                <div class="card-header bg-danger text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-x-circle-fill"></i> Carteirinha Inválida
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 5rem; color: #dc3545;"></i>
+                    </div>
+                    
+                    <div class="alert alert-danger">
+                        <i class="bi bi-x-circle"></i> {{ mensagem }}
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <i class="bi bi-info-circle text-danger"></i>
+                        <small class="text-muted">
+                            Esta carteirinha não é válida. Entre em contato com a secretaria da igreja para mais informações.
+                        </small>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check"></i> 
+                        Sistema de Validação de Carteirinhas<br>
+                        MEVAM - Ministério Evangélico Visão e Ação Mundial
+                    </small>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="/" class="btn btn-outline-primary">
+                    <i class="bi bi-house"></i> Voltar ao Início
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block auth_content %}
+<!-- Esta página é pública, não precisa de autenticação -->
+{{ self.content() }}
+{% endblock %}

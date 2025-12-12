@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Usuários - Sistema de Gestão{% endblock %}
+{% block page_title %}Usuários{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/usuarios.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set total_usuarios = usuarios|length %}
+{% set usuarios_ativos = usuarios|selectattr('ativo')|list|length %}
+{% set admins = usuarios|selectattr('role_id', 'equalto', 1)|list|length %}
+
+<!-- Cabeçalho com KPIs -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-people-fill text-primary me-2"></i>Gestão de Usuários
+        </h4>
+        <p class="text-muted mb-0">Gerencie os acessos e permissões do sistema</p>
+    </div>
+    
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('auth.registro') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>Novo Usuário
+        </a>
+    </div>
+</div>
+
+<!-- Cards de KPI -->
+<div class="row g-4 mb-4">
+    <!-- Total de Usuários -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3">
+                        <i class="bi bi-people-fill text-primary" style="font-size: 1.75rem;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Total de Usuários</p>
+                        <h3 class="mb-0 fw-bold">{{ total_usuarios }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Usuários Ativos -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-3 me-3">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 1.75rem;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Usuários Ativos</p>
+                        <h3 class="mb-0 fw-bold text-success">{{ usuarios_ativos }}</h3>
+                    </div>
+                </div>
+                <div class="progress mt-3" style="height: 4px;">
+                    <div class="progress-bar bg-success" style="width: {{ (usuarios_ativos / total_usuarios * 100) if total_usuarios > 0 else 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Administradores -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-3 me-3">
+                        <i class="bi bi-shield-fill-check text-warning" style="font-size: 1.75rem;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Administradores</p>
+                        <h3 class="mb-0 fw-bold text-warning">{{ admins }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barra de Filtros e Busca -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <!-- Filtros -->
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="filtroStatus" id="filtroTodos" autocomplete="off" checked>
+                <label class="btn btn-outline-secondary" for="filtroTodos" onclick="filtrarUsuarios('todos')">
+                    <i class="bi bi-grid me-1"></i>Todos
+                </label>
+                
+                <input type="radio" class="btn-check" name="filtroStatus" id="filtroAtivos" autocomplete="off">
+                <label class="btn btn-outline-success" for="filtroAtivos" onclick="filtrarUsuarios('ativos')">
+                    <i class="bi bi-check-circle me-1"></i>Ativos
+                </label>
+                
+                <input type="radio" class="btn-check" name="filtroStatus" id="filtroInativos" autocomplete="off">
+                <label class="btn btn-outline-danger" for="filtroInativos" onclick="filtrarUsuarios('inativos')">
+                    <i class="bi bi-x-circle me-1"></i>Inativos
+                </label>
+                
+                <input type="radio" class="btn-check" name="filtroStatus" id="filtroAdmins" autocomplete="off">
+                <label class="btn btn-outline-warning" for="filtroAdmins" onclick="filtrarUsuarios('admins')">
+                    <i class="bi bi-shield me-1"></i>Admins
+                </label>
+            </div>
+            
+            <!-- Busca -->
+            <div class="input-group" style="max-width: 300px;">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-start-0" id="buscaUsuario" 
+                       placeholder="Buscar usuário..." onkeyup="buscarUsuario()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Usuários -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-1 fw-bold">Usuários do Sistema</h5>
+                <p class="text-muted small mb-0">{{ total_usuarios }} usuário(s) cadastrado(s)</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0" style="overflow: visible;">
+        <div class="table-container">
+            <table class="table table-hover align-middle mb-0" id="tabelaUsuarios">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Usuário</th>
+                        <th>Contato</th>
+                        <th>Perfil</th>
+                        <th>Status</th>
+                        <th>Último Acesso</th>
+                        <th class="text-end pe-4" style="width: 120px;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr class="usuario-row" 
+                        data-status="{{ 'ativo' if usuario.ativo else 'inativo' }}"
+                        data-admin="{{ 'sim' if usuario.role_id == 1 else 'nao' }}"
+                        data-nome="{{ usuario.nome_completo or usuario.nome }}">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="user-avatar">
+                                    {% set nome_completo = usuario.nome_completo or usuario.nome %}
+                                    {% set palavras = nome_completo.split() %}
+                                    {% set primeira_inicial = palavras[0][0] if palavras|length > 0 else 'U' %}
+                                    {% set segunda_inicial = palavras[1][0] if palavras|length > 1 else '' %}
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 40px;">
+                                        {{ primeira_inicial }}{{ segunda_inicial }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">{{ usuario.nome_completo or usuario.nome }}</h6>
+                                    <small class="text-muted">{{ usuario.cargo or 'Sem cargo definido' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>
+                                <i class="bi bi-envelope me-1"></i>{{ usuario.email }}<br>
+                                {% if usuario.telefone %}
+                                <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ usuario.telefone }}</small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'warning' if usuario.role_id == 1 else ('success' if usuario.role_id == 2 else 'info') }}">
+                                {{ usuario.perfil }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if usuario.status == 'Ativo' or usuario.ativo %}
+                            <span class="badge bg-success-subtle text-success border border-success">
+                                <i class="bi bi-check-circle"></i> Ativo
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger">
+                                <i class="bi bi-x-circle"></i> Inativo
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if usuario.ultimo_acesso %}
+                            <small class="text-muted">{{ usuario.ultimo_acesso.strftime('%d/%m/%Y %H:%M') }}</small>
+                            {% else %}
+                            <small class="text-muted">Nunca acessou</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="action-dropdown dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                        type="button" 
+                                        id="dropdownUser{{ usuario.id }}"
+                                        data-bs-toggle="dropdown" 
+                                        aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser{{ usuario.id }}">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('usuarios.editar', id=usuario.id) }}">
+                                            <i class="bi bi-pencil-square text-primary"></i>
+                                            <span>Editar Usuário</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <button type="button" 
+                                                class="dropdown-item btn-senha-temp"
+                                                data-nome="{{ usuario.nome_completo or usuario.nome }}"
+                                                data-url="{{ url_for('usuarios.gerar_senha_temporaria', id=usuario.id) }}">
+                                            <i class="bi bi-key-fill text-info"></i>
+                                            <span>Senha Temporária</span>
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    {% if usuario.status == 'Ativo' or usuario.ativo %}
+                                        {% if usuario.id != current_user.id %}
+                                        <li>
+                                            <button type="button" 
+                                                    class="dropdown-item btn-desativar"
+                                                    data-nome="{{ usuario.nome_completo or usuario.nome }}"
+                                                    data-url="{{ url_for('usuarios.desativar', id=usuario.id) }}">
+                                                <i class="bi bi-person-dash-fill text-warning"></i>
+                                                <span>Desativar</span>
+                                            </button>
+                                        </li>
+                                        {% else %}
+                                        <li>
+                                            <span class="dropdown-item text-muted disabled">
+                                                <i class="bi bi-info-circle"></i>
+                                                <span>Você não pode se desativar</span>
+                                            </span>
+                                        </li>
+                                        {% endif %}
+                                    {% else %}
+                                    <li>
+                                        <button type="button" 
+                                                class="dropdown-item btn-ativar"
+                                                data-nome="{{ usuario.nome_completo or usuario.nome }}"
+                                                data-url="{{ url_for('usuarios.ativar', id=usuario.id) }}">
+                                            <i class="bi bi-person-check-fill text-success"></i>
+                                            <span>Ativar</span>
+                                        </button>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-person-x" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="mt-3 mb-0">Nenhum usuário encontrado</p>
+                                <a href="{{ url_for('auth.registro') }}" class="btn btn-primary mt-3">
+                                    <i class="bi bi-person-plus"></i> Criar Primeiro Usuário
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Card de Perfis -->
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white border-0 pt-4">
+        <h5 class="mb-1 fw-bold">
+            <i class="bi bi-person-badge text-info me-2"></i>Perfis de Acesso
+        </h5>
+        <p class="text-muted small mb-0">Níveis de permissão disponíveis no sistema</p>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 bg-warning bg-opacity-10 h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-warning bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 50px; height: 50px;">
+                            <i class="bi bi-shield-fill-check text-warning"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Administrador</h6>
+                        <p class="small text-muted mb-0">Acesso total ao sistema</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 bg-success bg-opacity-10 h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-success bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 50px; height: 50px;">
+                            <i class="bi bi-cash-coin text-success"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Tesoureiro</h6>
+                        <p class="small text-muted mb-0">Gerencia módulo financeiro</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 bg-info bg-opacity-10 h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-info bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 50px; height: 50px;">
+                            <i class="bi bi-person-vcard text-info"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Secretaria</h6>
+                        <p class="small text-muted mb-0">Membros e eventos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 bg-secondary bg-opacity-10 h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-secondary bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 50px; height: 50px;">
+                            <i class="bi bi-person text-secondary"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Usuário</h6>
+                        <p class="small text-muted mb-0">Acesso limitado</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Filtrar usuários por status
+function filtrarUsuarios(filtro) {
+    const rows = document.querySelectorAll('.usuario-row');
+    
+    rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const isAdmin = row.getAttribute('data-admin');
+        
+        let mostrar = false;
+        
+        switch(filtro) {
+            case 'todos':
+                mostrar = true;
+                break;
+            case 'ativos':
+                mostrar = status === 'ativo';
+                break;
+            case 'inativos':
+                mostrar = status === 'inativo';
+                break;
+            case 'admins':
+                mostrar = isAdmin === 'sim';
+                break;
+        }
+        
+        row.style.display = mostrar ? '' : 'none';
+    });
+}
+
+// Buscar usuário por nome
+function buscarUsuario() {
+    const termo = document.getElementById('buscaUsuario').value.toLowerCase();
+    const rows = document.querySelectorAll('.usuario-row');
+    
+    rows.forEach(row => {
+        const nome = row.getAttribute('data-nome').toLowerCase();
+        row.style.display = nome.includes(termo) ? '' : 'none';
+    });
+}
+
+// Event listeners para ações com modal SaaS
+document.addEventListener('DOMContentLoaded', function() {
+    // Lógica de posicionamento do dropdown
+    const dropdowns = document.querySelectorAll('.action-dropdown .dropdown-toggle');
+    
+    dropdowns.forEach(toggle => {
+        toggle.addEventListener('show.bs.dropdown', function() {
+            // Apenas para desktop
+            if (window.innerWidth > 768) {
+                const dropdown = this.nextElementSibling;
+                const rect = this.getBoundingClientRect();
+                
+                // Configurações do menu
+                const menuWidth = 220;
+                const menuHeightEstimate = 200; // Estimativa
+                
+                // Calcular posição Left (alinhado à direita do botão)
+                let left = rect.right - menuWidth;
+                
+                // Calcular posição Top
+                let top = rect.bottom;
+                
+                // Verificar se cabe abaixo (viewport height)
+                if (top + menuHeightEstimate > window.innerHeight) {
+                    // Se não couber, abre para cima
+                    top = rect.top - menuHeightEstimate;
+                    // Ajuste fino: vamos deixar o CSS lidar com a altura real depois, 
+                    // mas posicionamos o topo para cima
+                    dropdown.style.transformOrigin = "bottom right";
+                } else {
+                    dropdown.style.transformOrigin = "top right";
+                }
+                
+                // Aplicar coordenadas fixas
+                dropdown.style.top = `${top}px`;
+                dropdown.style.left = `${left}px`;
+            }
+        });
+    });
+    
+    // Fechar dropdowns ao rolar a página (para evitar que flutuem fora de posição)
+    window.addEventListener('scroll', function() {
+        const openDropdown = document.querySelector('.action-dropdown .dropdown-toggle.show');
+        if (openDropdown) {
+            const bsDropdown = bootstrap.Dropdown.getInstance(openDropdown);
+            if (bsDropdown) bsDropdown.hide();
+        }
+    }, true); // true para capturar scroll em qualquer elemento (como a tabela)
+    
+    // Gerar senha temporária
+    document.querySelectorAll('.btn-senha-temp').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Fechar dropdown
+            const dropdownToggle = this.closest('.dropdown').querySelector('[data-bs-toggle="dropdown"]');
+            const bsDropdown = bootstrap.Dropdown.getInstance(dropdownToggle);
+            if (bsDropdown) bsDropdown.hide();
+            
+            const nome = this.getAttribute('data-nome');
+            const url = this.getAttribute('data-url');
+            
+            const confirmado = confirm(`🔑 Gerar Senha Temporária?\n\nDeseja gerar uma nova senha temporária para ${nome}?\n\nA senha será exibida na tela e deve ser anotada.`);
+            
+            if (confirmado) {
+                window.location.href = url;
+            }
+        });
+    });
+    
+    // Desativar usuário
+    document.querySelectorAll('.btn-desativar').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Fechar dropdown
+            const dropdownToggle = this.closest('.dropdown').querySelector('[data-bs-toggle="dropdown"]');
+            const bsDropdown = bootstrap.Dropdown.getInstance(dropdownToggle);
+            if (bsDropdown) bsDropdown.hide();
+            
+            const nome = this.getAttribute('data-nome');
+            const url = this.getAttribute('data-url');
+            
+            const confirmado = confirm(`⚠️ Desativar Usuário?\n\nDeseja desativar ${nome}?\n\nO usuário não poderá mais acessar o sistema até ser reativado.`);
+            
+            if (confirmado) {
+                window.location.href = url;
+            }
+        });
+    });
+    
+    // Ativar usuário
+    document.querySelectorAll('.btn-ativar').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Fechar dropdown
+            const dropdownToggle = this.closest('.dropdown').querySelector('[data-bs-toggle="dropdown"]');
+            const bsDropdown = bootstrap.Dropdown.getInstance(dropdownToggle);
+            if (bsDropdown) bsDropdown.hide();
+            
+            const nome = this.getAttribute('data-nome');
+            const url = this.getAttribute('data-url');
+            
+            const confirmado = confirm(`✅ Ativar Usuário?\n\nDeseja ativar ${nome}?\n\nO usuário poderá acessar o sistema novamente.`);
+            
+            if (confirmado) {
+                window.location.href = url;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

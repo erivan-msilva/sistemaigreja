@@ -1,0 +1,726 @@
+{% extends "base.html" %}
+
+{% block title %}{% if membro %}Editar{% else %}Novo{% endif %} Membro{% endblock %}
+{% block page_title %}{% if membro %}Editar{% else %}Novo{% endif %} Membro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/membros.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="saas-form-container">
+    <form method="POST" enctype="multipart/form-data" id="membroForm">
+        <!-- Progress Indicator -->
+        <div class="form-progress">
+            <div class="form-progress-step active" data-section="pessoais">
+                <i class="bi bi-person"></i> Dados Pessoais
+            </div>
+            <div class="form-progress-step" data-section="endereco">
+                <i class="bi bi-geo-alt"></i> Endereço
+            </div>
+            <div class="form-progress-step" data-section="eclesiasticos">
+                <i class="bi bi-building"></i> Eclesiásticos
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Informações Pessoais -->
+                <div class="saas-card" id="section-pessoais">
+                    <div class="saas-card-header">
+                        <i class="bi bi-person-vcard"></i>
+                        <h5>Informações Pessoais</h5>
+                    </div>
+                    <div class="saas-card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-person"></i>
+                                        Nome Completo
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="nome_completo" 
+                                           value="{{ membro.nome_completo if membro else '' }}" 
+                                           placeholder="Digite o nome completo do membro" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-calendar-event"></i>
+                                        Data de Nascimento
+                                    </label>
+                                    <input type="date" class="saas-form-control" name="data_nascimento" 
+                                           value="{{ membro.data_nascimento.strftime('%Y-%m-%d') if membro and membro.data_nascimento else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-card-text"></i>
+                                        CPF
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="cpf" 
+                                           value="{{ membro.cpf if membro else '' }}" 
+                                           placeholder="000.000.000-00">
+                                    <div class="saas-form-hint">Documento de identificação</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-card-heading"></i>
+                                        RG
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="rg" 
+                                           value="{{ membro.rg if membro else '' }}"
+                                           placeholder="00.000.000-0">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-person-badge"></i>
+                                        Filiação (Pai)
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="filiacao_pai" 
+                                           value="{{ membro.filiacao_pai if membro else '' }}"
+                                           placeholder="Nome completo do pai">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-person-badge"></i>
+                                        Filiação (Mãe)
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="filiacao_mae" 
+                                           value="{{ membro.filiacao_mae if membro else '' }}"
+                                           placeholder="Nome completo da mãe">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-flag"></i>
+                                        Nacionalidade
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="nacionalidade" 
+                                           value="{{ membro.nacionalidade if membro else '' }}" 
+                                           placeholder="Ex: Brasileira">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-geo"></i>
+                                        Naturalidade
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="naturalidade" 
+                                           value="{{ membro.naturalidade if membro else '' }}" 
+                                           placeholder="Ex: São Paulo - SP">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-heart"></i>
+                                        Estado Civil
+                                    </label>
+                                    <select class="saas-form-control" name="estado_civil">
+                                        <option value="Solteiro" {% if membro and membro.estado_civil == 'Solteiro' %}selected{% endif %}>Solteiro(a)</option>
+                                        <option value="Casado" {% if membro and membro.estado_civil == 'Casado' %}selected{% endif %}>Casado(a)</option>
+                                        <option value="Divorciado" {% if membro and membro.estado_civil == 'Divorciado' %}selected{% endif %}>Divorciado(a)</option>
+                                        <option value="Viúvo" {% if membro and membro.estado_civil == 'Viúvo' %}selected{% endif %}>Viúvo(a)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-mortarboard"></i>
+                                        Escolaridade
+                                    </label>
+                                    <select class="saas-form-control" name="escolaridade">
+                                        <option value="">Selecione</option>
+                                        <option value="Fundamental" {% if membro and membro.escolaridade == 'Fundamental' %}selected{% endif %}>Fundamental</option>
+                                        <option value="Médio" {% if membro and membro.escolaridade == 'Médio' %}selected{% endif %}>Médio</option>
+                                        <option value="Superior" {% if membro and membro.escolaridade == 'Superior' %}selected{% endif %}>Superior</option>
+                                        <option value="Pós-graduação" {% if membro and membro.escolaridade == 'Pós-graduação' %}selected{% endif %}>Pós-graduação</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-briefcase"></i>
+                                        Profissão
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="profissao" 
+                                           value="{{ membro.profissao if membro else '' }}"
+                                           placeholder="Ex: Engenheiro">
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <hr class="my-4">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-telephone me-2"></i>Contatos
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-envelope"></i>
+                                        Email
+                                    </label>
+                                    <input type="email" class="saas-form-control" name="email" 
+                                           value="{{ membro.email if membro else '' }}"
+                                           placeholder="email@exemplo.com">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-telephone"></i>
+                                        Telefone
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="telefone" 
+                                           value="{{ membro.telefone if membro else '' }}" 
+                                           placeholder="(00) 0000-0000">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-whatsapp"></i>
+                                        WhatsApp
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="whatsapp" 
+                                           value="{{ membro.whatsapp if membro else '' }}" 
+                                           placeholder="(00) 00000-0000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Endereço -->
+                <div class="saas-card" id="section-endereco">
+                    <div class="saas-card-header">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <h5>Endereço</h5>
+                    </div>
+                    <div class="saas-card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-mailbox"></i>
+                                        CEP
+                                    </label>
+                                    <div class="saas-input-group">
+                                        <input type="text" class="saas-form-control" name="cep" id="cep"
+                                               value="{{ membro.endereco_obj.cep if membro and membro.endereco_obj else '' }}" 
+                                               placeholder="00000-000" maxlength="9">
+                                        <button class="saas-input-group-btn" type="button" id="buscarCep">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                    <div class="saas-form-hint">Digite o CEP para preencher automaticamente</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-signpost-2"></i>
+                                        Logradouro
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="endereco" id="endereco_completo"
+                                           value="{{ membro.endereco_obj.logradouro if membro and membro.endereco_obj else '' }}" 
+                                           placeholder="Ex: Rua das Flores, Avenida Paulista">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-123"></i>
+                                        Número
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="numero" id="numero"
+                                           value="{{ membro.endereco_obj.numero if membro and membro.endereco_obj else '' }}" 
+                                           placeholder="123">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-door-open"></i>
+                                        Complemento
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="complemento" id="complemento"
+                                           value="{{ membro.endereco_obj.complemento if membro and membro.endereco_obj else '' }}" 
+                                           placeholder="Apto 101, Bloco A">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-pin-map"></i>
+                                        Bairro
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="bairro" id="bairro"
+                                           value="{{ membro.endereco_obj.bairro if membro and membro.endereco_obj else '' }}" 
+                                           placeholder="Centro">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-building"></i>
+                                        Cidade
+                                    </label>
+                                    <input type="text" class="saas-form-control" name="cidade" id="cidade"
+                                           value="{{ membro.endereco_obj.cidade if membro and membro.endereco_obj else '' }}"
+                                           placeholder="Nome da cidade">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="saas-form-group">
+                                    <label class="saas-form-label">
+                                        <i class="bi bi-map"></i>
+                                        UF
+                                    </label>
+                                    <select class="saas-form-control" name="uf" id="uf">
+                                        <option value="">Selecione</option>
+                                        <option value="AC" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'AC' %}selected{% endif %}>AC</option>
+                                        <option value="AL" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'AL' %}selected{% endif %}>AL</option>
+                                        <option value="AP" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'AP' %}selected{% endif %}>AP</option>
+                                        <option value="AM" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'AM' %}selected{% endif %}>AM</option>
+                                        <option value="BA" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'BA' %}selected{% endif %}>BA</option>
+                                        <option value="CE" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'CE' %}selected{% endif %}>CE</option>
+                                        <option value="DF" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'DF' %}selected{% endif %}>DF</option>
+                                        <option value="ES" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'ES' %}selected{% endif %}>ES</option>
+                                        <option value="GO" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'GO' %}selected{% endif %}>GO</option>
+                                        <option value="MA" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'MA' %}selected{% endif %}>MA</option>
+                                        <option value="MT" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'MT' %}selected{% endif %}>MT</option>
+                                        <option value="MS" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'MS' %}selected{% endif %}>MS</option>
+                                        <option value="MG" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'MG' %}selected{% endif %}>MG</option>
+                                        <option value="PA" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'PA' %}selected{% endif %}>PA</option>
+                                        <option value="PB" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'PB' %}selected{% endif %}>PB</option>
+                                        <option value="PR" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'PR' %}selected{% endif %}>PR</option>
+                                        <option value="PE" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'PE' %}selected{% endif %}>PE</option>
+                                        <option value="PI" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'PI' %}selected{% endif %}>PI</option>
+                                        <option value="RJ" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'RJ' %}selected{% endif %}>RJ</option>
+                                        <option value="RN" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'RN' %}selected{% endif %}>RN</option>
+                                        <option value="RS" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'RS' %}selected{% endif %}>RS</option>
+                                        <option value="RO" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'RO' %}selected{% endif %}>RO</option>
+                                        <option value="RR" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'RR' %}selected{% endif %}>RR</option>
+                                        <option value="SC" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'SC' %}selected{% endif %}>SC</option>
+                                        <option value="SP" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'SP' %}selected{% endif %}>SP</option>
+                                        <option value="SE" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'SE' %}selected{% endif %}>SE</option>
+                                        <option value="TO" {% if membro and membro.endereco_obj and membro.endereco_obj.uf == 'TO' %}selected{% endif %}>TO</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+            <!-- Sidebar / Ações -->
+            <div class="col-lg-4">
+                <div class="saas-sticky-actions">
+                    <!-- Foto de Perfil -->
+                    <div class="saas-card">
+                        <div class="saas-card-header">
+                            <i class="bi bi-camera"></i>
+                            <h5>Foto de Perfil</h5>
+                        </div>
+                        <div class="saas-card-body">
+                            <div class="profile-photo-section">
+                                <div class="profile-photo-preview" id="photoPreview">
+                                    {% if membro and membro.foto_perfil %}
+                                    <img src="{{ url_for('static', filename='uploads/membros/' ~ membro.foto_perfil) }}" alt="Foto atual" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                    {% else %}
+                                    <i class="bi bi-person"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="profile-photo-info">
+                                    <h6>Imagem do membro</h6>
+                                    <p>Formatos: JPG, PNG (máx. 2MB)</p>
+                                    <input type="file" class="saas-form-control" name="foto_perfil" 
+                                           accept="image/*" id="inputFoto" style="margin-top: 0.5rem;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Informações Eclesiásticas -->
+                    <div class="saas-card" id="section-eclesiasticos">
+                        <div class="saas-card-header">
+                            <i class="bi bi-building"></i>
+                            <h5>Informações Eclesiásticas</h5>
+                        </div>
+                        <div class="saas-card-body">
+                            <div class="saas-form-group">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-toggle-on"></i>
+                                    Status do Membro
+                                </label>
+                                <select class="saas-form-control" name="status_eclesiastico">
+                                    <option value="Ativo" {% if membro and membro.status_eclesiastico == 'Ativo' %}selected{% endif %}>✅ Ativo</option>
+                                    <option value="Inativo" {% if membro and membro.status_eclesiastico == 'Inativo' %}selected{% endif %}>⏸️ Inativo</option>
+                                    <option value="Visitante" {% if membro and membro.status_eclesiastico == 'Visitante' %}selected{% endif %}>👋 Visitante</option>
+                                    <option value="Em Treinamento" {% if membro and membro.status_eclesiastico == 'Em Treinamento' %}selected{% endif %}>📚 Em Treinamento</option>
+                                    <option value="Membro em Potencial" {% if membro and membro.status_eclesiastico == 'Membro em Potencial' %}selected{% endif %}>⭐ Membro em Potencial</option>
+                                </select>
+                            </div>
+                            
+                            <div class="saas-form-group">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-award"></i>
+                                    Cargo Eclesiástico
+                                </label>
+                                <select class="saas-form-control" name="cargo_eclesiastico">
+                                    <option value="Membro" {% if not membro or membro.cargo_eclesiastico == 'Membro' %}selected{% endif %}>Membro</option>
+                                    <option value="Diácono" {% if membro and membro.cargo_eclesiastico == 'Diácono' %}selected{% endif %}>Diácono</option>
+                                    <option value="Diaconisa" {% if membro and membro.cargo_eclesiastico == 'Diaconisa' %}selected{% endif %}>Diaconisa</option>
+                                    <option value="Evangelista" {% if membro and membro.cargo_eclesiastico == 'Evangelista' %}selected{% endif %}>Evangelista</option>
+                                    <option value="Missionário" {% if membro and membro.cargo_eclesiastico == 'Missionário' %}selected{% endif %}>Missionário</option>
+                                    <option value="Missionária" {% if membro and membro.cargo_eclesiastico == 'Missionária' %}selected{% endif %}>Missionária</option>
+                                    <option value="Presbítero" {% if membro and membro.cargo_eclesiastico == 'Presbítero' %}selected{% endif %}>Presbítero</option>
+                                    <option value="Pastor" {% if membro and membro.cargo_eclesiastico == 'Pastor' %}selected{% endif %}>Pastor</option>
+                                    <option value="Pastora" {% if membro and membro.cargo_eclesiastico == 'Pastora' %}selected{% endif %}>Pastora</option>
+                                    <option value="Apóstolo" {% if membro and membro.cargo_eclesiastico == 'Apóstolo' %}selected{% endif %}>Apóstolo</option>
+                                </select>
+                            </div>
+                            
+                            <hr class="my-3">
+                            <h6 class="text-muted mb-3" style="font-size: 0.8125rem;">
+                                <i class="bi bi-calendar3 me-1"></i>Datas Importantes
+                            </h6>
+                            
+                            <div class="saas-form-group">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-heart-fill" style="color: #ef4444;"></i>
+                                    Data de Conversão
+                                </label>
+                                <input type="date" class="saas-form-control" name="data_conversao" 
+                                       value="{{ membro.data_conversao.strftime('%Y-%m-%d') if membro and membro.data_conversao else '' }}">
+                            </div>
+                            
+                            <div class="saas-form-group">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-water" style="color: #3b82f6;"></i>
+                                    Data de Batismo
+                                </label>
+                                <input type="date" class="saas-form-control" name="data_batismo" 
+                                       value="{{ membro.data_batismo.strftime('%Y-%m-%d') if membro and membro.data_batismo else '' }}">
+                            </div>
+                            
+                            <div class="saas-form-group">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-door-open" style="color: #10b981;"></i>
+                                    Data de Entrada
+                                </label>
+                                <input type="date" class="saas-form-control" name="data_entrada" 
+                                       value="{{ membro.data_entrada.strftime('%Y-%m-%d') if membro and membro.data_entrada else '' }}">
+                            </div>
+                            
+                            <hr class="my-3">
+                            
+                            <div class="saas-form-check">
+                                <input type="checkbox" name="aceita_comunicacoes" id="aceita_comunicacoes" 
+                                       value="1" {% if not membro or membro.aceita_comunicacoes %}checked{% endif %}>
+                                <label class="saas-form-check-label" for="aceita_comunicacoes">
+                                    <strong>Aceita receber comunicações</strong>
+                                    <span>O membro receberá avisos e novidades por email/WhatsApp</span>
+                                </label>
+                            </div>
+                            
+                            <div class="saas-form-group mt-3">
+                                <label class="saas-form-label">
+                                    <i class="bi bi-chat-left-text"></i>
+                                    Observações
+                                </label>
+                                <textarea class="saas-form-control" name="observacoes" rows="4" 
+                                          placeholder="Anotações adicionais sobre o membro...">{{ membro.observacoes if membro else '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões de Ação -->
+                    <div class="saas-action-card">
+                        <h5><i class="bi bi-save me-2"></i>Salvar Alterações</h5>
+                        <p>{% if membro %}Atualize os dados do membro{% else %}Cadastre o novo membro{% endif %}</p>
+                        <button type="submit" class="saas-btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            {% if membro %}Salvar Alterações{% else %}Cadastrar Membro{% endif %}
+                        </button>
+                    </div>
+                    
+                    <a href="{{ url_for('membros.index') }}" class="saas-btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Voltar para Lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Preview da foto de perfil
+    $('#inputFoto').on('change', function() {
+        const file = this.files[0];
+        if (file) {
+            // Validar tipo de arquivo
+            if (!file.type.match('image.*')) {
+                showToast('Por favor, selecione uma imagem válida.', 'error');
+                return;
+            }
+            
+            // Validar tamanho (máx 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('A imagem deve ter no máximo 2MB.', 'warning');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const $preview = $('#photoPreview');
+                $preview.empty();
+                $('<img>')
+                    .attr('src', e.target.result)
+                    .attr('alt', 'Preview da foto')
+                    .css({
+                        'width': '100%',
+                        'height': '100%',
+                        'object-fit': 'cover',
+                        'border-radius': '50%'
+                    })
+                    .appendTo($preview);
+                showToast('Foto carregada! Clique em salvar para confirmar.', 'success');
+            };
+            reader.onerror = function() {
+                showToast('Erro ao carregar a imagem.', 'error');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Indicador de progresso do formulário
+    function updateProgressIndicator() {
+        const sections = ['pessoais', 'endereco', 'eclesiasticos'];
+        const scrollPos = $(window).scrollTop();
+        
+        sections.forEach((section, index) => {
+            const $section = $(`#section-${section}`);
+            if ($section.length) {
+                const sectionTop = $section.offset().top - 200;
+                const $step = $(`.form-progress-step[data-section="${section}"]`);
+                
+                if (scrollPos >= sectionTop) {
+                    $('.form-progress-step').removeClass('active');
+                    $step.addClass('active');
+                    
+                    // Marcar anteriores como completed
+                    for (let i = 0; i < index; i++) {
+                        $(`.form-progress-step[data-section="${sections[i]}"]`)
+                            .removeClass('active')
+                            .addClass('completed');
+                    }
+                }
+            }
+        });
+    }
+    
+    $(window).on('scroll', updateProgressIndicator);
+    
+    // Máscara para CEP
+    $('#cep').on('input', function() {
+        let value = $(this).val().replace(/\D/g, '');
+        if (value.length > 5) {
+            value = value.replace(/^(\d{5})(\d)/, '$1-$2');
+        }
+        $(this).val(value);
+        
+        // Buscar CEP automaticamente quando tiver 8 dígitos
+        if (value.replace(/\D/g, '').length === 8) {
+            buscarCEP(value.replace(/\D/g, ''));
+        }
+    });
+    
+    // Botão de busca manual
+    $('#buscarCep').on('click', function() {
+        const cep = $('#cep').val().replace(/\D/g, '');
+        if (cep.length === 8) {
+            buscarCEP(cep);
+        } else {
+            showToast('Por favor, digite um CEP válido com 8 dígitos.', 'warning');
+        }
+    });
+    
+    // Função para buscar CEP na API ViaCEP
+    function buscarCEP(cep) {
+        // Mostrar loading
+        $('#buscarCep').html('<span class="spinner-border spinner-border-sm"></span>');
+        $('#buscarCep').prop('disabled', true);
+        
+        // Limpar campos
+        $('#endereco_completo, #bairro, #cidade').val('');
+        $('#uf').val('');
+        
+        // Buscar na API ViaCEP
+        $.ajax({
+            url: `https://viacep.com.br/ws/${cep}/json/`,
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                if (!data.erro) {
+                    // Preencher campos separados
+                    $('#endereco_completo').val(data.logradouro);
+                    $('#bairro').val(data.bairro);
+                    $('#cidade').val(data.localidade);
+                    $('#uf').val(data.uf.toUpperCase());
+                    
+                    // Focar no campo de número
+                    $('#numero').focus();
+                    
+                    // Mostrar mensagem de sucesso
+                    showToast('CEP encontrado! Complete com o número.', 'success');
+                } else {
+                    showToast('CEP não encontrado. Verifique o número digitado.', 'warning');
+                }
+            },
+            error: function() {
+                showToast('Erro ao buscar CEP. Verifique sua conexão.', 'error');
+            },
+            complete: function() {
+                // Restaurar botão
+                $('#buscarCep').html('<i class="bi bi-search"></i>');
+                $('#buscarCep').prop('disabled', false);
+            }
+        });
+    }
+    
+    // Máscara para CPF
+    $('input[name="cpf"]').on('input', function() {
+        let value = $(this).val().replace(/\D/g, '');
+        if (value.length > 11) value = value.slice(0, 11);
+        
+        if (value.length > 9) {
+            value = value.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        } else if (value.length > 6) {
+            value = value.replace(/^(\d{3})(\d{3})(\d)/, '$1.$2.$3');
+        } else if (value.length > 3) {
+            value = value.replace(/^(\d{3})(\d)/, '$1.$2');
+        }
+        $(this).val(value);
+    });
+    
+    // Máscara para telefone
+    $('input[name="telefone"]').on('input', function() {
+        let value = $(this).val().replace(/\D/g, '');
+        if (value.length > 10) value = value.slice(0, 10);
+        
+        if (value.length > 6) {
+            value = value.replace(/^(\d{2})(\d{4})(\d)/, '($1) $2-$3');
+        } else if (value.length > 2) {
+            value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+        }
+        $(this).val(value);
+    });
+    
+    // Máscara para WhatsApp (celular com 9 dígitos)
+    $('input[name="whatsapp"]').on('input', function() {
+        let value = $(this).val().replace(/\D/g, '');
+        if (value.length > 11) value = value.slice(0, 11);
+        
+        if (value.length > 7) {
+            value = value.replace(/^(\d{2})(\d{5})(\d)/, '($1) $2-$3');
+        } else if (value.length > 2) {
+            value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+        }
+        $(this).val(value);
+    });
+    
+    // Função toast (se não existir globalmente)
+    if (typeof showToast === 'undefined') {
+        function showToast(message, type = 'info') {
+            const bgColor = {
+                'success': '#10b981',
+                'error': '#ef4444',
+                'warning': '#f59e0b',
+                'info': '#6366f1'
+            }[type] || '#6366f1';
+            
+            const toast = $('<div>')
+                .css({
+                    position: 'fixed',
+                    top: '20px',
+                    right: '20px',
+                    background: bgColor,
+                    color: 'white',
+                    padding: '1rem 1.5rem',
+                    borderRadius: '10px',
+                    boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
+                    zIndex: 10000,
+                    maxWidth: '400px',
+                    fontSize: '0.9375rem',
+                    fontWeight: '500',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.75rem'
+                })
+                .html('<i class="bi bi-' + (type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle') + '"></i>' + message)
+                .appendTo('body')
+                .hide()
+                .fadeIn(300);
+            
+            setTimeout(() => {
+                toast.fadeOut(300, () => toast.remove());
+            }, 4000);
+        }
+    }
+    
+    // Validação do formulário
+    $('#membroForm').on('submit', function(e) {
+        const nomeCompleto = $('input[name="nome_completo"]').val().trim();
+        
+        if (!nomeCompleto) {
+            e.preventDefault();
+            showToast('Por favor, informe o nome completo do membro.', 'error');
+            $('input[name="nome_completo"]').focus();
+            return false;
+        }
+        
+        // Mostrar loading no botão
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Salvando...');
+    });
+</script>
+{% endblock %}

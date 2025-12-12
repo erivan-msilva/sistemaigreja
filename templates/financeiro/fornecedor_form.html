@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if fornecedor else 'Novo' }} Fornecedor - Sistema de Gestão{% endblock %}
+{% block page_title %}{{ 'Editar' if fornecedor else 'Novo' }} Fornecedor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="tipo_pessoa" class="form-label">Tipo de Pessoa *</label>
+                            <select class="form-select" id="tipo_pessoa" name="tipo_pessoa" required>
+                                <option value="Física" {% if fornecedor and fornecedor.tipo_pessoa == 'Física' %}selected{% endif %}>
+                                    Pessoa Física
+                                </option>
+                                <option value="Jurídica" {% if fornecedor and fornecedor.tipo_pessoa == 'Jurídica' %}selected{% endif %}>
+                                    Pessoa Jurídica
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Nome/Nome Fantasia *</label>
+                            <input type="text" class="form-control" id="nome" name="nome" 
+                                   value="{{ fornecedor.nome if fornecedor }}" required>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="ativo" class="form-label">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="ativo" name="ativo" 
+                                       {% if not fornecedor or fornecedor.ativo %}checked{% endif %}>
+                                <label class="form-check-label" for="ativo">Ativo</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-9 mb-3 campo-juridica" style="display: none;">
+                            <label for="razao_social" class="form-label">Razão Social</label>
+                            <input type="text" class="form-control" id="razao_social" name="razao_social" 
+                                   value="{{ fornecedor.razao_social if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3 campo-fisica">
+                            <label for="cpf" class="form-label">CPF</label>
+                            <input type="text" class="form-control" id="cpf" name="cpf" 
+                                   value="{{ fornecedor.cpf if fornecedor }}" placeholder="000.000.000-00">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3 campo-juridica" style="display: none;">
+                            <label for="cnpj" class="form-label">CNPJ</label>
+                            <input type="text" class="form-control" id="cnpj" name="cnpj" 
+                                   value="{{ fornecedor.cnpj if fornecedor }}" placeholder="00.000.000/0000-00">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="telefone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="telefone" name="telefone" 
+                                   value="{{ fornecedor.telefone if fornecedor }}" placeholder="(00) 00000-0000">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ fornecedor.email if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="categoria" class="form-label">Categoria *</label>
+                            <input type="text" class="form-control" id="categoria" name="categoria" 
+                                   value="{{ fornecedor.categoria if fornecedor }}" 
+                                   list="categorias-sugestoes" required
+                                   placeholder="Ex: Serviços, Concessionárias">
+                            <datalist id="categorias-sugestoes">
+                                <option value="Concessionárias">
+                                <option value="Serviços">
+                                <option value="Material de Construção">
+                                <option value="Equipamentos">
+                                <option value="Informática">
+                                <option value="Alimentos">
+                                <option value="Papelaria">
+                                <option value="Limpeza">
+                            </datalist>
+                        </div>
+                        
+                        <div class="col-md-8 mb-3">
+                            <label for="endereco" class="form-label">Endereço</label>
+                            <input type="text" class="form-control" id="endereco" name="endereco" 
+                                   value="{{ fornecedor.endereco if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-5 mb-3">
+                            <label for="cidade" class="form-label">Cidade</label>
+                            <input type="text" class="form-control" id="cidade" name="cidade" 
+                                   value="{{ fornecedor.cidade if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-2 mb-3">
+                            <label for="uf" class="form-label">UF</label>
+                            <input type="text" class="form-control" id="uf" name="uf" maxlength="2"
+                                   value="{{ fornecedor.uf if fornecedor }}" placeholder="SP">
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="cep" class="form-label">CEP</label>
+                            <input type="text" class="form-control" id="cep" name="cep" 
+                                   value="{{ fornecedor.cep if fornecedor }}" placeholder="00000-000">
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h6 class="text-primary"><i class="bi bi-wallet2"></i> Dados Bancários</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="chave_pix" class="form-label">Chave PIX</label>
+                            <input type="text" class="form-control" id="chave_pix" name="chave_pix" 
+                                   value="{{ fornecedor.chave_pix if fornecedor }}">
+                            <small class="text-muted">CPF, CNPJ, e-mail, telefone ou chave aleatória</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="banco" class="form-label">Banco</label>
+                            <input type="text" class="form-control" id="banco" name="banco" 
+                                   value="{{ fornecedor.banco if fornecedor }}" placeholder="Ex: Banco do Brasil">
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="agencia" class="form-label">Agência</label>
+                            <input type="text" class="form-control" id="agencia" name="agencia" 
+                                   value="{{ fornecedor.agencia if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <label for="conta" class="form-label">Conta</label>
+                            <input type="text" class="form-control" id="conta" name="conta" 
+                                   value="{{ fornecedor.conta if fornecedor }}">
+                        </div>
+                        
+                        <div class="col-md-12 mb-3">
+                            <label for="observacoes" class="form-label">Observações</label>
+                            <textarea class="form-control" id="observacoes" name="observacoes" rows="3">{{ fornecedor.observacoes if fornecedor }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('financeiro.fornecedores') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> {{ 'Atualizar' if fornecedor else 'Cadastrar' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Controlar campos específicos por tipo de pessoa
+    function atualizarCamposTipoPessoa() {
+        const tipo = document.getElementById('tipo_pessoa').value;
+        const camposJuridica = document.querySelectorAll('.campo-juridica');
+        const camposFisica = document.querySelectorAll('.campo-fisica');
+        
+        if (tipo === 'Jurídica') {
+            camposJuridica.forEach(c => c.style.display = 'block');
+            camposFisica.forEach(c => c.style.display = 'none');
+        } else {
+            camposJuridica.forEach(c => c.style.display = 'none');
+            camposFisica.forEach(c => c.style.display = 'block');
+        }
+    }
+    
+    document.getElementById('tipo_pessoa').addEventListener('change', atualizarCamposTipoPessoa);
+    
+    // Executar ao carregar
+    atualizarCamposTipoPessoa();
+</script>
+{% endblock %}

@@ -1,0 +1,1659 @@
+{% extends "base.html" %}
+
+{% block title %}Fornecedores - Sistema de Gestão{% endblock %}
+{% block page_title %}Gestão de Fornecedores{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ========== DESIGN SYSTEM - CORES DO SISTEMA ========== */
+:root {
+    /* Cores do Sistema */
+    --primary-color: #0d6efd;
+    --primary-dark: #0b5ed7;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #0dcaf0;
+    --dark-color: #212529;
+    --light-bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --text-primary: #1a1d20;
+    --text-secondary: #6c757d;
+    --text-muted: #adb5bd;
+    --border-light: #e9ecef;
+    --border-medium: #dee2e6;
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Page Header Premium */
+.fintech-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: var(--shadow-lg);
+}
+
+.fintech-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fintech-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+}
+
+.fintech-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.stat-card-icon.primary { background: rgba(13, 110, 253, 0.1); color: var(--primary-color); }
+.stat-card-icon.success { background: rgba(25, 135, 84, 0.1); color: var(--success-color); }
+.stat-card-icon.info { background: rgba(13, 202, 240, 0.1); color: var(--info-color); }
+.stat-card-icon.warning { background: rgba(255, 193, 7, 0.1); color: var(--warning-color); }
+
+.stat-card-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.stat-card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+/* Filtros Modernos */
+.fintech-filters {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+}
+
+.search-input-wrapper {
+    position: relative;
+}
+
+.search-input-wrapper i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-input {
+    padding-left: 2.75rem !important;
+    border-radius: 10px;
+    border: 1px solid var(--border-medium);
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+/* Tabela Premium */
+.fintech-table-wrapper {
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+}
+
+.fintech-table {
+    margin: 0;
+}
+
+.fintech-table thead {
+    background: var(--light-bg);
+    border-bottom: 2px solid var(--border-medium);
+}
+
+.fintech-table thead th {
+    padding: 1rem 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border: none;
+}
+
+.fintech-table tbody td {
+    padding: 1.25rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.fintech-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.fintech-table tbody tr:hover {
+    background-color: #fafbfc;
+}
+
+.fintech-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Fornecedor Info */
+.fornecedor-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+.fornecedor-razao {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* Badges Premium */
+.badge-fintech {
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.badge-fisica {
+    background: rgba(13, 110, 253, 0.1);
+    color: var(--primary-color);
+}
+
+.badge-juridica {
+    background: rgba(13, 202, 240, 0.1);
+    color: var(--info-color);
+}
+
+.badge-ativo {
+    background: rgba(25, 135, 84, 0.1);
+    color: var(--success-color);
+}
+
+.badge-inativo {
+    background: rgba(108, 117, 125, 0.1);
+    color: var(--text-secondary);
+}
+
+.badge-categoria {
+    background: rgba(255, 193, 7, 0.1);
+    color: var(--warning-color);
+    font-weight: 500;
+}
+
+/* Action Buttons */
+.action-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-medium);
+    background: white;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn.btn-view:hover {
+    background: var(--info-color);
+    border-color: var(--info-color);
+    color: white;
+}
+
+.action-btn.btn-edit:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+/* Botões Principais */
+.btn-fintech {
+    border-radius: 10px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-fintech-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    color: white;
+}
+
+.btn-fintech-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+    color: white;
+    background: linear-gradient(135deg, #0b5ed7 0%, #084298 100%);
+}
+
+.btn-fintech-secondary {
+    background: var(--light-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-medium);
+}
+
+.btn-fintech-secondary:hover {
+    background: var(--border-light);
+    border-color: var(--border-medium);
+}
+
+/* Modal Premium */
+.modal-fintech .modal-content {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.modal-fintech .modal-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    padding: 1.5rem;
+}
+
+.modal-fintech .modal-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.modal-fintech .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+.modal-fintech .modal-body {
+    padding: 2rem;
+}
+
+.modal-fintech .modal-footer {
+    background: var(--light-bg);
+    border: none;
+    padding: 1.25rem 2rem;
+    border-radius: 0 0 16px 16px;
+}
+
+/* Form Premium */
+.form-section-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid var(--border-medium);
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+/* Animações */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.campo-fisica, .campo-juridica,
+.campo-fisica-edit, .campo-juridica-edit {
+    animation: fadeInUp 0.3s ease;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    color: #cbd5e1;
+    margin-bottom: 1rem;
+}
+
+.empty-state h5 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+/* Loading CEP */
+input.is-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+input.is-loading::after {
+    content: '🔍';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .fintech-header {
+        padding: 1.5rem;
+    }
+    
+    .fintech-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .stat-card-value {
+        font-size: 1.5rem;
+    }
+    
+    .modal-fintech .modal-body {
+        padding: 1.25rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header Premium -->
+<div class="fintech-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1>
+                <i class="bi bi-building-gear"></i>
+                Fornecedores
+            </h1>
+            <p>Gestão completa de fornecedores e prestadores de serviços</p>
+        </div>
+        <button type="button" class="btn btn-fintech-primary btn-fintech" data-bs-toggle="modal" data-bs-target="#novoFornecedorModal">
+            <i class="bi bi-plus-circle"></i>
+            Novo Fornecedor
+        </button>
+    </div>
+</div>
+
+<!-- Cards de Estatísticas -->
+<div class="fintech-stats">
+    <div class="stat-card">
+        <div class="stat-card-icon primary">
+            <i class="bi bi-building"></i>
+        </div>
+        <div class="stat-card-label">Total de Fornecedores</div>
+        <div class="stat-card-value">{{ fornecedores.total }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon success">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="stat-card-label">Fornecedores Ativos</div>
+        <div class="stat-card-value">
+            {{ fornecedores.items|selectattr('ativo')|list|length }}
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon info">
+            <i class="bi bi-tags"></i>
+        </div>
+        <div class="stat-card-label">Categorias</div>
+        <div class="stat-card-value">{{ categorias|length }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon warning">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="stat-card-label">Esta Página</div>
+        <div class="stat-card-value">{{ fornecedores.items|length }}</div>
+    </div>
+</div>
+
+<!-- Filtros Modernos -->
+<div class="fintech-filters">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="busca" class="form-label">Buscar Fornecedor</label>
+            <div class="search-input-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control search-input" id="busca" name="busca" 
+                       value="{{ busca }}" placeholder="Nome, CPF, CNPJ ou telefone...">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label for="categoria" class="form-label">Categoria</label>
+            <select class="form-select" id="categoria" name="categoria">
+                <option value="">📂 Todas as categorias</option>
+                {% for cat in categorias %}
+                <option value="{{ cat }}" {% if cat == categoria_selecionada %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-fintech-primary btn-fintech w-100">
+                <i class="bi bi-funnel"></i>
+                Filtrar
+            </button>
+        </div>
+    </form>
+    
+    {% if busca or categoria_selecionada %}
+    <div class="mt-3">
+        <a href="{{ url_for('financeiro.fornecedores') }}" class="btn btn-fintech-secondary btn-fintech btn-sm">
+            <i class="bi bi-x-circle"></i>
+            Limpar Filtros
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Tabela Premium -->
+<div class="fintech-table-wrapper">
+    {% if fornecedores.items %}
+    <table class="table fintech-table">
+        <thead>
+            <tr>
+                <th>Fornecedor</th>
+                <th>Tipo</th>
+                <th>Documento</th>
+                <th>Categoria</th>
+                <th>Contato</th>
+                <th>Status</th>
+                <th width="100">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fornecedor in fornecedores.items %}
+            <tr>
+                <td>
+                    <div>
+                        <div class="fornecedor-name">{{ fornecedor.nome }}</div>
+                        {% if fornecedor.razao_social %}
+                        <div class="fornecedor-razao">{{ fornecedor.razao_social }}</div>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <span class="badge-fintech {% if fornecedor.tipo_pessoa == 'Física' %}badge-fisica{% else %}badge-juridica{% endif %}">
+                        {% if fornecedor.tipo_pessoa == 'Física' %}👤 Física{% else %}🏢 Jurídica{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <span class="text-muted" style="font-family: monospace; font-size: 0.85rem;">
+                        {% if fornecedor.cpf %}
+                            {{ fornecedor.cpf }}
+                        {% elif fornecedor.cnpj %}
+                            {{ fornecedor.cnpj }}
+                        {% else %}
+                            <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge-fintech badge-categoria">
+                        {{ fornecedor.categoria or 'Sem categoria' }}
+                    </span>
+                </td>
+                <td>
+                    <div style="font-size: 0.875rem;">
+                        {% if fornecedor.telefone %}
+                        <div><i class="bi bi-phone text-muted me-1"></i>{{ fornecedor.telefone }}</div>
+                        {% endif %}
+                        {% if fornecedor.email %}
+                        <div class="text-muted" style="font-size: 0.8rem;">{{ fornecedor.email[:25] }}{% if fornecedor.email|length > 25 %}...{% endif %}</div>
+                        {% endif %}
+                        {% if not fornecedor.telefone and not fornecedor.email %}
+                        <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <span class="badge-fintech {% if fornecedor.ativo %}badge-ativo{% else %}badge-inativo{% endif %}">
+                        {% if fornecedor.ativo %}✓ Ativo{% else %}○ Inativo{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="action-btn btn-view" 
+                                onclick="visualizarFornecedor({{ fornecedor.id }})" 
+                                title="Visualizar">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button type="button" class="action-btn btn-edit" 
+                                onclick="editarFornecedor({{ fornecedor.id }})" 
+                                title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Paginação Premium -->
+    {% if fornecedores.pages > 1 %}
+    <div class="p-3 border-top">
+        <nav aria-label="Navegação de fornecedores">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                <li class="page-item {% if not fornecedores.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('financeiro.fornecedores', page=fornecedores.prev_num, busca=busca, categoria=categoria_selecionada) }}">
+                        <i class="bi bi-chevron-left"></i> Anterior
+                    </a>
+                </li>
+                {% for page_num in fornecedores.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == fornecedores.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('financeiro.fornecedores', page=page_num, busca=busca, categoria=categoria_selecionada) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not fornecedores.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('financeiro.fornecedores', page=fornecedores.next_num, busca=busca, categoria=categoria_selecionada) }}">
+                        Próxima <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="text-center mt-2">
+            <small class="text-muted">
+                Página {{ fornecedores.page }} de {{ fornecedores.pages }} • 
+                {{ fornecedores.total }} fornecedor{{ 'es' if fornecedores.total != 1 else '' }} no total
+            </small>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-building"></i>
+        </div>
+        <h5>Nenhum fornecedor encontrado</h5>
+        <p>{% if busca or categoria_selecionada %}Tente ajustar os filtros de busca{% else %}Comece cadastrando seu primeiro fornecedor{% endif %}</p>
+        {% if not busca and not categoria_selecionada %}
+        <button type="button" class="btn btn-fintech-primary btn-fintech" data-bs-toggle="modal" data-bs-target="#novoFornecedorModal">
+            <i class="bi bi-plus-circle"></i>
+            Cadastrar Primeiro Fornecedor
+        </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal Novo Fornecedor - Design Fintech -->
+<div class="modal fade modal-fintech" id="novoFornecedorModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
+                <h5 class="modal-title" style="color: white;">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Novo Fornecedor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+            </div>
+            <form method="POST" action="{{ url_for('financeiro.novo_fornecedor') }}" id="formNovoFornecedor">
+                <div class="modal-body">
+                    
+                    <!-- Identificação -->
+                    <div class="form-section-title">
+                        <i class="bi bi-person-badge"></i>
+                        Identificação
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label for="tipo_pessoa" class="form-label">
+                                Tipo de Pessoa <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="tipo_pessoa" name="tipo_pessoa" required>
+                                <option value="Física" selected>👤 Pessoa Física</option>
+                                <option value="Jurídica">🏢 Pessoa Jurídica</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="nome" class="form-label">
+                                Nome/Nome Fantasia <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="nome" name="nome" required
+                                   placeholder="Digite o nome completo">
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="categoria" class="form-label">
+                                Categoria <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="categoria" name="categoria" required>
+                                <option value="">Selecione...</option>
+                                <option value="Concessionárias">💡 Concessionárias</option>
+                                <option value="Serviços">🔧 Serviços</option>
+                                <option value="Material de Construção">🏗️ Construção</option>
+                                <option value="Equipamentos">⚙️ Equipamentos</option>
+                                <option value="Informática">💻 Informática</option>
+                                <option value="Alimentos">🍽️ Alimentos</option>
+                                <option value="Papelaria">📝 Papelaria</option>
+                                <option value="Limpeza">🧹 Limpeza</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-9 campo-juridica" style="display: none;">
+                            <label for="razao_social" class="form-label">Razão Social</label>
+                            <input type="text" class="form-control" id="razao_social" name="razao_social"
+                                   placeholder="Nome empresarial oficial">
+                        </div>
+                        
+                        <div class="col-md-4 campo-fisica">
+                            <label for="cpf" class="form-label">CPF</label>
+                            <input type="text" class="form-control" id="cpf" name="cpf" 
+                                   placeholder="000.000.000-00" maxlength="14">
+                        </div>
+                        
+                        <div class="col-md-4 campo-juridica" style="display: none;">
+                            <label for="cnpj" class="form-label">CNPJ</label>
+                            <input type="text" class="form-control" id="cnpj" name="cnpj" 
+                                   placeholder="00.000.000/0000-00" maxlength="18">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="telefone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="telefone" name="telefone" 
+                                   placeholder="(00) 00000-0000">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   placeholder="contato@exemplo.com">
+                        </div>
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="form-section-title">
+                        <i class="bi bi-geo-alt"></i>
+                        Endereço
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label for="cep" class="form-label">
+                                <i class="bi bi-pin-map"></i> CEP
+                            </label>
+                            <input type="text" class="form-control" id="cep" name="cep" 
+                                   placeholder="00000-000" maxlength="9" 
+                                   title="Digite o CEP para buscar o endereço automaticamente">
+                            <small class="text-muted">Preenche automaticamente</small>
+                        </div>
+                        
+                        <div class="col-md-9">
+                            <label for="endereco" class="form-label">Logradouro</label>
+                            <input type="text" class="form-control" id="endereco" name="endereco"
+                                   placeholder="Rua, Avenida...">
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <label for="cidade" class="form-label">Cidade</label>
+                            <input type="text" class="form-control" id="cidade" name="cidade"
+                                   placeholder="Nome da cidade">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="uf" class="form-label">UF</label>
+                            <input type="text" class="form-control" id="uf" name="uf" maxlength="2"
+                                   placeholder="DF" style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                    
+                    <!-- Dados Bancários -->
+                    <div class="form-section-title">
+                        <i class="bi bi-wallet2"></i>
+                        Dados Bancários <small class="text-muted fw-normal">(Opcional)</small>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="chave_pix" class="form-label">
+                                <i class="bi bi-qr-code text-success me-1"></i>
+                                Chave PIX
+                            </label>
+                            <input type="text" class="form-control" id="chave_pix" name="chave_pix"
+                                   placeholder="CPF, CNPJ, e-mail ou telefone">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="banco" class="form-label">Banco</label>
+                            <input type="text" class="form-control" id="banco" name="banco" 
+                                   placeholder="Ex: Banco do Brasil">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="agencia" class="form-label">Agência</label>
+                            <input type="text" class="form-control" id="agencia" name="agencia"
+                                   placeholder="0000">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="conta" class="form-label">Conta</label>
+                            <input type="text" class="form-control" id="conta" name="conta"
+                                   placeholder="00000-0">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="observacoes" class="form-label">Observações</label>
+                            <textarea class="form-control" id="observacoes" name="observacoes" rows="2"
+                                      placeholder="Informações adicionais..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="ativo" name="ativo" checked>
+                        <label class="form-check-label" for="ativo">
+                            <strong>Fornecedor Ativo</strong>
+                        </label>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-fintech-secondary btn-fintech" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-fintech-primary btn-fintech">
+                        <i class="bi bi-check-circle"></i>
+                        Salvar Fornecedor
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Visualizar Fornecedor - Design Fintech Premium -->
+<div class="modal fade modal-fintech" id="visualizarFornecedorModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
+                <h5 class="modal-title" style="color: white;">
+                    <i class="bi bi-eye-fill"></i>
+                    Detalhes do Fornecedor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Header do Fornecedor -->
+                <div class="d-flex justify-content-between align-items-start mb-4 pb-4 border-bottom">
+                    <div class="flex-grow-1">
+                        <h3 id="view_nome" class="mb-2" style="color: var(--fintech-dark); font-weight: 700;"></h3>
+                        <p id="view_razao_social" class="text-muted mb-3" style="font-size: 0.95rem;"></p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span id="view_tipo_badge" class="badge-fintech"></span>
+                            <span id="view_status_badge" class="badge-fintech"></span>
+                            <span id="view_categoria_badge" class="badge-fintech badge-categoria"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-fintech-primary btn-fintech" onclick="editarFornecedorDaModal()">
+                        <i class="bi bi-pencil"></i>
+                        Editar
+                    </button>
+                </div>
+
+                <!-- Cards Resumo Financeiro -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="stat-card" style="border-left: 4px solid var(--fintech-success);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="stat-card-label">Total Gasto</div>
+                                    <div class="stat-card-value" id="view_total_gasto" style="color: var(--fintech-success); font-size: 1.5rem;">R$ 0,00</div>
+                                </div>
+                                <div class="stat-card-icon success">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="stat-card" style="border-left: 4px solid var(--fintech-warning);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="stat-card-label">Valores Pendentes</div>
+                                    <div class="stat-card-value" id="view_total_pendente" style="color: var(--fintech-warning); font-size: 1.5rem;">R$ 0,00</div>
+                                </div>
+                                <div class="stat-card-icon warning">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de Informações -->
+                <div class="row g-4 mb-4">
+                    <!-- Documento -->
+                    <div class="col-md-6">
+                        <div class="form-section-title">
+                            <i class="bi bi-file-earmark-text"></i>
+                            Documento
+                        </div>
+                        <div id="view_documento" style="font-family: monospace; font-size: 1.1rem; color: var(--fintech-dark); font-weight: 600;">
+                            —
+                        </div>
+                    </div>
+
+                    <!-- Contato -->
+                    <div class="col-md-6">
+                        <div class="form-section-title">
+                            <i class="bi bi-telephone"></i>
+                            Contato
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block mb-1">Telefone</small>
+                            <div id="view_telefone" style="font-weight: 600; color: var(--fintech-dark);">—</div>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block mb-1">E-mail</small>
+                            <div id="view_email" style="font-weight: 600; color: var(--fintech-dark); word-break: break-all;">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="col-12">
+                        <div class="form-section-title">
+                            <i class="bi bi-geo-alt"></i>
+                            Endereço
+                        </div>
+                        <p id="view_endereco_completo" style="font-weight: 500; color: var(--fintech-dark); margin: 0;">—</p>
+                    </div>
+
+                    <!-- Dados Bancários -->
+                    <div class="col-12">
+                        <div class="form-section-title">
+                            <i class="bi bi-wallet2"></i>
+                            Dados Bancários
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">
+                                    <i class="bi bi-qr-code text-success me-1"></i>Chave PIX
+                                </small>
+                                <div id="view_chave_pix" style="font-weight: 600; color: var(--fintech-dark);">—</div>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">Banco</small>
+                                <div id="view_banco" style="font-weight: 600; color: var(--fintech-dark);">—</div>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">Agência</small>
+                                <div id="view_agencia" style="font-weight: 600; color: var(--fintech-dark);">—</div>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">Conta</small>
+                                <div id="view_conta" style="font-weight: 600; color: var(--fintech-dark);">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div id="view_observacoes_section" style="display: none;" class="mb-4">
+                    <div class="form-section-title">
+                        <i class="bi bi-chat-dots"></i>
+                        Observações
+                    </div>
+                    <p id="view_observacoes" style="background: var(--fintech-light); padding: 1rem; border-radius: 10px; margin: 0;"></p>
+                </div>
+
+                <!-- Últimas Despesas -->
+                <div>
+                    <div class="form-section-title">
+                        <i class="bi bi-receipt"></i>
+                        Últimas Despesas
+                    </div>
+                    <div id="view_despesas_lista">
+                        <p class="text-muted text-center py-3" style="background: var(--fintech-light); border-radius: 10px;">
+                            Nenhuma despesa registrada
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-fintech-secondary btn-fintech" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i>
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Fornecedor - Design Fintech -->
+<div class="modal fade modal-fintech" id="editarFornecedorModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
+                <h5 class="modal-title" style="color: white;">
+                    <i class="bi bi-pencil-square"></i>
+                    Editar Fornecedor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+            </div>
+            <form method="POST" id="formEditarFornecedor">
+                <div class="modal-body">
+                    
+                    <!-- Identificação -->
+                    <div class="form-section-title">
+                        <i class="bi bi-person-badge"></i>
+                        Identificação
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label for="edit_tipo_pessoa" class="form-label">
+                                Tipo de Pessoa <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="edit_tipo_pessoa" name="tipo_pessoa" required>
+                                <option value="Física">👤 Pessoa Física</option>
+                                <option value="Jurídica">🏢 Pessoa Jurídica</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="edit_nome" class="form-label">
+                                Nome/Nome Fantasia <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="edit_nome" name="nome" required>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="edit_categoria" class="form-label">
+                                Categoria <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="edit_categoria" name="categoria" required>
+                                <option value="">Selecione...</option>
+                                <option value="Concessionárias">💡 Concessionárias</option>
+                                <option value="Serviços">🔧 Serviços</option>
+                                <option value="Material de Construção">🏗️ Construção</option>
+                                <option value="Equipamentos">⚙️ Equipamentos</option>
+                                <option value="Informática">💻 Informática</option>
+                                <option value="Alimentos">🍽️ Alimentos</option>
+                                <option value="Papelaria">📝 Papelaria</option>
+                                <option value="Limpeza">🧹 Limpeza</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-9 campo-juridica-edit" style="display: none;">
+                            <label for="edit_razao_social" class="form-label">Razão Social</label>
+                            <input type="text" class="form-control" id="edit_razao_social" name="razao_social">
+                        </div>
+                        
+                        <div class="col-md-4 campo-fisica-edit">
+                            <label for="edit_cpf" class="form-label">CPF</label>
+                            <input type="text" class="form-control" id="edit_cpf" name="cpf" 
+                                   placeholder="000.000.000-00" maxlength="14">
+                        </div>
+                        
+                        <div class="col-md-4 campo-juridica-edit" style="display: none;">
+                            <label for="edit_cnpj" class="form-label">CNPJ</label>
+                            <input type="text" class="form-control" id="edit_cnpj" name="cnpj" 
+                                   placeholder="00.000.000/0000-00" maxlength="18">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="edit_telefone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="edit_telefone" name="telefone" 
+                                   placeholder="(00) 00000-0000">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="edit_email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="edit_email" name="email">
+                        </div>
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="form-section-title">
+                        <i class="bi bi-geo-alt"></i>
+                        Endereço
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label for="edit_cep" class="form-label">
+                                <i class="bi bi-pin-map"></i> CEP
+                            </label>
+                            <input type="text" class="form-control" id="edit_cep" name="cep" 
+                                   placeholder="00000-000" maxlength="9" 
+                                   title="Digite o CEP para buscar o endereço automaticamente">
+                            <small class="text-muted">Preenche automaticamente</small>
+                        </div>
+                        
+                        <div class="col-md-9">
+                            <label for="edit_endereco" class="form-label">Logradouro</label>
+                            <input type="text" class="form-control" id="edit_endereco" name="endereco">
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <label for="edit_cidade" class="form-label">Cidade</label>
+                            <input type="text" class="form-control" id="edit_cidade" name="cidade">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="edit_uf" class="form-label">UF</label>
+                            <input type="text" class="form-control" id="edit_uf" name="uf" maxlength="2"
+                                   placeholder="DF" style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                    
+                    <!-- Dados Bancários -->
+                    <div class="form-section-title">
+                        <i class="bi bi-wallet2"></i>
+                        Dados Bancários <small class="text-muted fw-normal">(Opcional)</small>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="edit_chave_pix" class="form-label">
+                                <i class="bi bi-qr-code text-success me-1"></i>
+                                Chave PIX
+                            </label>
+                            <input type="text" class="form-control" id="edit_chave_pix" name="chave_pix">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="edit_banco" class="form-label">Banco</label>
+                            <input type="text" class="form-control" id="edit_banco" name="banco">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="edit_agencia" class="form-label">Agência</label>
+                            <input type="text" class="form-control" id="edit_agencia" name="agencia">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="edit_conta" class="form-label">Conta</label>
+                            <input type="text" class="form-control" id="edit_conta" name="conta">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="edit_observacoes" class="form-label">Observações</label>
+                            <textarea class="form-control" id="edit_observacoes" name="observacoes" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="edit_ativo" name="ativo">
+                        <label class="form-check-label" for="edit_ativo">
+                            <strong>Fornecedor Ativo</strong>
+                        </label>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-fintech-secondary btn-fintech" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-fintech-primary btn-fintech">
+                        <i class="bi bi-check-circle"></i>
+                        Atualizar Fornecedor
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== MÁSCARAS E FORMATAÇÃO ==========
+function aplicarMascaras() {
+    // Máscara de CPF
+    const cpfInputs = document.querySelectorAll('input[name="cpf"]');
+    cpfInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            }
+            e.target.value = value;
+        });
+    });
+    
+    // Máscara de CNPJ
+    const cnpjInputs = document.querySelectorAll('input[name="cnpj"]');
+    cnpjInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 14) {
+                value = value.replace(/^(\d{2})(\d)/, '$1.$2');
+                value = value.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                value = value.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                value = value.replace(/(\d{4})(\d)/, '$1-$2');
+            }
+            e.target.value = value;
+        });
+    });
+    
+    // Máscara de Telefone
+    const telefoneInputs = document.querySelectorAll('input[name="telefone"]');
+    telefoneInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                if (value.length <= 10) {
+                    value = value.replace(/^(\d{2})(\d)/g, '($1) $2');
+                    value = value.replace(/(\d)(\d{4})$/, '$1-$2');
+                } else {
+                    value = value.replace(/^(\d{2})(\d)/g, '($1) $2');
+                    value = value.replace(/(\d)(\d{4})$/, '$1-$2');
+                }
+            }
+            e.target.value = value;
+        });
+    });
+    
+    // Máscara de CEP
+    const cepInputs = document.querySelectorAll('input[name="cep"]');
+    cepInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 8) {
+                value = value.replace(/^(\d{5})(\d)/, '$1-$2');
+            }
+            e.target.value = value;
+        });
+        
+        // Buscar CEP ao completar
+        input.addEventListener('blur', function(e) {
+            const cep = e.target.value.replace(/\D/g, '');
+            if (cep.length === 8) {
+                buscarCEP(cep, input);
+            }
+        });
+    });
+}
+
+// Buscar endereço por CEP
+function buscarCEP(cep, inputElement) {
+    const form = inputElement.closest('form');
+    
+    // Adicionar loading visual ao campo
+    inputElement.classList.add('is-loading');
+    inputElement.style.background = 'linear-gradient(90deg, #f8f9fa 0%, #e9ecef 50%, #f8f9fa 100%)';
+    inputElement.style.backgroundSize = '200% 100%';
+    inputElement.style.animation = 'loading 1.5s infinite';
+    
+    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+        .then(response => response.json())
+        .then(data => {
+            // Remover loading
+            inputElement.classList.remove('is-loading');
+            inputElement.style.background = '';
+            inputElement.style.animation = '';
+            
+            if (!data.erro) {
+                const enderecoInput = form.querySelector('input[name="endereco"]');
+                const cidadeInput = form.querySelector('input[name="cidade"]');
+                const ufSelect = form.querySelector('select[name="uf"], input[name="uf"]');
+                
+                // Preencher campos com animação
+                if (enderecoInput && data.logradouro) {
+                    enderecoInput.value = data.logradouro;
+                    enderecoInput.style.transition = 'all 0.3s ease';
+                    enderecoInput.style.background = '#d1f4e0';
+                    setTimeout(() => enderecoInput.style.background = '', 1000);
+                }
+                if (cidadeInput && data.localidade) {
+                    cidadeInput.value = data.localidade;
+                    cidadeInput.style.transition = 'all 0.3s ease';
+                    cidadeInput.style.background = '#d1f4e0';
+                    setTimeout(() => cidadeInput.style.background = '', 1000);
+                }
+                if (ufSelect && data.uf) {
+                    ufSelect.value = data.uf;
+                    ufSelect.style.transition = 'all 0.3s ease';
+                    ufSelect.style.background = '#d1f4e0';
+                    setTimeout(() => ufSelect.style.background = '', 1000);
+                }
+                
+                // Toast de sucesso
+                if (typeof showToast === 'function') {
+                    showToast('✓ Endereço encontrado e preenchido!', 'success');
+                }
+                
+                // Focar no próximo campo vazio
+                if (!enderecoInput.value || data.logradouro) {
+                    setTimeout(() => enderecoInput?.focus(), 300);
+                }
+            } else {
+                if (typeof showToast === 'function') {
+                    showToast('CEP não encontrado. Verifique o número digitado.', 'warning');
+                }
+            }
+        })
+        .catch(error => {
+            inputElement.classList.remove('is-loading');
+            inputElement.style.background = '';
+            inputElement.style.animation = '';
+            console.error('Erro ao buscar CEP:', error);
+            if (typeof showToast === 'function') {
+                showToast('Erro ao buscar CEP. Verifique sua conexão.', 'danger');
+            }
+        });
+}
+
+// ========== ALTERAÇÃO DINÂMICA DE CAMPOS ==========
+// Alternar campos entre Pessoa Física e Jurídica (Novo)
+document.getElementById('tipo_pessoa')?.addEventListener('change', function() {
+    const camposFisica = document.querySelectorAll('.campo-fisica');
+    const camposJuridica = document.querySelectorAll('.campo-juridica');
+    
+    if (this.value === 'Jurídica') {
+        camposFisica.forEach(c => {
+            c.style.display = 'none';
+            c.querySelectorAll('input').forEach(i => i.required = false);
+        });
+        camposJuridica.forEach(c => {
+            c.style.display = 'block';
+        });
+    } else {
+        camposFisica.forEach(c => {
+            c.style.display = 'block';
+        });
+        camposJuridica.forEach(c => {
+            c.style.display = 'none';
+            c.querySelectorAll('input').forEach(i => i.required = false);
+        });
+    }
+});
+
+// Alternar campos entre Pessoa Física e Jurídica (Editar)
+document.getElementById('edit_tipo_pessoa')?.addEventListener('change', function() {
+    const camposFisica = document.querySelectorAll('.campo-fisica-edit');
+    const camposJuridica = document.querySelectorAll('.campo-juridica-edit');
+    
+    if (this.value === 'Jurídica') {
+        camposFisica.forEach(c => c.style.display = 'none');
+        camposJuridica.forEach(c => c.style.display = 'block');
+    } else {
+        camposFisica.forEach(c => c.style.display = 'block');
+        camposJuridica.forEach(c => c.style.display = 'none');
+    }
+});
+
+// Atualizar badge de status ao alternar switch
+document.getElementById('ativo')?.addEventListener('change', function() {
+    const badge = document.getElementById('statusLabel');
+    if (this.checked) {
+        badge.className = 'badge bg-success';
+        badge.textContent = 'Ativo';
+    } else {
+        badge.className = 'badge bg-secondary';
+        badge.textContent = 'Inativo';
+    }
+});
+
+// ========== VALIDAÇÃO DE FORMULÁRIO ==========
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('form[novalidate]');
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Encontrar primeiro campo inválido e focar
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    showToast('Por favor, preencha todos os campos obrigatórios.', 'warning');
+                }
+            } else {
+                // Adicionar loading ao botão
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.classList.add('btn-loading');
+                    submitBtn.disabled = true;
+                }
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+
+function visualizarFornecedor(id) {
+    // Carregar dados do fornecedor via AJAX
+    fetch(`/financeiro/fornecedores/${id}/visualizar`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const f = data.fornecedor;
+        
+        // Dados principais
+        document.getElementById('view_nome').textContent = f.nome;
+        document.getElementById('view_razao_social').textContent = f.razao_social || '';
+        document.getElementById('view_razao_social').style.display = f.razao_social ? 'block' : 'none';
+        
+        // Badges Fintech
+        const tipoBadge = document.getElementById('view_tipo_badge');
+        tipoBadge.textContent = f.tipo_pessoa === 'Física' ? '👤 Física' : '🏢 Jurídica';
+        tipoBadge.className = f.tipo_pessoa === 'Física' ? 'badge-fintech badge-fisica' : 'badge-fintech badge-juridica';
+        
+        const statusBadge = document.getElementById('view_status_badge');
+        statusBadge.textContent = f.ativo ? '✓ Ativo' : '○ Inativo';
+        statusBadge.className = f.ativo ? 'badge-fintech badge-ativo' : 'badge-fintech badge-inativo';
+        
+        document.getElementById('view_categoria_badge').textContent = f.categoria || 'Sem categoria';
+        
+        // Documento
+        let documento = '—';
+        if (f.cpf) documento = f.cpf;
+        if (f.cnpj) documento = f.cnpj;
+        document.getElementById('view_documento').textContent = documento;
+        
+        // Contato
+        document.getElementById('view_telefone').textContent = f.telefone || '—';
+        document.getElementById('view_email').textContent = f.email || '—';
+        
+        // Endereço
+        let endereco = [];
+        if (f.endereco) endereco.push(f.endereco);
+        if (f.cidade || f.uf) {
+            let cidadeUf = [];
+            if (f.cidade) cidadeUf.push(f.cidade);
+            if (f.uf) cidadeUf.push(f.uf);
+            endereco.push(cidadeUf.join(' - '));
+        }
+        if (f.cep) endereco.push(`CEP: ${f.cep}`);
+        document.getElementById('view_endereco_completo').textContent = endereco.length > 0 ? endereco.join(', ') : '—';
+        
+        // Dados bancários
+        document.getElementById('view_chave_pix').textContent = f.chave_pix || '—';
+        document.getElementById('view_banco').textContent = f.banco || '—';
+        document.getElementById('view_agencia').textContent = f.agencia || '—';
+        document.getElementById('view_conta').textContent = f.conta || '—';
+        
+        // Observações
+        const obsSection = document.getElementById('view_observacoes_section');
+        if (f.observacoes) {
+            document.getElementById('view_observacoes').textContent = f.observacoes;
+            obsSection.style.display = 'block';
+        } else {
+            obsSection.style.display = 'none';
+        }
+        
+        // Resumo financeiro
+        document.getElementById('view_total_gasto').textContent = `R$ ${data.total_gasto.toFixed(2).replace('.', ',')}`;
+        document.getElementById('view_total_pendente').textContent = `R$ ${data.total_pendente.toFixed(2).replace('.', ',')}`;
+        
+        // Despesas
+        const despesasLista = document.getElementById('view_despesas_lista');
+        if (data.despesas && data.despesas.length > 0) {
+            let html = '<div class="table-responsive"><table class="table table-sm">';
+            html += '<thead style="background: var(--fintech-light);"><tr><th>Recibo</th><th>Descrição</th><th>Data</th><th>Valor</th><th>Status</th></tr></thead><tbody>';
+            data.despesas.forEach(d => {
+                let statusBadgeClass = 'badge-fintech ';
+                if (d.status === 'Pago' || d.status === 'Confirmado') statusBadgeClass += 'badge-ativo';
+                else if (d.status === 'Pendente') statusBadgeClass += 'badge-categoria';
+                else statusBadgeClass += 'badge-fisica';
+                
+                html += `<tr>
+                    <td><small>${d.numero_recibo || '-'}</small></td>
+                    <td>${d.subtipo}</td>
+                    <td><small>${d.data_registro}</small></td>
+                    <td><strong>R$ ${d.valor.toFixed(2).replace('.', ',')}</strong></td>
+                    <td><span class="${statusBadgeClass}">${d.status}</span></td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            despesasLista.innerHTML = html;
+        } else {
+            despesasLista.innerHTML = '<p class="text-muted text-center">Nenhuma despesa registrada</p>';
+        }
+        
+        // Salvar ID para edição
+        window.fornecedorAtualId = id;
+        
+        // Abrir modal
+        const modal = new bootstrap.Modal(document.getElementById('visualizarFornecedorModal'));
+        modal.show();
+    })
+    .catch(error => {
+        console.error('Erro ao carregar fornecedor:', error);
+        showToast('Erro ao carregar dados do fornecedor', 'danger');
+    });
+}
+
+function editarFornecedorDaModal() {
+    // Fechar modal de visualização
+    const modalVisualizar = bootstrap.Modal.getInstance(document.getElementById('visualizarFornecedorModal'));
+    if (modalVisualizar) modalVisualizar.hide();
+    
+    // Abrir modal de edição
+    setTimeout(() => {
+        editarFornecedor(window.fornecedorAtualId);
+    }, 300);
+}
+
+function editarFornecedor(id) {
+    // Carregar dados do fornecedor via AJAX
+    fetch(`/financeiro/fornecedores/${id}/editar`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Preencher formulário
+        document.getElementById('edit_tipo_pessoa').value = data.tipo_pessoa;
+        document.getElementById('edit_nome').value = data.nome;
+        document.getElementById('edit_razao_social').value = data.razao_social;
+        document.getElementById('edit_cpf').value = data.cpf;
+        document.getElementById('edit_cnpj').value = data.cnpj;
+        document.getElementById('edit_telefone').value = data.telefone;
+        document.getElementById('edit_email').value = data.email;
+        document.getElementById('edit_endereco').value = data.endereco;
+        document.getElementById('edit_cidade').value = data.cidade;
+        document.getElementById('edit_uf').value = data.uf;
+        document.getElementById('edit_cep').value = data.cep;
+        document.getElementById('edit_categoria').value = data.categoria;
+        document.getElementById('edit_chave_pix').value = data.chave_pix;
+        document.getElementById('edit_banco').value = data.banco;
+        document.getElementById('edit_agencia').value = data.agencia;
+        document.getElementById('edit_conta').value = data.conta;
+        document.getElementById('edit_observacoes').value = data.observacoes;
+        document.getElementById('edit_ativo').checked = data.ativo;
+        
+        // Ajustar campos PF/PJ
+        const camposFisica = document.querySelectorAll('.campo-fisica-edit');
+        const camposJuridica = document.querySelectorAll('.campo-juridica-edit');
+        if (data.tipo_pessoa === 'Jurídica') {
+            camposFisica.forEach(c => c.style.display = 'none');
+            camposJuridica.forEach(c => c.style.display = 'block');
+        } else {
+            camposFisica.forEach(c => c.style.display = 'block');
+            camposJuridica.forEach(c => c.style.display = 'none');
+        }
+        
+        // Configurar action do formulário
+        document.getElementById('formEditarFornecedor').action = `/financeiro/fornecedores/${id}/editar`;
+        
+        // Abrir modal
+        const modal = new bootstrap.Modal(document.getElementById('editarFornecedorModal'));
+        modal.show();
+    })
+    .catch(error => {
+        console.error('Erro ao carregar fornecedor:', error);
+        showToast('Erro ao carregar dados do fornecedor', 'danger');
+    });
+}
+
+function editarFornecedorDaModal() {
+    // Fechar modal de visualização
+    const modalVisualizar = bootstrap.Modal.getInstance(document.getElementById('visualizarFornecedorModal'));
+    if (modalVisualizar) modalVisualizar.hide();
+    
+    // Abrir modal de edição
+    setTimeout(() => {
+        editarFornecedor(window.fornecedorAtualId);
+    }, 300);
+}
+
+// ========== INICIALIZAÇÃO ==========
+document.addEventListener('DOMContentLoaded', function() {
+    // Aplicar máscaras quando o documento carregar
+    aplicarMascaras();
+    
+    // Limpar formulário ao fechar modal
+    document.getElementById('novoFornecedorModal')?.addEventListener('hidden.bs.modal', function() {
+        const form = this.querySelector('form');
+        form.reset();
+        form.classList.remove('was-validated');
+        
+        // Resetar para Pessoa Física
+        document.querySelectorAll('.campo-fisica').forEach(c => c.style.display = 'block');
+        document.querySelectorAll('.campo-juridica').forEach(c => c.style.display = 'none');
+        
+        // Resetar badge de status
+        const badge = document.getElementById('statusLabel');
+        if (badge) {
+            badge.className = 'badge bg-success';
+            badge.textContent = 'Ativo';
+        }
+    });
+    
+    document.getElementById('editarFornecedorModal')?.addEventListener('hidden.bs.modal', function() {
+        const form = this.querySelector('form');
+        form.classList.remove('was-validated');
+    });
+    
+    console.log('✨ Fornecedores Premium UI carregado com sucesso!');
+});
+</script>
+
+{% endblock %}

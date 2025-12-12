@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Eventos - {{ config_igreja.nome }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        /* ============================================
+           CONFIGURAÇÃO DE PÁGINA A4
+           ============================================ */
+        @page {
+            size: A4 portrait;
+            margin: 12mm 10mm 15mm 10mm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 9pt;
+            line-height: 1.3;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        /* ============================================
+           CONTAINER DO DOCUMENTO
+           ============================================ */
+        .documento {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            padding: 10mm;
+        }
+        
+        @media screen {
+            .documento {
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+                margin: 20px auto;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .documento {
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+        
+        /* ============================================
+           CABEÇALHO DO DOCUMENTO
+           ============================================ */
+        .header {
+            display: table;
+            width: 100%;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 4mm;
+            margin-bottom: 5mm;
+        }
+        
+        .header-logo {
+            display: table-cell;
+            width: 18mm;
+            vertical-align: middle;
+        }
+        
+        .header-logo img {
+            max-width: 16mm;
+            max-height: 16mm;
+            object-fit: contain;
+        }
+        
+        .header-logo-placeholder {
+            width: 14mm;
+            height: 14mm;
+            background: #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16pt;
+        }
+        
+        .header-info {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 4mm;
+        }
+        
+        .header-info h1 {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 1mm;
+        }
+        
+        .header-info .subtitulo {
+            font-size: 8pt;
+            color: #555;
+        }
+        
+        .header-info .dados-igreja {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 1mm;
+        }
+        
+        .header-documento {
+            display: table-cell;
+            width: 55mm;
+            vertical-align: middle;
+            text-align: right;
+        }
+        
+        .header-documento .titulo {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+        }
+        
+        .header-documento .periodo {
+            font-size: 8pt;
+            color: #555;
+            margin-top: 1mm;
+        }
+        
+        .header-documento .data {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 2mm;
+        }
+        
+        /* ============================================
+           FILTROS APLICADOS
+           ============================================ */
+        .filtros-aplicados {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 2mm;
+            padding: 3mm;
+            margin-bottom: 4mm;
+            font-size: 8pt;
+        }
+        
+        .filtros-aplicados strong {
+            color: #2c3e50;
+        }
+        
+        .filtros-aplicados span {
+            background: #e9ecef;
+            padding: 1mm 2mm;
+            border-radius: 1mm;
+            margin-left: 2mm;
+        }
+        
+        /* ============================================
+           RESUMO / KPIs
+           ============================================ */
+        .resumo {
+            display: table;
+            width: 100%;
+            margin-bottom: 5mm;
+            border: 1px solid #dee2e6;
+            border-radius: 2mm;
+        }
+        
+        .resumo-item {
+            display: table-cell;
+            text-align: center;
+            padding: 3mm;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .resumo-item:last-child {
+            border-right: none;
+        }
+        
+        .resumo-item .numero {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .resumo-item .numero.verde { color: #28a745; }
+        .resumo-item .numero.azul { color: #007bff; }
+        .resumo-item .numero.laranja { color: #fd7e14; }
+        .resumo-item .numero.vermelho { color: #dc3545; }
+        
+        .resumo-item .label {
+            font-size: 7pt;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        /* ============================================
+           TABELA DE EVENTOS
+           ============================================ */
+        .tabela-eventos {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+            margin-bottom: 5mm;
+        }
+        
+        .tabela-eventos thead {
+            display: table-header-group;
+        }
+        
+        .tabela-eventos th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            text-align: left;
+            padding: 2.5mm 2mm;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3pt;
+        }
+        
+        .tabela-eventos th:first-child {
+            border-radius: 1.5mm 0 0 0;
+        }
+        
+        .tabela-eventos th:last-child {
+            border-radius: 0 1.5mm 0 0;
+        }
+        
+        .tabela-eventos td {
+            padding: 2mm;
+            border-bottom: 0.3mm solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .tabela-eventos tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        /* Colunas específicas */
+        .col-data {
+            width: 22mm;
+            font-size: 7.5pt;
+        }
+        
+        .col-data .dia {
+            font-weight: 700;
+            font-size: 9pt;
+            color: #2c3e50;
+        }
+        
+        .col-data .hora {
+            color: #666;
+            font-size: 7pt;
+        }
+        
+        .col-titulo {
+            font-weight: 500;
+        }
+        
+        .col-titulo .categoria {
+            font-size: 6.5pt;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .col-local {
+            width: 35mm;
+            font-size: 7.5pt;
+            color: #555;
+        }
+        
+        .col-inscricoes {
+            width: 20mm;
+            text-align: center;
+        }
+        
+        .col-inscricoes .numero {
+            font-weight: 700;
+            font-size: 10pt;
+            color: #2c3e50;
+        }
+        
+        .col-inscricoes .capacidade {
+            font-size: 6.5pt;
+            color: #888;
+        }
+        
+        .col-valor {
+            width: 18mm;
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .col-status {
+            width: 18mm;
+            text-align: center;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.8mm 2mm;
+            border-radius: 1mm;
+            font-size: 6.5pt;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-realizado {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-futuro {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .badge-hoje {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-cancelado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* ============================================
+           SEÇÃO DE DETALHES POR EVENTO
+           ============================================ */
+        .evento-detalhe {
+            border: 1px solid #dee2e6;
+            border-radius: 2mm;
+            margin-bottom: 4mm;
+            page-break-inside: avoid;
+        }
+        
+        .evento-detalhe-header {
+            background: #f8f9fa;
+            padding: 3mm;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .evento-detalhe-header h3 {
+            font-size: 10pt;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .evento-detalhe-header .meta {
+            font-size: 7pt;
+            color: #666;
+        }
+        
+        .evento-detalhe-body {
+            padding: 3mm;
+        }
+        
+        .evento-stats {
+            display: table;
+            width: 100%;
+            margin-bottom: 3mm;
+        }
+        
+        .evento-stat {
+            display: table-cell;
+            text-align: center;
+            padding: 2mm;
+        }
+        
+        .evento-stat .valor {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .evento-stat .rotulo {
+            font-size: 6.5pt;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        /* ============================================
+           LISTA DE INSCRITOS (mini)
+           ============================================ */
+        .lista-inscritos {
+            font-size: 7pt;
+            columns: 2;
+            column-gap: 4mm;
+        }
+        
+        .lista-inscritos .inscrito {
+            padding: 1mm 0;
+            border-bottom: 0.2mm dotted #ddd;
+            break-inside: avoid;
+        }
+        
+        .lista-inscritos .inscrito-nome {
+            font-weight: 500;
+        }
+        
+        .lista-inscritos .inscrito-status {
+            float: right;
+            font-size: 6pt;
+        }
+        
+        .checkin-ok { color: #28a745; }
+        .checkin-pendente { color: #888; }
+        
+        /* ============================================
+           RODAPÉ DO DOCUMENTO
+           ============================================ */
+        .footer {
+            margin-top: 5mm;
+            padding-top: 3mm;
+            border-top: 0.5mm solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            font-size: 7pt;
+            color: #888;
+        }
+        
+        /* ============================================
+           CONTROLES DE TELA (não imprime)
+           ============================================ */
+        .controles {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .btn-controle {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .btn-imprimir {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .btn-imprimir:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-voltar {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-voltar:hover {
+            background: #5a6268;
+            color: white;
+        }
+        
+        @media print {
+            .controles {
+                display: none !important;
+            }
+        }
+        
+        /* ============================================
+           QUEBRA DE PÁGINA
+           ============================================ */
+        .page-break {
+            page-break-before: always;
+        }
+        
+        thead {
+            display: table-header-group;
+        }
+        
+        tr {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+<body>
+    <!-- Controles (só na tela) -->
+    <div class="controles">
+        <button class="btn-controle btn-imprimir" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+        <a href="{{ url_for('eventos.index') }}" class="btn-controle btn-voltar">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+    
+    <!-- Documento -->
+    <div class="documento">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="header-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="Logo">
+                {% else %}
+                <div class="header-logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="header-info">
+                <h1>{{ config_igreja.nome or 'Igreja' }}</h1>
+                {% if config_igreja.cnpj %}
+                <div class="subtitulo">CNPJ: {{ config_igreja.cnpj }}</div>
+                {% endif %}
+                <div class="dados-igreja">
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}{% endif %}
+                    {% if config_igreja.telefone %} • Tel: {{ config_igreja.telefone }}{% endif %}
+                </div>
+            </div>
+            <div class="header-documento">
+                <div class="titulo">Relatório de Eventos</div>
+                {% if periodo %}
+                <div class="periodo">{{ periodo }}</div>
+                {% endif %}
+                <div class="data">
+                    Emitido em {{ now().strftime('%d/%m/%Y') }}<br>
+                    às {{ now().strftime('%H:%M') }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filtros aplicados -->
+        {% if filtros_ativos %}
+        <div class="filtros-aplicados">
+            <strong><i class="bi bi-funnel"></i> Filtros:</strong>
+            {% if filtros.categoria %}<span>Categoria: {{ filtros.categoria }}</span>{% endif %}
+            {% if filtros.status %}<span>Status: {{ filtros.status }}</span>{% endif %}
+            {% if filtros.ano %}<span>Ano: {{ filtros.ano }}</span>{% endif %}
+            {% if filtros.busca %}<span>Busca: "{{ filtros.busca }}"</span>{% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Resumo Geral -->
+        <div class="resumo">
+            <div class="resumo-item">
+                <div class="numero">{{ total_eventos }}</div>
+                <div class="label">Total Eventos</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero verde">{{ eventos_realizados }}</div>
+                <div class="label">Realizados</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero azul">{{ eventos_futuros }}</div>
+                <div class="label">Futuros</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero laranja">{{ total_inscricoes }}</div>
+                <div class="label">Inscrições</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero">{{ total_checkins }}</div>
+                <div class="label">Check-ins</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero verde">R$ {{ "%.2f"|format(total_arrecadado) }}</div>
+                <div class="label">Arrecadado</div>
+            </div>
+        </div>
+        
+        <!-- Tabela de Eventos -->
+        <table class="tabela-eventos">
+            <thead>
+                <tr>
+                    <th class="col-data">Data</th>
+                    <th class="col-titulo">Evento</th>
+                    <th class="col-local">Local</th>
+                    <th class="col-inscricoes">Inscrições</th>
+                    <th class="col-valor">Valor</th>
+                    <th class="col-status">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evento in eventos %}
+                <tr>
+                    <td class="col-data">
+                        <div class="dia">{{ evento.data_inicio.strftime('%d/%m') }}</div>
+                        <div class="hora">{{ evento.data_inicio.strftime('%H:%M') }}</div>
+                    </td>
+                    <td class="col-titulo">
+                        {{ evento.titulo }}
+                        {% if evento.categoria %}
+                        <div class="categoria">{{ evento.categoria }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="col-local">{{ evento.local or '-' }}</td>
+                    <td class="col-inscricoes">
+                        <div class="numero">{{ evento.inscricoes|length }}</div>
+                        {% if evento.capacidade_maxima %}
+                        <div class="capacidade">de {{ evento.capacidade_maxima }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="col-valor">
+                        {% if evento.valor_inscricao and evento.valor_inscricao > 0 %}
+                        R$ {{ "%.2f"|format(evento.valor_inscricao) }}
+                        {% else %}
+                        Gratuito
+                        {% endif %}
+                    </td>
+                    <td class="col-status">
+                        {% set hoje = now().date() %}
+                        {% set data_evento = evento.data_inicio.date() %}
+                        {% if data_evento < hoje %}
+                        <span class="badge badge-realizado">Realizado</span>
+                        {% elif data_evento == hoje %}
+                        <span class="badge badge-hoje">Hoje</span>
+                        {% else %}
+                        <span class="badge badge-futuro">Futuro</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 10mm; color: #888;">
+                        Nenhum evento encontrado com os filtros aplicados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if mostrar_detalhes and eventos %}
+        <!-- Detalhes por Evento -->
+        <div class="page-break"></div>
+        <h2 style="font-size: 11pt; color: #2c3e50; margin-bottom: 4mm; border-bottom: 1px solid #dee2e6; padding-bottom: 2mm;">
+            <i class="bi bi-list-check"></i> Detalhamento por Evento
+        </h2>
+        
+        {% for evento in eventos %}
+        <div class="evento-detalhe">
+            <div class="evento-detalhe-header">
+                <h3>{{ evento.titulo }}</h3>
+                <div class="meta">
+                    {{ evento.data_inicio.strftime('%d/%m/%Y às %H:%M') }}
+                    {% if evento.local %} • {{ evento.local }}{% endif %}
+                </div>
+            </div>
+            <div class="evento-detalhe-body">
+                <div class="evento-stats">
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|length }}</div>
+                        <div class="rotulo">Inscrições</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|selectattr('checkin', 'equalto', true)|list|length }}</div>
+                        <div class="rotulo">Check-ins</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|selectattr('status_pagamento', 'equalto', 'Pago')|list|length }}</div>
+                        <div class="rotulo">Pagos</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">R$ {{ "%.2f"|format(evento.inscricoes|selectattr('valor_pago')|sum(attribute='valor_pago') or 0) }}</div>
+                        <div class="rotulo">Arrecadado</div>
+                    </div>
+                </div>
+                
+                {% if evento.inscricoes and mostrar_inscritos %}
+                <div class="lista-inscritos">
+                    {% for inscricao in evento.inscricoes[:20] %}
+                    <div class="inscrito">
+                        <span class="inscrito-nome">{{ inscricao.nome_completo or (inscricao.membro.nome_completo if inscricao.membro else 'N/A') }}</span>
+                        <span class="inscrito-status {% if inscricao.checkin %}checkin-ok{% else %}checkin-pendente{% endif %}">
+                            {% if inscricao.checkin %}✓{% else %}○{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                    {% if evento.inscricoes|length > 20 %}
+                    <div class="inscrito" style="font-style: italic; color: #888;">
+                        ... e mais {{ evento.inscricoes|length - 20 }} inscritos
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <div>{{ config_igreja.nome or 'Igreja' }} • Sistema de Gestão Integrada</div>
+            <div>Total de {{ eventos|length }} evento(s) listado(s)</div>
+        </div>
+    </div>
+</body>
+</html>

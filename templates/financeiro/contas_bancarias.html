@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Contas Bancárias - Sistema de Gestão{% endblock %}
+{% block page_title %}Contas Bancárias{% endblock %}
+
+{% block content %}
+{% set saldo_consolidado = contas|selectattr('ativa')|map(attribute='saldo_calculado')|sum %}
+
+<!-- Cabeçalho com KPI de Saldo Consolidado -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-bank2 text-primary me-2"></i>Gestão de Contas
+        </h4>
+        <p class="text-muted mb-0">Gerencie suas contas bancárias e carteiras digitais</p>
+    </div>
+    
+    <!-- Card de Saldo Consolidado -->
+    <div class="card border-0 shadow-sm bg-primary bg-opacity-10">
+        <div class="card-body py-3 px-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-25 p-3 rounded-3">
+                    <i class="bi bi-wallet-fill text-primary" style="font-size: 1.5rem;"></i>
+                </div>
+                <div>
+                    <p class="text-muted mb-0 small text-uppercase fw-semibold">Saldo Consolidado</p>
+                    <h3 class="mb-0 fw-bold {% if saldo_consolidado >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ saldo_consolidado|format_currency }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barra de Ações -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <!-- Botões de Ação -->
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('financeiro.nova_conta_bancaria') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Nova Conta
+        </a>
+        <a href="{{ url_for('financeiro.transferencia') }}" class="btn btn-outline-success">
+            <i class="bi bi-arrow-left-right me-1"></i>Transferência
+        </a>
+        <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+    
+    <!-- Filtro por Tipo -->
+    <div class="btn-group" role="group" aria-label="Filtrar por tipo">
+        <input type="radio" class="btn-check" name="filtroTipo" id="filtroTodas" autocomplete="off" checked>
+        <label class="btn btn-outline-secondary" for="filtroTodas" onclick="filtrarContas('todas')">Todas</label>
+
+        <input type="radio" class="btn-check" name="filtroTipo" id="filtroCorrente" autocomplete="off">
+        <label class="btn btn-outline-secondary" for="filtroCorrente" onclick="filtrarContas('corrente')">Corrente</label>
+
+        <input type="radio" class="btn-check" name="filtroTipo" id="filtroCaixa" autocomplete="off">
+        <label class="btn btn-outline-secondary" for="filtroCaixa" onclick="filtrarContas('caixa')">Caixa</label>
+        
+        <input type="radio" class="btn-check" name="filtroTipo" id="filtroDigital" autocomplete="off">
+        <label class="btn btn-outline-secondary" for="filtroDigital" onclick="filtrarContas('digital')">Digital</label>
+    </div>
+</div>
+
+<!-- Grid de Contas -->
+<div class="row g-4" id="contasGrid">
+    {% for conta in contas %}
+    <div class="col-md-6 col-lg-4 conta-card" 
+         data-tipo="{% if conta.tipo == 'Conta Corrente' %}corrente{% elif conta.tipo == 'Caixa' %}caixa{% elif conta.tipo == 'Carteira Digital' %}digital{% else %}outro{% endif %}"
+         data-ativa="{{ 'sim' if conta.ativa else 'nao' }}">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <!-- Barra de Status no Topo -->
+            <div class="{% if conta.ativa %}bg-success{% else %}bg-secondary{% endif %}" style="height: 4px;"></div>
+            
+            <div class="card-body">
+                <!-- Cabeçalho do Card -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Ícone da Conta -->
+                        <div class="{% if conta.tipo == 'Caixa' %}bg-warning{% elif conta.tipo == 'Carteira Digital' %}bg-info{% elif conta.tipo == 'Conta Poupança' %}bg-success{% else %}bg-primary{% endif %} bg-opacity-10 p-3 rounded-3">
+                            <i class="bi bi-{% if conta.tipo == 'Caixa' %}cash-stack text-warning{% elif conta.tipo == 'Carteira Digital' %}wallet2 text-info{% elif conta.tipo == 'Conta Poupança' %}piggy-bank text-success{% else %}bank text-primary{% endif %}" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">{{ conta.nome }}</h6>
+                            <span class="badge {% if conta.ativa %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                <i class="bi bi-{% if conta.ativa %}check-circle{% else %}pause-circle{% endif %}-fill me-1"></i>
+                                {{ 'Ativa' if conta.ativa else 'Inativa' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Menu Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><a class="dropdown-item" href="{{ url_for('financeiro.editar_conta_bancaria', id=conta.id) }}">
+                                <i class="bi bi-pencil me-2 text-primary"></i>Editar Conta
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('financeiro.conciliar_conta', id=conta.id) }}">
+                                <i class="bi bi-check2-circle me-2 text-success"></i>Conciliar
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmarExclusao({{ conta.id }}, '{{ conta.nome }}')">
+                                <i class="bi bi-trash me-2"></i>Excluir
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Tipo da Conta -->
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-tag me-1"></i>{{ conta.tipo }}
+                    {% if conta.banco %}
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-building me-1"></i>{{ conta.banco }}
+                    {% endif %}
+                </p>
+                
+                <!-- Dados Bancários -->
+                {% if conta.agencia or conta.conta %}
+                <div class="bg-light rounded-3 p-2 mb-3">
+                    <div class="d-flex justify-content-around text-center">
+                        {% if conta.agencia %}
+                        <div>
+                            <small class="text-muted d-block">Agência</small>
+                            <span class="font-monospace fw-semibold">{{ conta.agencia }}</span>
+                        </div>
+                        {% endif %}
+                        {% if conta.agencia and conta.conta %}
+                        <div class="vr"></div>
+                        {% endif %}
+                        {% if conta.conta %}
+                        <div>
+                            <small class="text-muted d-block">Conta</small>
+                            <span class="font-monospace fw-semibold">{{ conta.conta }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Saldos -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="text-center p-2 bg-light rounded-3">
+                            <small class="text-muted d-block">Saldo Inicial</small>
+                            <span class="fw-semibold">{{ conta.saldo_inicial|format_currency }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-2 rounded-3 {% if conta.saldo_calculado >= 0 %}bg-success{% else %}bg-danger{% endif %} bg-opacity-10">
+                            <small class="text-muted d-block">Saldo Atual</small>
+                            <span class="fw-bold fs-5 {% if conta.saldo_calculado >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ conta.saldo_calculado|format_currency }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Observações -->
+                {% if conta.observacoes %}
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-chat-left-text me-1"></i>{{ conta.observacoes[:60] }}{% if conta.observacoes|length > 60 %}...{% endif %}
+                </p>
+                {% endif %}
+                
+                <!-- Botão de Ação Principal -->
+                <a href="{{ url_for('financeiro.index') }}?conta={{ conta.id }}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-list-ul me-1"></i>Ver Extrato
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-bank text-primary" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5 class="fw-bold">Nenhuma conta cadastrada</h5>
+                <p class="text-muted mb-4">Comece cadastrando sua primeira conta bancária ou carteira digital.</p>
+                <a href="{{ url_for('financeiro.nova_conta_bancaria') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Cadastrar Primeira Conta
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Card Informativo -->
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white border-0 pt-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-lightbulb text-warning me-2"></i>Tipos de Contas Suportadas</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-primary bg-opacity-10 p-2 rounded">
+                        <i class="bi bi-bank text-primary"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-semibold">Conta Corrente</h6>
+                        <small class="text-muted">Movimentações diárias da igreja.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-success bg-opacity-10 p-2 rounded">
+                        <i class="bi bi-piggy-bank text-success"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-semibold">Conta Poupança</h6>
+                        <small class="text-muted">Reservas e investimentos.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-warning bg-opacity-10 p-2 rounded">
+                        <i class="bi bi-cash-stack text-warning"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-semibold">Caixa Físico</h6>
+                        <small class="text-muted">Dinheiro em espécie na tesouraria.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-info bg-opacity-10 p-2 rounded">
+                        <i class="bi bi-wallet2 text-info"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-semibold">Carteira Digital</h6>
+                        <small class="text-muted">PIX, PagSeguro, Mercado Pago.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filtrarContas(tipo) {
+    const cards = document.querySelectorAll('.conta-card');
+    
+    cards.forEach(card => {
+        const cardTipo = card.getAttribute('data-tipo');
+        
+        if (tipo === 'todas') {
+            card.style.display = '';
+        } else if (cardTipo === tipo) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+async function confirmarExclusao(id, nome) {
+    const confirmado = await SaasConfirm.delete(nome, {
+        title: 'Excluir Conta Bancária',
+        message: `Tem certeza que deseja excluir a conta <strong>${nome}</strong>?`,
+        details: 'Todos os lançamentos vinculados a esta conta também serão excluídos. Esta ação não pode ser desfeita.'
+    });
+    
+    if (confirmado) {
+        window.location.href = `/financeiro/contas-bancarias/${id}/excluir`;
+    }
+}
+</script>
+{% endblock %}

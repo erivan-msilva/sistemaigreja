@@ -1,0 +1,955 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório Financeiro - Sistema de Gestão{% endblock %}
+{% block page_title %}Relatório Financeiro{% endblock %}
+{% block print_titulo %}Relatório Financeiro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kpi-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .filter-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .filter-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+    }
+    .table-relatorio tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-relatorio tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        max-height: 300px;
+    }
+    .chart-container canvas {
+        max-height: 300px !important;
+    }
+    .badge-saldo {
+        font-size: 0.85rem;
+        padding: 0.5em 0.8em;
+    }
+    .stat-mini {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3 d-print-none">
+    <div>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-bar-chart-line text-primary me-2"></i>Relatório Financeiro
+        </h4>
+        <p class="text-muted mb-0">Análise de receitas e despesas para auditoria e prestação de contas</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-primary">
+            <i class="bi bi-printer me-1"></i>Imprimir
+        </button>
+        <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Card de Filtros -->
+<div class="card border-0 shadow-sm mb-4 filter-card d-print-none">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-funnel text-primary"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">Filtros do Relatório</h6>
+                <small class="text-muted">Selecione o período para análise</small>
+            </div>
+        </div>
+        
+        <form method="GET">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted fw-semibold">TIPO DE RELATÓRIO</label>
+                    <select class="form-select" id="tipoRelatorio" onchange="toggleFiltros()">
+                        <option value="anual" {% if not periodo_customizado %}selected{% endif %}>📅 Relatório Anual</option>
+                        <option value="customizado" {% if periodo_customizado %}selected{% endif %}>📆 Período Customizado</option>
+                    </select>
+                </div>
+                
+                <!-- Filtro Anual -->
+                <div id="filtroAnual" {% if periodo_customizado %}style="display:none"{% endif %} class="col-md-6">
+                    <label class="form-label small text-muted fw-semibold">ANO</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-calendar-range text-muted"></i>
+                        </span>
+                        <select name="ano" class="form-select border-start-0">
+                            {% for y in range(2020, 2031) %}
+                            <option value="{{ y }}" {% if ano == y %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-search me-1"></i>Gerar
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filtro Customizado -->
+                <div id="filtroCustomizado" {% if not periodo_customizado %}style="display:none"{% endif %} class="col-md-9">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted fw-semibold">DATA INÍCIO</label>
+                            <input type="date" name="data_inicio" class="form-control" value="{{ data_inicio_str or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted fw-semibold">DATA FIM</label>
+                            <input type="date" name="data_fim" class="form-control" value="{{ data_fim_str or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted fw-semibold">CONTA BANCÁRIA</label>
+                            <select name="conta_id" class="form-select">
+                                <option value="">Todas as contas</option>
+                                {% for conta in contas_bancarias %}
+                                <option value="{{ conta.id }}" {% if conta_selecionada == conta.id %}selected{% endif %}>
+                                    {{ conta.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i>Gerar Extrato
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if periodo_customizado %}
+<!-- Extrato Detalhado para Auditoria -->
+<div class="card border-0 shadow-sm mb-4 relatorio-impressao">
+    <!-- Print Header -->
+    <div class="card-header bg-white border-0 pt-4 d-none d-print-block">
+        <div class="row align-items-center mb-4 pb-3 border-bottom">
+            <div class="col-md-2 text-center">
+                {% if config and config.logo %}
+                <img src="{{ url_for('static', filename=config.logo) }}" alt="Logo" style="max-width: 100px; max-height: 100px;">
+                {% else %}
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-building" style="font-size: 2.5rem;"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-8 text-center">
+                <h3 class="mb-1 text-primary">
+                    {% if config and config.nome_igreja %}
+                        {{ config.nome_igreja }}
+                    {% else %}
+                        MEVAM BRASÍLIA
+                    {% endif %}
+                </h3>
+                <p class="mb-1 text-muted">
+                    {% if config and config.endereco %}
+                        {{ config.endereco }}
+                    {% endif %}
+                </p>
+                <p class="mb-0 small text-muted">
+                    {% if config and config.telefone %}
+                        Tel: {{ config.telefone }}
+                    {% endif %}
+                    {% if config and config.email %}
+                        | Email: {{ config.email }}
+                    {% endif %}
+                </p>
+                <h5 class="mt-3 mb-0 text-dark fw-bold">RELATÓRIO FINANCEIRO DETALHADO</h5>
+                <p class="mb-0 small text-muted">Para fins de Auditoria e Prestação de Contas</p>
+            </div>
+            <div class="col-md-2 text-end">
+                <div class="small text-muted">
+                    <strong>Emitido em:</strong><br>
+                    {{ now().strftime('%d/%m/%Y') }}<br>
+                    {{ now().strftime('%H:%M:%S') }}<br><br>
+                    <strong>Por:</strong><br>
+                    {{ current_user.nome }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-header bg-white border-0 py-3 d-print-none">
+        <div class="d-flex align-items-center">
+            <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-file-earmark-spreadsheet text-success"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">Extrato Detalhado</h6>
+                <small class="text-muted">{{ data_inicio|format_date }} a {{ data_fim|format_date }}</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <!-- Resumo do Período em Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 bg-success bg-opacity-10 h-100">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-cash-coin text-success mb-2 fs-4"></i>
+                        <p class="text-muted small mb-1">Dízimos</p>
+                        <h5 class="text-success fw-bold mb-0">{{ dizimos|format_currency }}</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 bg-info bg-opacity-10 h-100">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-gift text-info mb-2 fs-4"></i>
+                        <p class="text-muted small mb-1">Ofertas + Doações</p>
+                        <h5 class="text-info fw-bold mb-0">{{ ofertas|format_currency }}</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 bg-danger bg-opacity-10 h-100">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-cart-dash text-danger mb-2 fs-4"></i>
+                        <p class="text-muted small mb-1">Despesas</p>
+                        <h5 class="text-danger fw-bold mb-0">{{ despesas|format_currency }}</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 bg-primary bg-opacity-10 h-100">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-wallet2 text-primary mb-2 fs-4"></i>
+                        <p class="text-muted small mb-1">Saldo do Período</p>
+                        <h5 class="text-primary fw-bold mb-0">{{ saldo|format_currency }}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Extrato Detalhado -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-relatorio">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Membro/Fornecedor</th>
+                        <th>Conta</th>
+                        <th>Usuário</th>
+                        <th class="text-end">Entradas</th>
+                        <th class="text-end">Saídas</th>
+                        <th class="text-end">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set saldo_acumulado = 0 %}
+                    {% for reg in registros %}
+                    {% if reg.tipo in ['Dízimo', 'Oferta', 'Doação'] %}
+                        {% set saldo_acumulado = saldo_acumulado + reg.valor %}
+                    {% else %}
+                        {% set saldo_acumulado = saldo_acumulado - reg.valor %}
+                    {% endif %}
+                    <tr>
+                        <td>
+                            <strong>{{ reg.data_registro.strftime('%d/%m/%Y') }}</strong><br>
+                            <small class="text-muted">{{ reg.created_at.strftime('%H:%M:%S') if reg.created_at else '-' }}</small>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill 
+                                {% if reg.tipo == 'Dízimo' %}bg-success-subtle text-success
+                                {% elif reg.tipo in ['Oferta', 'Doação'] %}bg-info-subtle text-info
+                                {% else %}bg-danger-subtle text-danger{% endif %}">
+                                {{ reg.tipo }}
+                            </span>
+                        </td>
+                        <td>{{ reg.centro_custo or reg.subtipo or '-' }}</td>
+                        <td>
+                            {% if reg.membro %}
+                                <i class="bi bi-person text-muted me-1"></i>{{ reg.membro.nome_completo }}
+                            {% elif reg.fornecedor %}
+                                <i class="bi bi-building text-muted me-1"></i>{{ reg.fornecedor.nome }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if reg.conta_bancaria %}
+                                <span class="badge bg-light text-dark">{{ reg.conta_bancaria.nome }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {% if reg.registrado_por_usuario %}
+                                    <i class="bi bi-person-fill"></i> {{ reg.registrado_por_usuario.nome }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td class="text-end">
+                            {% if reg.tipo in ['Dízimo', 'Oferta', 'Doação'] %}
+                                <span class="text-success fw-semibold">{{ reg.valor|format_currency }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if reg.tipo == 'Despesa' %}
+                                <span class="text-danger fw-semibold">{{ reg.valor|format_currency }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="badge badge-saldo {{ 'bg-success-subtle text-success' if saldo_acumulado >= 0 else 'bg-danger-subtle text-danger' }}">
+                                {{ saldo_acumulado|format_currency }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Nenhum registro encontrado no período selecionado</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr class="fw-bold">
+                        <th colspan="6" class="text-end">TOTAIS DO PERÍODO:</th>
+                        <th class="text-end text-success">{{ (dizimos + ofertas)|format_currency }}</th>
+                        <th class="text-end text-danger">{{ despesas|format_currency }}</th>
+                        <th class="text-end">
+                            <span class="badge badge-saldo {{ 'bg-success' if saldo >= 0 else 'bg-danger' }} text-white">
+                                {{ saldo|format_currency }}
+                            </span>
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <!-- Rodapé de Auditoria -->
+        <div class="row mt-4 pt-3 border-top">
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3 fw-bold">
+                    <i class="bi bi-clipboard-check me-1"></i>INFORMAÇÕES DE AUDITORIA
+                </h6>
+                <div class="bg-light rounded-3 p-3">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" width="180"><strong>Período analisado:</strong></td>
+                            <td>{{ data_inicio|format_date }} a {{ data_fim|format_date }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted"><strong>Total de registros:</strong></td>
+                            <td>{{ registros|length }} transações</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted"><strong>Relatório gerado em:</strong></td>
+                            <td>{{ now().strftime('%d/%m/%Y às %H:%M:%S') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted"><strong>Gerado por:</strong></td>
+                            <td>{{ current_user.nome }} ({{ current_user.email }})</td>
+                        </tr>
+                        {% if conta_selecionada %}
+                        <tr>
+                            <td class="text-muted"><strong>Conta filtrada:</strong></td>
+                            <td>
+                                {% for conta in contas_bancarias %}
+                                    {% if conta.id == conta_selecionada %}{{ conta.nome }}{% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3 fw-bold">
+                    <i class="bi bi-calculator me-1"></i>RESUMO CONSOLIDADO
+                </h6>
+                <div class="bg-light rounded-3 p-3">
+                    <table class="table table-sm mb-0">
+                        <tr class="border-0">
+                            <td class="border-0"><strong><i class="bi bi-arrow-down-circle text-success me-1"></i>Total de Entradas</strong></td>
+                            <td class="text-end border-0"><strong class="text-success">{{ (dizimos + ofertas)|format_currency }}</strong></td>
+                        </tr>
+                        <tr class="border-0">
+                            <td class="ps-4 border-0 text-muted">→ Dízimos</td>
+                            <td class="text-end border-0">{{ dizimos|format_currency }}</td>
+                        </tr>
+                        <tr class="border-0">
+                            <td class="ps-4 border-0 text-muted">→ Ofertas e Doações</td>
+                            <td class="text-end border-0">{{ ofertas|format_currency }}</td>
+                        </tr>
+                        <tr class="border-0">
+                            <td class="border-0"><strong><i class="bi bi-arrow-up-circle text-danger me-1"></i>Total de Saídas</strong></td>
+                            <td class="text-end border-0"><strong class="text-danger">{{ despesas|format_currency }}</strong></td>
+                        </tr>
+                        <tr class="bg-primary bg-opacity-10">
+                            <td class="rounded-start"><strong>SALDO LÍQUIDO</strong></td>
+                            <td class="text-end rounded-end"><strong class="text-primary fs-5">{{ saldo|format_currency }}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Assinaturas -->
+        <div class="row mt-5 pt-4 assinaturas-impressao d-none d-print-flex">
+            <div class="col-md-4 text-center">
+                <div class="border-top border-dark pt-2 mt-5">
+                    <strong>Tesoureiro(a)</strong>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="border-top border-dark pt-2 mt-5">
+                    <strong>Pastor(a) Presidente</strong>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="border-top border-dark pt-2 mt-5">
+                    <strong>Conselho Fiscal</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- KPIs do Relatório Anual -->
+{% set total_dizimos = dados_mensais|sum(attribute='dizimos') %}
+{% set total_ofertas = dados_mensais|sum(attribute='ofertas') %}
+{% set total_despesas = dados_mensais|sum(attribute='despesas') %}
+{% set total_receitas = total_dizimos + total_ofertas %}
+{% set saldo_anual = total_receitas - total_despesas %}
+
+<div class="row g-3 mb-4">
+    <!-- Total Dízimos -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card border-start border-4 border-primary">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-cash-coin text-primary fs-4"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold">Dízimos</p>
+                        <h4 class="mb-0 text-primary fw-bold">
+                            R$ {{ "{:,.2f}".format(total_dizimos).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Ofertas -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card border-start border-4 border-info">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-gift text-info fs-4"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold">Ofertas</p>
+                        <h4 class="mb-0 text-info fw-bold">
+                            R$ {{ "{:,.2f}".format(total_ofertas).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Despesas -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card border-start border-4 border-danger">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-cart text-danger fs-4"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold">Despesas</p>
+                        <h4 class="mb-0 text-danger fw-bold">
+                            R$ {{ "{:,.2f}".format(total_despesas).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Saldo Anual -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card border-start border-4 border-{{ 'success' if saldo_anual >= 0 else 'warning' }}">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-{{ 'success' if saldo_anual >= 0 else 'warning' }} bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-wallet2 text-{{ 'success' if saldo_anual >= 0 else 'warning' }} fs-4"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold">Saldo</p>
+                        <h4 class="mb-0 text-{{ 'success' if saldo_anual >= 0 else 'warning' }} fw-bold">
+                            R$ {{ "{:,.2f}".format(saldo_anual).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico de Barras: Receitas vs Despesas -->
+<div class="card border-0 shadow-sm mb-4 d-print-none">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex align-items-center">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-bar-chart text-primary"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">Receitas vs Despesas</h6>
+                <small class="text-muted">Comparativo mensal de {{ ano }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="chartBarras"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela Mensal -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex align-items-center">
+            <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-calendar3 text-success"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">Movimentação Mensal</h6>
+                <small class="text-muted">Detalhamento por mês - {{ ano }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-relatorio">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Mês</th>
+                        <th class="text-end">Dízimos</th>
+                        <th class="text-end">Ofertas</th>
+                        <th class="text-end">Total Receitas</th>
+                        <th class="text-end">Despesas</th>
+                        <th class="text-end pe-4">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                                   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] %}
+                    {% for dados in dados_mensais %}
+                    <tr>
+                        <td class="ps-4">
+                            <i class="bi bi-calendar-event text-muted me-2"></i>
+                            <strong>{{ meses[dados.mes - 1] }}</strong>
+                        </td>
+                        <td class="text-end">
+                            <span class="text-primary">R$ {{ "{:,.2f}".format(dados.dizimos).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+                        </td>
+                        <td class="text-end">
+                            <span class="text-info">R$ {{ "{:,.2f}".format(dados.ofertas).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+                        </td>
+                        <td class="text-end">
+                            <strong class="text-success">R$ {{ "{:,.2f}".format(dados.dizimos + dados.ofertas).replace(",", "X").replace(".", ",").replace("X", ".") }}</strong>
+                        </td>
+                        <td class="text-end">
+                            <span class="text-danger">R$ {{ "{:,.2f}".format(dados.despesas).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <span class="badge badge-saldo {{ 'bg-success-subtle text-success' if dados.saldo >= 0 else 'bg-danger-subtle text-danger' }}">
+                                R$ {{ "{:,.2f}".format(dados.saldo).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr class="fw-bold">
+                        <th class="ps-4">
+                            <i class="bi bi-calculator me-2"></i>TOTAL {{ ano }}
+                        </th>
+                        <th class="text-end text-primary">R$ {{ "{:,.2f}".format(total_dizimos).replace(",", "X").replace(".", ",").replace("X", ".") }}</th>
+                        <th class="text-end text-info">R$ {{ "{:,.2f}".format(total_ofertas).replace(",", "X").replace(".", ",").replace("X", ".") }}</th>
+                        <th class="text-end text-success">R$ {{ "{:,.2f}".format(total_receitas).replace(",", "X").replace(".", ",").replace("X", ".") }}</th>
+                        <th class="text-end text-danger">R$ {{ "{:,.2f}".format(total_despesas).replace(",", "X").replace(".", ",").replace("X", ".") }}</th>
+                        <th class="text-end pe-4">
+                            <span class="badge {{ 'bg-success' if saldo_anual >= 0 else 'bg-danger' }} text-white badge-saldo">
+                                R$ {{ "{:,.2f}".format(saldo_anual).replace(",", "X").replace(".", ",").replace("X", ".") }}
+                            </span>
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico de Linhas: Evolução -->
+<div class="card border-0 shadow-sm d-print-none">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex align-items-center">
+            <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-graph-up text-info"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold">Evolução Financeira</h6>
+                <small class="text-muted">Tendência ao longo do ano</small>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="graficoFinanceiro"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function toggleFiltros() {
+    const tipo = document.getElementById('tipoRelatorio').value;
+    const filtroAnual = document.getElementById('filtroAnual');
+    const filtroCustomizado = document.getElementById('filtroCustomizado');
+    
+    if (tipo === 'anual') {
+        filtroAnual.style.display = 'block';
+        filtroCustomizado.style.display = 'none';
+    } else {
+        filtroAnual.style.display = 'none';
+        filtroCustomizado.style.display = 'block';
+    }
+}
+
+{% if not periodo_customizado %}
+// Destruir gráficos existentes antes de criar novos (previne loop)
+let chartBarrasInstance = null;
+let chartLinhasInstance = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const dados = {{ dados_mensais|tojson }};
+    const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    
+    // Destruir instâncias anteriores se existirem
+    if (chartBarrasInstance) {
+        chartBarrasInstance.destroy();
+    }
+    if (chartLinhasInstance) {
+        chartLinhasInstance.destroy();
+    }
+
+    // Gráfico de Barras - Receitas vs Despesas
+    const ctxBarras = document.getElementById('chartBarras');
+    if (ctxBarras) {
+        chartBarrasInstance = new Chart(ctxBarras.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: 'Receitas',
+                        data: dados.map(d => d.dizimos + d.ofertas),
+                        backgroundColor: 'rgba(25, 135, 84, 0.8)',
+                        borderColor: 'rgb(25, 135, 84)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Despesas',
+                        data: dados.map(d => d.despesas),
+                        backgroundColor: 'rgba(220, 53, 69, 0.8)',
+                        borderColor: 'rgb(220, 53, 69)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                resizeDelay: 0,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': R$ ' + context.raw.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value.toLocaleString('pt-BR');
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Gráfico de Linhas - Evolução
+    const ctxLinhas = document.getElementById('graficoFinanceiro');
+    if (ctxLinhas) {
+        chartLinhasInstance = new Chart(ctxLinhas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: 'Dízimos',
+                        data: dados.map(d => d.dizimos),
+                        borderColor: 'rgb(13, 110, 253)',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Ofertas',
+                        data: dados.map(d => d.ofertas),
+                        borderColor: 'rgb(13, 202, 240)',
+                        backgroundColor: 'rgba(13, 202, 240, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Despesas',
+                        data: dados.map(d => d.despesas),
+                        borderColor: 'rgb(220, 53, 69)',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Saldo',
+                        data: dados.map(d => d.saldo),
+                        borderColor: 'rgb(25, 135, 84)',
+                        backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                        tension: 0.3,
+                        borderWidth: 3,
+                        fill: false,
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                resizeDelay: 0,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+                    title: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': R$ ' + context.raw.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value.toLocaleString('pt-BR');
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            }
+        });
+    }
+});
+{% endif %}
+</script>
+
+<style>
+@media print {
+    /* Ocultar elementos desnecessários */
+    .sidebar, .navbar, .btn, .d-print-none, .filter-card {
+        display: none !important;
+    }
+    
+    body, html {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'Times New Roman', serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .relatorio-impressao {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .d-none.d-print-block {
+        display: block !important;
+    }
+    
+    .d-none.d-print-flex {
+        display: flex !important;
+    }
+    
+    .card, .card-body {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .table {
+        width: 100% !important;
+        font-size: 9pt;
+        border: 1px solid #333 !important;
+    }
+    
+    .table thead {
+        display: table-header-group !important;
+        background-color: #333 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    .table tfoot {
+        display: table-footer-group !important;
+    }
+    
+    .table th, .table td {
+        background: #fff !important;
+        color: #000 !important;
+        border-color: #333 !important;
+    }
+    
+    .badge {
+        border: 1px solid #333 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    .assinaturas-impressao {
+        page-break-inside: avoid;
+        margin-top: 50px;
+    }
+    
+    .card-body {
+        page-break-inside: auto;
+    }
+    
+    tr {
+        page-break-inside: avoid;
+    }
+    
+    img {
+        filter: grayscale(100%) !important;
+        -webkit-filter: grayscale(100%) !important;
+    }
+    
+    /* KPIs para impressão */
+    .kpi-card {
+        border: 1px solid #ddd !important;
+        margin-bottom: 10px !important;
+    }
+}
+
+/* Estilos para tela */
+.relatorio-impressao .card-header h3 {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.relatorio-impressao .border-bottom {
+    border-width: 2px !important;
+}
+</style>
+
+{% endblock %}

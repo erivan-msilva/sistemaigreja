@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/membros.css') }}">
+{% endblock %}
+
+
+{% block title %}Membros - Sistema de Gestão{% endblock %}
+{% block page_title %}Membros{% endblock %}
+
+{# Macro para badge de status #}
+{% macro status_badge(status) %}
+    {% set badge_map = {
+        'Ativo': 'bg-success',
+        'Inativo': 'bg-secondary',
+        'Visitante': 'bg-info'
+    } %}
+    <span class="badge {{ badge_map.get(status, 'bg-secondary') }}">
+        {{ status }}
+    </span>
+{% endmacro %}
+
+{# Macro para avatar com iniciais #}
+{% macro member_avatar(nome) %}
+    {% set palavras = nome.split() %}
+    {% set primeira = palavras[0][0] if palavras|length > 0 else 'U' %}
+    {% set segunda = palavras[1][0] if palavras|length > 1 else '' %}
+    <div class="member-avatar">
+        {{ primeira }}{{ segunda }}
+    </div>
+{% endmacro %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <!-- Cabeçalho Unificado -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros Avançados</h5>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" type="button" id="toggleFilters">
+                    <i class="bi bi-chevron-down"></i> <span id="filterToggleText">Expandir</span>
+                </button>
+                <a href="{{ url_for('membros.imprimir_lista', busca=busca, status=status) }}" class="btn btn-sm btn-outline-primary" target="_blank" title="Imprimir lista com filtros atuais">
+                    <i class="bi bi-printer"></i> Imprimir Lista
+                </a>
+                <a href="{{ url_for('membros.novo') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle"></i> Novo Membro
+                </a>
+            </div>
+        </div>
+        
+        <form method="GET" action="{{ url_for('membros.index') }}" id="filterForm">
+            <!-- Filtros Básicos (sempre visíveis) -->
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="busca" placeholder="Buscar por nome, email, telefone ou CPF" value="{{ busca }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">Todos os status</option>
+                        <option value="Ativo" {% if status == 'Ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="Inativo" {% if status == 'Inativo' %}selected{% endif %}>Inativo</option>
+                        <option value="Visitante" {% if status == 'Visitante' %}selected{% endif %}>Visitante</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url_for('membros.index') }}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Limpar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Filtros Avançados (colapsáveis) -->
+            <div class="collapse" id="advancedFilters">
+                <hr class="my-3">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small">Estado Civil</label>
+                        <select class="form-select" name="estado_civil">
+                            <option value="">Todos</option>
+                            <option value="Solteiro" {% if request.args.get('estado_civil') == 'Solteiro' %}selected{% endif %}>Solteiro(a)</option>
+                            <option value="Casado" {% if request.args.get('estado_civil') == 'Casado' %}selected{% endif %}>Casado(a)</option>
+                            <option value="Divorciado" {% if request.args.get('estado_civil') == 'Divorciado' %}selected{% endif %}>Divorciado(a)</option>
+                            <option value="Viúvo" {% if request.args.get('estado_civil') == 'Viúvo' %}selected{% endif %}>Viúvo(a)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Faixa Etária</label>
+                        <select class="form-select" name="faixa_etaria">
+                            <option value="">Todas</option>
+                            <option value="0-17" {% if request.args.get('faixa_etaria') == '0-17' %}selected{% endif %}>0-17 anos</option>
+                            <option value="18-30" {% if request.args.get('faixa_etaria') == '18-30' %}selected{% endif %}>18-30 anos</option>
+                            <option value="31-50" {% if request.args.get('faixa_etaria') == '31-50' %}selected{% endif %}>31-50 anos</option>
+                            <option value="51-70" {% if request.args.get('faixa_etaria') == '51-70' %}selected{% endif %}>51-70 anos</option>
+                            <option value="70+" {% if request.args.get('faixa_etaria') == '70+' %}selected{% endif %}>Acima de 70</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Possui Carteirinha</label>
+                        <select class="form-select" name="tem_carteirinha">
+                            <option value="">Todos</option>
+                            <option value="sim" {% if request.args.get('tem_carteirinha') == 'sim' %}selected{% endif %}>Sim</option>
+                            <option value="nao" {% if request.args.get('tem_carteirinha') == 'nao' %}selected{% endif %}>Não</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Data Entrada (De)</label>
+                        <input type="date" class="form-control" name="data_entrada_de" value="{{ request.args.get('data_entrada_de', '') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Data Entrada (Até)</label>
+                        <input type="date" class="form-control" name="data_entrada_ate" value="{{ request.args.get('data_entrada_ate', '') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Ordenar por</label>
+                        <select class="form-select" name="ordenar">
+                            <option value="nome" {% if request.args.get('ordenar') == 'nome' %}selected{% endif %}>Nome (A-Z)</option>
+                            <option value="nome_desc" {% if request.args.get('ordenar') == 'nome_desc' %}selected{% endif %}>Nome (Z-A)</option>
+                            <option value="data_entrada" {% if request.args.get('ordenar') == 'data_entrada' %}selected{% endif %}>Entrada (Antiga)</option>
+                            <option value="data_entrada_desc" {% if request.args.get('ordenar') == 'data_entrada_desc' %}selected{% endif %}>Entrada (Recente)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive" style="overflow: visible;">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;"></th>
+                        <th>Membro</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Data Entrada</th>
+                        <th style="width: 80px;" class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membro in membros.items %}
+                    <tr>
+                        <td>
+                            {{ member_avatar(membro.nome_completo) }}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <strong class="mb-0">{{ membro.nome_completo }}</strong>
+                                {% if membro.email %}
+                                    <small class="text-muted">{{ membro.email }}</small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>{{ membro.telefone or '-' }}</td>
+                        <td>
+                            {{ status_badge(membro.status_eclesiastico) }}
+                        </td>
+                        <td>{{ membro.data_entrada|format_date }}</td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('membros.visualizar', id=membro.id) }}">
+                                            <i class="bi bi-eye"></i> Visualizar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('membros.editar', id=membro.id) }}">
+                                            <i class="bi bi-pencil"></i> Editar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('membros.imprimir_ficha', id=membro.id) }}" target="_blank">
+                                            <i class="bi bi-printer"></i> Imprimir Ficha
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p class="mt-2 mb-0">Nenhum membro encontrado</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if membros.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                {% if membros.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('membros.index', page=membros.prev_num, busca=busca, status=status) }}">Anterior</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in membros.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                    <li class="page-item {% if page_num == membros.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('membros.index', page=page_num, busca=busca, status=status) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if membros.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('membros.index', page=membros.next_num, busca=busca, status=status) }}">Próximo</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle filtros avançados
+    $('#toggleFilters').click(function() {
+        $('#advancedFilters').collapse('toggle');
+        const icon = $(this).find('i');
+        const text = $('#filterToggleText');
+        
+        if (icon.hasClass('bi-chevron-down')) {
+            icon.removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            text.text('Recolher');
+        } else {
+            icon.removeClass('bi-chevron-up').addClass('bi-chevron-down');
+            text.text('Expandir');
+        }
+    });
+    
+    // Auto-expandir se houver filtros avançados ativos
+    $(document).ready(function() {
+        const hasAdvancedFilters = {{ 'true' if request.args.get('estado_civil') or request.args.get('faixa_etaria') or request.args.get('data_entrada_de') or request.args.get('data_entrada_ate') or request.args.get('tem_carteirinha') else 'false' }};
+        
+        if (hasAdvancedFilters) {
+            $('#advancedFilters').collapse('show');
+            $('#toggleFilters i').removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            $('#filterToggleText').text('Recolher');
+        }
+    });
+</script>
+{% endblock %}

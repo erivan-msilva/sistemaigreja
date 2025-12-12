@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo_relatorio }} - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <!-- Botões de Ação -->
+    <div class="print-actions no-print">
+        <a href="{{ url_for('relatorios.filtro_financeiro') }}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+        <button onclick="window.print()" class="btn-print">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+    </div>
+    
+    <div class="print-container">
+    <!-- Cabeçalho -->
+    <div class="print-header">
+        {% if config_igreja.logo %}
+            <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="Logo" class="logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="logo-placeholder" style="display:none;">
+                <i class="bi bi-building"></i>
+            </div>
+        {% else %}
+            <div class="logo-placeholder">
+                <i class="bi bi-building"></i>
+            </div>
+        {% endif %}
+        
+        <div class="header-info">
+            <h1>{{ config_igreja.nome }}</h1>
+            <div class="church-details">
+                {% if config_igreja.cnpj %}CNPJ: {{ config_igreja.cnpj }}<br>{% endif %}
+                {% if config_igreja.endereco %}{{ config_igreja.endereco }}<br>{% endif %}
+                {% if config_igreja.telefone %}Tel: {{ config_igreja.telefone }}{% endif %}
+                {% if config_igreja.email %} | {{ config_igreja.email }}{% endif %}
+            </div>
+        </div>
+        
+        <div class="report-badge">
+            <i class="bi bi-{{ icone_relatorio }}"></i>
+            <span>{{ titulo_relatorio }}</span>
+        </div>
+    </div>
+    
+    <!-- Informações do Relatório -->
+    <div class="report-info">
+        <div class="report-info-item">
+            <small>Período</small>
+            <strong>{{ periodo }}</strong>
+        </div>
+        <div class="report-info-item">
+            <small>Data de Geração</small>
+            <strong>{{ data_impressao.strftime('%d/%m/%Y às %H:%M') }}</strong>
+        </div>
+        <div class="report-info-item">
+            <small>Gerado por</small>
+            <strong>{{ current_user.nome if current_user else 'Sistema' }}</strong>
+        </div>
+    </div>
+    
+    <!-- Cards de Resumo -->
+    <div class="summary-grid">
+        <div class="summary-card entradas">
+            <span class="label"><i class="bi bi-cash"></i> Dízimos</span>
+            <span class="value">R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+        </div>
+        <div class="summary-card ofertas">
+            <span class="label"><i class="bi bi-gift"></i> Ofertas</span>
+            <span class="value">R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+        </div>
+        <div class="summary-card despesas">
+            <span class="label"><i class="bi bi-cart-dash"></i> Despesas</span>
+            <span class="value">R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+        </div>
+        <div class="summary-card saldo {% if dados.saldo < 0 %}negativo{% endif %}">
+            <span class="label"><i class="bi bi-wallet2"></i> Saldo</span>
+            <span class="value">R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+        </div>
+    </div>
+    
+    <!-- Tabela Mensal (se aplicável) -->
+    {% if dados.mostrar_mensal and dados.dados_mensais %}
+    <div class="section">
+        <h3 class="section-title"><i class="bi bi-calendar3"></i> Demonstrativo Mensal</h3>
+        <table class="data-table monthly-table">
+            <thead>
+                <tr>
+                    <th>Mês</th>
+                    <th class="text-end">Dízimos</th>
+                    <th class="text-end">Ofertas</th>
+                    <th class="text-end">Total Entradas</th>
+                    <th class="text-end">Despesas</th>
+                    <th class="text-end">Saldo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mes in dados.dados_mensais %}
+                <tr>
+                    <td>{{ mes.nome_mes }}</td>
+                    <td class="text-end positive">R$ {{ '{:,.2f}'.format(mes.dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                    <td class="text-end neutral">R$ {{ '{:,.2f}'.format(mes.ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                    <td class="text-end positive">R$ {{ '{:,.2f}'.format(mes.dizimos + mes.ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                    <td class="text-end negative">R$ {{ '{:,.2f}'.format(mes.despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                    <td class="text-end {% if mes.saldo >= 0 %}positive{% else %}negative{% endif %}">R$ {{ '{:,.2f}'.format(mes.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td><strong>TOTAL</strong></td>
+                    <td class="text-end positive"><strong>R$ {{ '{:,.2f}'.format(dados.total_dizimos).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                    <td class="text-end neutral"><strong>R$ {{ '{:,.2f}'.format(dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                    <td class="text-end positive"><strong>R$ {{ '{:,.2f}'.format(dados.total_dizimos + dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                    <td class="text-end negative"><strong>R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                    <td class="text-end {% if dados.saldo >= 0 %}positive{% else %}negative{% endif %}"><strong>R$ {{ '{:,.2f}'.format(dados.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    <!-- Dados por Categoria (se solicitado) -->
+    {% if dados.agrupar_categoria and dados.dados_por_categoria %}
+    <div class="section">
+        <h3 class="section-title"><i class="bi bi-pie-chart"></i> Resumo por Categoria</h3>
+        <div class="category-grid">
+            <div class="category-section entradas">
+                <h4><i class="bi bi-arrow-down-circle"></i> Entradas</h4>
+                <table class="data-table" style="font-size: 9px;">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total_entradas = 0 %}
+                        {% for cat in dados.dados_por_categoria if cat.tipo == 'Entrada' %}
+                        {% set total_entradas = total_entradas + cat.valor %}
+                        <tr>
+                            <td>{{ cat.categoria }}</td>
+                            <td class="text-end positive">R$ {{ '{:,.2f}'.format(cat.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total-row">
+                            <td><strong>Subtotal</strong></td>
+                            <td class="text-end positive"><strong>R$ {{ '{:,.2f}'.format(dados.total_dizimos + dados.total_ofertas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="category-section despesas">
+                <h4><i class="bi bi-arrow-up-circle"></i> Despesas</h4>
+                <table class="data-table" style="font-size: 9px;">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in dados.dados_por_categoria if cat.tipo == 'Despesa' %}
+                        <tr>
+                            <td>{{ cat.categoria }}</td>
+                            <td class="text-end negative">R$ {{ '{:,.2f}'.format(cat.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total-row">
+                            <td><strong>Subtotal</strong></td>
+                            <td class="text-end negative"><strong>R$ {{ '{:,.2f}'.format(dados.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Detalhes dos Registros (se solicitado) -->
+    {% if dados.incluir_detalhes and dados.registros_detalhados %}
+    <div class="section">
+        <h3 class="section-title"><i class="bi bi-list-ul"></i> Lançamentos Detalhados ({{ dados.registros_detalhados|length }} registros)</h3>
+        <table class="data-table detail-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">Data</th>
+                    <th style="width: 60px;">Tipo</th>
+                    <th>Descrição</th>
+                    <th style="width: 100px;">Membro/Fornec.</th>
+                    <th class="text-end" style="width: 90px;">Valor</th>
+                    <th style="width: 60px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in dados.registros_detalhados %}
+                <tr>
+                    <td>{{ reg.data_registro.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        {% if reg.tipo == 'Despesa' %}
+                            <span class="badge badge-saida">{{ reg.tipo }}</span>
+                        {% else %}
+                            <span class="badge badge-entrada">{{ reg.tipo }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ reg.descricao or '-' }}</td>
+                    <td>
+                        {% if reg.membro and reg.membro.nome_completo %}
+                            {{ reg.membro.nome_completo[:15] }}{% if reg.membro.nome_completo|length > 15 %}...{% endif %}
+                        {% elif reg.fornecedor and reg.fornecedor.razao_social %}
+                            {{ reg.fornecedor.razao_social[:15] }}{% if reg.fornecedor.razao_social|length > 15 %}...{% endif %}
+                        {% else %}-{% endif %}
+                    </td>
+                    <td class="text-end {% if reg.tipo == 'Despesa' %}negative{% else %}positive{% endif %}">
+                        R$ {{ '{:,.2f}'.format(reg.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </td>
+                    <td>{{ reg.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    <!-- Rodapé -->
+    <div class="print-footer">
+        <div class="signature-area">
+            <div class="signature-line">
+                Tesoureiro(a)
+            </div>
+        </div>
+        
+        <div class="footer-info">
+            <strong>{{ config_igreja.nome }}</strong><br>
+            {{ titulo_relatorio }} - {{ periodo }}<br>
+            Documento gerado em {{ data_impressao.strftime('%d/%m/%Y às %H:%M:%S') }}<br>
+            <small>Este documento é válido sem assinatura para fins de conferência interna.</small>
+        </div>
+        
+        <div class="signature-area">
+            <div class="signature-line">
+                Pastor / Presidente
+            </div>
+        </div>
+    </div>
+    </div><!-- Fim print-container -->
+</body>
+</html>

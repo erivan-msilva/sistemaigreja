@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Eventos - {{ config_igreja.nome }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+    <!-- Controles (só na tela) -->
+    <div class="controles">
+        <button class="btn-controle btn-imprimir" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+        <a href="{{ url_for('eventos.index') }}" class="btn-controle btn-voltar">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+    
+    <!-- Documento -->
+    <div class="documento">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="header-logo">
+                {% if config_igreja.logo %}
+                <img src="{{ url_for('static', filename=config_igreja.logo) }}" alt="Logo">
+                {% else %}
+                <div class="header-logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="header-info">
+                <h1>{{ config_igreja.nome or 'Igreja' }}</h1>
+                {% if config_igreja.cnpj %}
+                <div class="subtitulo">CNPJ: {{ config_igreja.cnpj }}</div>
+                {% endif %}
+                <div class="dados-igreja">
+                    {% if config_igreja.endereco %}{{ config_igreja.endereco }}{% endif %}
+                    {% if config_igreja.telefone %} • Tel: {{ config_igreja.telefone }}{% endif %}
+                </div>
+            </div>
+            <div class="header-documento">
+                <div class="titulo">Relatório de Eventos</div>
+                {% if periodo %}
+                <div class="periodo">{{ periodo }}</div>
+                {% endif %}
+                <div class="data">
+                    Emitido em {{ now().strftime('%d/%m/%Y') }}<br>
+                    às {{ now().strftime('%H:%M') }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filtros aplicados -->
+        {% if filtros_ativos %}
+        <div class="filtros-aplicados">
+            <strong><i class="bi bi-funnel"></i> Filtros:</strong>
+            {% if filtros.categoria %}<span>Categoria: {{ filtros.categoria }}</span>{% endif %}
+            {% if filtros.status %}<span>Status: {{ filtros.status }}</span>{% endif %}
+            {% if filtros.ano %}<span>Ano: {{ filtros.ano }}</span>{% endif %}
+            {% if filtros.busca %}<span>Busca: "{{ filtros.busca }}"</span>{% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Resumo Geral -->
+        <div class="resumo">
+            <div class="resumo-item">
+                <div class="numero">{{ total_eventos }}</div>
+                <div class="label">Total Eventos</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero verde">{{ eventos_realizados }}</div>
+                <div class="label">Realizados</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero azul">{{ eventos_futuros }}</div>
+                <div class="label">Futuros</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero laranja">{{ total_inscricoes }}</div>
+                <div class="label">Inscrições</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero">{{ total_checkins }}</div>
+                <div class="label">Check-ins</div>
+            </div>
+            <div class="resumo-item">
+                <div class="numero verde">R$ {{ "%.2f"|format(total_arrecadado) }}</div>
+                <div class="label">Arrecadado</div>
+            </div>
+        </div>
+        
+        <!-- Tabela de Eventos -->
+        <table class="tabela-eventos">
+            <thead>
+                <tr>
+                    <th class="col-data">Data</th>
+                    <th class="col-titulo">Evento</th>
+                    <th class="col-local">Local</th>
+                    <th class="col-inscricoes">Inscrições</th>
+                    <th class="col-valor">Valor</th>
+                    <th class="col-status">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evento in eventos %}
+                <tr>
+                    <td class="col-data">
+                        <div class="dia">{{ evento.data_inicio.strftime('%d/%m') }}</div>
+                        <div class="hora">{{ evento.data_inicio.strftime('%H:%M') }}</div>
+                    </td>
+                    <td class="col-titulo">
+                        {{ evento.titulo }}
+                        {% if evento.categoria %}
+                        <div class="categoria">{{ evento.categoria }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="col-local">{{ evento.local or '-' }}</td>
+                    <td class="col-inscricoes">
+                        <div class="numero">{{ evento.inscricoes|length }}</div>
+                        {% if evento.capacidade_maxima %}
+                        <div class="capacidade">de {{ evento.capacidade_maxima }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="col-valor">
+                        {% if evento.valor_inscricao and evento.valor_inscricao > 0 %}
+                        R$ {{ "%.2f"|format(evento.valor_inscricao) }}
+                        {% else %}
+                        Gratuito
+                        {% endif %}
+                    </td>
+                    <td class="col-status">
+                        {% set hoje = now().date() %}
+                        {% set data_evento = evento.data_inicio.date() %}
+                        {% if data_evento < hoje %}
+                        <span class="badge badge-realizado">Realizado</span>
+                        {% elif data_evento == hoje %}
+                        <span class="badge badge-hoje">Hoje</span>
+                        {% else %}
+                        <span class="badge badge-futuro">Futuro</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 10mm; color: #888;">
+                        Nenhum evento encontrado com os filtros aplicados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if mostrar_detalhes and eventos %}
+        <!-- Detalhes por Evento -->
+        <div class="page-break"></div>
+        <h2 style="font-size: 11pt; color: #2c3e50; margin-bottom: 4mm; border-bottom: 1px solid #dee2e6; padding-bottom: 2mm;">
+            <i class="bi bi-list-check"></i> Detalhamento por Evento
+        </h2>
+        
+        {% for evento in eventos %}
+        <div class="evento-detalhe">
+            <div class="evento-detalhe-header">
+                <h3>{{ evento.titulo }}</h3>
+                <div class="meta">
+                    {{ evento.data_inicio.strftime('%d/%m/%Y às %H:%M') }}
+                    {% if evento.local %} • {{ evento.local }}{% endif %}
+                </div>
+            </div>
+            <div class="evento-detalhe-body">
+                <div class="evento-stats">
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|length }}</div>
+                        <div class="rotulo">Inscrições</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|selectattr('checkin', 'equalto', true)|list|length }}</div>
+                        <div class="rotulo">Check-ins</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">{{ evento.inscricoes|selectattr('status_pagamento', 'equalto', 'Pago')|list|length }}</div>
+                        <div class="rotulo">Pagos</div>
+                    </div>
+                    <div class="evento-stat">
+                        <div class="valor">R$ {{ "%.2f"|format(evento.inscricoes|selectattr('valor_pago')|sum(attribute='valor_pago') or 0) }}</div>
+                        <div class="rotulo">Arrecadado</div>
+                    </div>
+                </div>
+                
+                {% if evento.inscricoes and mostrar_inscritos %}
+                <div class="lista-inscritos">
+                    {% for inscricao in evento.inscricoes[:20] %}
+                    <div class="inscrito">
+                        <span class="inscrito-nome">{{ inscricao.nome_completo or (inscricao.membro.nome_completo if inscricao.membro else 'N/A') }}</span>
+                        <span class="inscrito-status {% if inscricao.checkin %}checkin-ok{% else %}checkin-pendente{% endif %}">
+                            {% if inscricao.checkin %}✓{% else %}○{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                    {% if evento.inscricoes|length > 20 %}
+                    <div class="inscrito" style="font-style: italic; color: #888;">
+                        ... e mais {{ evento.inscricoes|length - 20 }} inscritos
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <div>{{ config_igreja.nome or 'Igreja' }} • Sistema de Gestão Integrada</div>
+            <div>Total de {{ eventos|length }} evento(s) listado(s)</div>
+        </div>
+    </div>
+</body>
+</html>

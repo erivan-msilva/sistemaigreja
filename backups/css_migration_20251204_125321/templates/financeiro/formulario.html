@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if registro else 'Novo' }} Registro Financeiro - Sistema de Gestão{% endblock %}
+{% block page_title %}{{ 'Editar' if registro else 'Novo' }} Registro Financeiro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .form-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .section-divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+    }
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .section-divider span {
+        padding: 0 1rem;
+        color: #6c757d;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .type-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+    .type-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+    .type-card.active {
+        border-color: var(--bs-primary);
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    .type-card.active.receita {
+        border-color: var(--bs-success);
+        background-color: rgba(25, 135, 84, 0.05);
+    }
+    .type-card.active.despesa {
+        border-color: var(--bs-danger);
+        background-color: rgba(220, 53, 69, 0.05);
+    }
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .upload-area:hover {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.02);
+    }
+    .upload-area.dragover {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{{ url_for('financeiro.index') }}" class="text-decoration-none">Financeiro</a></li>
+                <li class="breadcrumb-item active">{{ 'Editar' if registro else 'Novo' }} Registro</li>
+            </ol>
+        </nav>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-{% if registro %}pencil-square{% else %}plus-circle{% endif %} text-primary me-2"></i>
+            {{ 'Editar' if registro else 'Novo' }} Registro Financeiro
+        </h4>
+        <p class="text-muted mb-0">
+            {% if registro %}
+            Atualize as informações do lançamento
+            {% else %}
+            Registre uma nova entrada ou saída financeira
+            {% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm form-card">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    
+                    <!-- Seção: Tipo de Lançamento -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-tag me-1"></i>Tipo de Lançamento</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="tipo" class="form-label fw-semibold">
+                                <i class="bi bi-bookmark text-primary me-1"></i>Tipo <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select form-select-lg" id="tipo" name="tipo" required>
+                                <option value="">Selecione o tipo...</option>
+                                <option value="Dízimo" {% if registro and registro.tipo == 'Dízimo' %}selected{% endif %}>💰 Dízimo</option>
+                                <option value="Oferta" {% if registro and registro.tipo == 'Oferta' %}selected{% endif %}>🎁 Oferta</option>
+                                <option value="Doação" {% if registro and registro.tipo == 'Doação' %}selected{% endif %}>❤️ Doação</option>
+                                <option value="Despesa" {% if registro and registro.tipo == 'Despesa' %}selected{% endif %}>📤 Despesa</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="subtipo" class="form-label fw-semibold">
+                                <i class="bi bi-folder text-info me-1"></i>Subtipo/Campanha
+                            </label>
+                            <select class="form-select form-select-lg" id="subtipo" name="subtipo">
+                                <option value="">Geral</option>
+                                <optgroup label="📥 Receitas">
+                                    <option value="Culto" {% if registro and registro.subtipo == 'Culto' %}selected{% endif %}>Oferta - Culto</option>
+                                    <option value="Missões" {% if registro and registro.subtipo == 'Missões' %}selected{% endif %}>Oferta - Missões</option>
+                                    <option value="Construção" {% if registro and registro.subtipo == 'Construção' %}selected{% endif %}>Oferta - Construção</option>
+                                    <option value="Assistência Social" {% if registro and registro.subtipo == 'Assistência Social' %}selected{% endif %}>Oferta - Assistência Social</option>
+                                    <option value="Campanha Especial" {% if registro and registro.subtipo == 'Campanha Especial' %}selected{% endif %}>Campanha Temporária</option>
+                                </optgroup>
+                                <optgroup label="📤 Despesas">
+                                    <option value="Pessoal" {% if registro and registro.subtipo == 'Pessoal' %}selected{% endif %}>Despesa - Pessoal</option>
+                                    <option value="Manutenção" {% if registro and registro.subtipo == 'Manutenção' %}selected{% endif %}>Despesa - Manutenção</option>
+                                    <option value="Eventos" {% if registro and registro.subtipo == 'Eventos' %}selected{% endif %}>Despesa - Eventos</option>
+                                    <option value="Infantil" {% if registro and registro.subtipo == 'Infantil' %}selected{% endif %}>Despesa - Dep. Infantil</option>
+                                    <option value="Água/Luz/Telefone" {% if registro and registro.subtipo == 'Água/Luz/Telefone' %}selected{% endif %}>Despesa - Utilidades</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="centro_custo" class="form-label fw-semibold">
+                                <i class="bi bi-building text-secondary me-1"></i>Centro de Custo
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="centro_custo" name="centro_custo" 
+                                   value="{{ registro.centro_custo if registro }}"
+                                   placeholder="Ex: Reforma 2024, Evento Jovens">
+                        </div>
+                    </div>
+                    
+                    <!-- Seção: Datas -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-calendar3 me-1"></i>Datas</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="data_registro" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-event text-primary me-1"></i>Data Registro <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="data_registro" name="data_registro" 
+                                   value="{{ registro.data_registro.strftime('%Y-%m-%d') if registro else '' }}" required>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="data_competencia" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-check text-info me-1"></i>Data Competência
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="data_competencia" name="data_competencia" 
+                                   value="{{ registro.data_competencia.strftime('%Y-%m-%d') if registro and registro.data_competencia else '' }}">
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>Mês de referência contábil
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="data_vencimento" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-x text-warning me-1"></i>Vencimento
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="data_vencimento" name="data_vencimento" 
+                                   value="{{ registro.data_vencimento.strftime('%Y-%m-%d') if registro and registro.data_vencimento else '' }}">
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>Para contas a pagar
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Seção: Valor e Pagamento -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-currency-dollar me-1"></i>Valor e Pagamento</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="valor" class="form-label fw-semibold">
+                                <i class="bi bi-cash-coin text-success me-1"></i>Valor <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-success text-white fw-bold">R$</span>
+                                <input type="number" class="form-control" id="valor" name="valor" 
+                                       value="{{ registro.valor if registro }}" 
+                                       step="0.01" min="0" required placeholder="0,00">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="forma_pagamento" class="form-label fw-semibold">
+                                <i class="bi bi-credit-card text-primary me-1"></i>Forma de Pagamento <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select form-select-lg" id="forma_pagamento" name="forma_pagamento" required>
+                                <option value="">Selecione...</option>
+                                <option value="Dinheiro" {% if registro and registro.forma_pagamento == 'Dinheiro' %}selected{% endif %}>💵 Dinheiro (Espécie)</option>
+                                <option value="PIX" {% if registro and registro.forma_pagamento == 'PIX' %}selected{% endif %}>📱 PIX</option>
+                                <option value="Transferência" {% if registro and registro.forma_pagamento == 'Transferência' %}selected{% endif %}>🏦 Transferência Bancária</option>
+                                <option value="Cartão Débito" {% if registro and registro.forma_pagamento == 'Cartão Débito' %}selected{% endif %}>💳 Cartão de Débito</option>
+                                <option value="Cartão Crédito" {% if registro and registro.forma_pagamento == 'Cartão Crédito' %}selected{% endif %}>💳 Cartão de Crédito</option>
+                                <option value="Boleto" {% if registro and registro.forma_pagamento == 'Boleto' %}selected{% endif %}>📄 Boleto</option>
+                                <option value="Cheque" {% if registro and registro.forma_pagamento == 'Cheque' %}selected{% endif %}>📝 Cheque</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="status" class="form-label fw-semibold">
+                                <i class="bi bi-flag text-info me-1"></i>Status <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select form-select-lg" id="status" name="status" required>
+                                <option value="Confirmado" {% if registro and registro.status == 'Confirmado' %}selected{% endif %}>✅ Confirmado</option>
+                                <option value="Pendente" {% if registro and registro.status == 'Pendente' %}selected{% endif %}>⏳ Pendente</option>
+                                <option value="Agendado" {% if registro and registro.status == 'Agendado' %}selected{% endif %}>📅 Agendado</option>
+                                <option value="Pago" {% if registro and registro.status == 'Pago' %}selected{% endif %}>💚 Pago</option>
+                                <option value="Vencido" {% if registro and registro.status == 'Vencido' %}selected{% endif %}>🔴 Vencido</option>
+                                <option value="Cancelado" {% if registro and registro.status == 'Cancelado' %}selected{% endif %}>❌ Cancelado</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Seção: Vinculação -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-link-45deg me-1"></i>Vinculação</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="membro_id" class="form-label fw-semibold" id="label_membro">
+                                <i class="bi bi-person text-primary me-1"></i>Membro/Contribuinte
+                            </label>
+                            <select class="form-select form-select-lg" id="membro_id" name="membro_id">
+                                <option value="">👤 Anônimo / Não identificado</option>
+                                {% for membro in membros %}
+                                <option value="{{ membro.id }}" 
+                                    {% if registro and registro.membro_id == membro.id %}selected{% endif %}>
+                                    {{ membro.nome_completo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text" id="hint_membro">
+                                <i class="bi bi-info-circle me-1"></i>Vincule a um membro para rastreamento
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="conta_bancaria_id" class="form-label fw-semibold">
+                                <i class="bi bi-bank text-secondary me-1"></i>Conta Bancária
+                            </label>
+                            <select class="form-select form-select-lg" id="conta_bancaria_id" name="conta_bancaria_id">
+                                <option value="">🏠 Caixa Físico (Tesouraria)</option>
+                                {% for conta in contas_bancarias %}
+                                <option value="{{ conta.id }}" 
+                                    {% if registro and registro.conta_bancaria_id == conta.id %}selected{% endif %}>
+                                    🏦 {{ conta.nome }} - {{ conta.tipo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Seção: Documentação -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-file-earmark-text me-1"></i>Documentação</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="numero_recibo" class="form-label fw-semibold">
+                                <i class="bi bi-receipt text-success me-1"></i>Nº Recibo/Documento
+                            </label>
+                            <input type="text" class="form-control form-control-lg bg-light" id="numero_recibo" name="numero_recibo" 
+                                   value="{{ registro.numero_recibo if registro else 'Gerado automaticamente' }}"
+                                   readonly>
+                            <div class="form-text">
+                                <i class="bi bi-lock me-1"></i>Formato: REC-YYYY-NNNN (gerado pelo sistema)
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="referencia_externa" class="form-label fw-semibold">
+                                <i class="bi bi-hash text-secondary me-1"></i>Referência Externa
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="referencia_externa" name="referencia_externa" 
+                                   value="{{ registro.referencia_externa if registro }}"
+                                   placeholder="Ex: Nota Fiscal, ID PIX, Nº Boleto">
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-paperclip text-primary me-1"></i>Comprovante
+                            </label>
+                            <div class="upload-area" id="uploadArea">
+                                <input type="file" class="d-none" id="comprovante" name="comprovante" accept="image/*,application/pdf">
+                                <div class="py-2">
+                                    <i class="bi bi-cloud-arrow-up text-primary" style="font-size: 2.5rem;"></i>
+                                    <p class="mb-1 mt-2 fw-semibold">Clique para anexar ou arraste o arquivo</p>
+                                    <p class="small text-muted mb-0">Nota Fiscal, Recibo, Comprovante de Pagamento</p>
+                                    <p class="small text-muted">(PNG, JPG, PDF - máx. 5MB)</p>
+                                </div>
+                            </div>
+                            {% if registro and registro.comprovante %}
+                            <div class="mt-2 p-3 bg-light rounded d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="bi bi-file-earmark-check text-success me-2"></i>
+                                    <span class="fw-semibold">Arquivo atual:</span>
+                                    <a href="{{ url_for('static', filename='uploads/comprovantes/' + registro.comprovante) }}" 
+                                       target="_blank" class="text-decoration-none ms-1">
+                                        {{ registro.comprovante }}
+                                    </a>
+                                </div>
+                                <a href="{{ url_for('static', filename='uploads/comprovantes/' + registro.comprovante) }}" 
+                                   target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i>Visualizar
+                                </a>
+                            </div>
+                            {% endif %}
+                            <div id="filePreview" class="mt-2 d-none">
+                                <div class="p-3 bg-success-subtle rounded d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span id="fileName" class="fw-semibold"></span>
+                                    <button type="button" class="btn btn-sm btn-link text-danger ms-auto" id="removeFile">
+                                        <i class="bi bi-x-circle"></i> Remover
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Seção: Observações -->
+                    <div class="section-divider">
+                        <span><i class="bi bi-chat-text me-1"></i>Informações Adicionais</span>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-12">
+                            <label for="observacoes" class="form-label fw-semibold">
+                                <i class="bi bi-journal-text text-secondary me-1"></i>Observações
+                            </label>
+                            <textarea class="form-control" id="observacoes" name="observacoes" rows="3"
+                                      placeholder="Detalhes adicionais, justificativas, informações complementares...">{{ registro.observacoes if registro }}</textarea>
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body py-3">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" role="switch" 
+                                                       id="recorrente" name="recorrente" 
+                                                       {% if registro and registro.recorrente %}checked{% endif %}
+                                                       style="width: 3em; height: 1.5em;">
+                                                <label class="form-check-label ms-2" for="recorrente">
+                                                    <span class="fw-bold">Lançamento Recorrente</span>
+                                                    <br>
+                                                    <small class="text-muted">Ex: Conta de Luz, Aluguel, Salários</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6" id="div_frequencia" style="display:none;">
+                                            <label for="frequencia_recorrencia" class="form-label fw-semibold">
+                                                <i class="bi bi-arrow-repeat text-primary me-1"></i>Frequência
+                                            </label>
+                                            <select class="form-select" id="frequencia_recorrencia" name="frequencia_recorrencia">
+                                                <option value="Mensal" {% if registro and registro.frequencia_recorrencia == 'Mensal' %}selected{% endif %}>📅 Mensal</option>
+                                                <option value="Trimestral" {% if registro and registro.frequencia_recorrencia == 'Trimestral' %}selected{% endif %}>📆 Trimestral</option>
+                                                <option value="Semestral" {% if registro and registro.frequencia_recorrencia == 'Semestral' %}selected{% endif %}>🗓️ Semestral</option>
+                                                <option value="Anual" {% if registro and registro.frequencia_recorrencia == 'Anual' %}selected{% endif %}>📅 Anual</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões de Ação -->
+                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 pt-3 border-top">
+                        <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-1"></i>{{ 'Salvar Alterações' if registro else 'Registrar Lançamento' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Controle de recorrência
+    document.getElementById('recorrente').addEventListener('change', function() {
+        document.getElementById('div_frequencia').style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Configuração inicial
+    if (document.getElementById('recorrente').checked) {
+        document.getElementById('div_frequencia').style.display = 'block';
+    }
+    
+    // Ajustar campos baseado no tipo selecionado
+    document.getElementById('tipo').addEventListener('change', function() {
+        const tipo = this.value;
+        const labelMembro = document.getElementById('label_membro');
+        const hintMembro = document.getElementById('hint_membro');
+        
+        if (tipo === 'Dízimo') {
+            labelMembro.innerHTML = '<i class="bi bi-person-check text-success me-1"></i>Membro/Dizimista <span class="text-danger">*</span>';
+            hintMembro.innerHTML = '<i class="bi bi-exclamation-circle text-warning me-1"></i>Importante: Identifique o membro para emissão de comprovante';
+        } else if (tipo === 'Despesa') {
+            labelMembro.innerHTML = '<i class="bi bi-building text-danger me-1"></i>Fornecedor';
+            hintMembro.innerHTML = '<i class="bi bi-info-circle me-1"></i>Vincule ao fornecedor se cadastrado';
+        } else {
+            labelMembro.innerHTML = '<i class="bi bi-person text-primary me-1"></i>Membro/Contribuinte';
+            hintMembro.innerHTML = '<i class="bi bi-info-circle me-1"></i>Vincule a um membro para rastreamento';
+        }
+    });
+    
+    // Trigger no carregamento se já houver valor
+    if (document.getElementById('tipo').value) {
+        document.getElementById('tipo').dispatchEvent(new Event('change'));
+    }
+    
+    // Data de competência default = data de registro
+    document.getElementById('data_registro').addEventListener('change', function() {
+        if (!document.getElementById('data_competencia').value) {
+            document.getElementById('data_competencia').value = this.value;
+        }
+    });
+    
+    // Upload area interativo
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('comprovante');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    const removeFile = document.getElementById('removeFile');
+    
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updateFilePreview();
+        }
+    });
+    
+    fileInput.addEventListener('change', updateFilePreview);
+    
+    function updateFilePreview() {
+        if (fileInput.files.length) {
+            fileName.textContent = fileInput.files[0].name;
+            filePreview.classList.remove('d-none');
+            uploadArea.classList.add('d-none');
+        }
+    }
+    
+    removeFile.addEventListener('click', () => {
+        fileInput.value = '';
+        filePreview.classList.add('d-none');
+        uploadArea.classList.remove('d-none');
+    });
+</script>
+{% endblock %}

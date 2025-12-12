@@ -1,0 +1,708 @@
+{% extends "base.html" %}
+
+{% block title %}Previsão de Gastos - {{ mes_nome }}/{{ ano }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Tabela com altura máxima e scroll */
+.table-container {
+    max-height: calc(100vh - 400px);
+    min-height: 300px;
+    overflow-y: auto;
+}
+
+/* Garantir que modais fiquem sempre visíveis */
+.modal {
+    overflow-y: auto;
+}
+
+.modal-dialog-centered {
+    min-height: calc(100% - 1rem);
+}
+
+/* Botões de ação com tamanho fixo */
+.btn-group-actions {
+    display: flex;
+    gap: 2px;
+}
+
+.btn-group-actions .btn {
+    padding: 0.25rem 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-calendar-check me-2"></i>Previsão de Gastos</h2>
+            <p class="text-muted mb-0">Planeje e controle suas despesas mensais</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('previsao.comparativo', ano=ano) }}" class="btn btn-outline-primary">
+                <i class="bi bi-graph-up me-1"></i>Comparativo Anual
+            </a>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaPrevisao">
+                <i class="bi bi-plus-lg me-1"></i>Nova Previsão
+            </button>
+        </div>
+    </div>
+
+    <!-- Cards de Resumo -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 mb-1">Total Previsto</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_previsto).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-calculator fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 mb-1">Total Pago</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 bg-warning text-dark h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-dark opacity-75 mb-1">Pendente</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_pendente).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-hourglass-split fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Mês</label>
+                    <select name="mes" class="form-select">
+                        {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if m == mes %}selected{% endif %}>
+                            {{ ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m-1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Ano</label>
+                    <select name="ano" class="form-select">
+                        {% for a in range(ano - 2, ano + 3) %}
+                        <option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Categoria</label>
+                    <select name="categoria" class="form-select">
+                        <option value="">Todas</option>
+                        {% for cat in categorias %}
+                        <option value="{{ cat }}" {% if cat == categoria_filtro %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Previsto" {% if status_filtro == 'Previsto' %}selected{% endif %}>Previsto</option>
+                        <option value="Pago" {% if status_filtro == 'Pago' %}selected{% endif %}>Pago</option>
+                        <option value="Atrasado" {% if status_filtro == 'Atrasado' %}selected{% endif %}>Atrasado</option>
+                        <option value="Cancelado" {% if status_filtro == 'Cancelado' %}selected{% endif %}>Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search me-1"></i>Filtrar
+                    </button>
+                    <a href="{{ url_for('previsao.index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalDuplicarMes">
+                        <i class="bi bi-files me-1"></i>Duplicar Mês
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Previsões -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive table-container">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th class="text-center">Vencimento</th>
+                            <th class="text-end">Valor Previsto</th>
+                            <th class="text-end">Valor Pago</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Recorrente</th>
+                            <th class="text-center" style="width: 160px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in previsoes %}
+                        <tr class="{% if p.status == 'Cancelado' %}text-muted{% endif %}">
+                            <td>
+                                <strong class="{% if p.status == 'Cancelado' %}text-decoration-line-through{% endif %}">{{ p.descricao }}</strong>
+                                {% if p.observacoes %}
+                                <br><small class="text-muted">{{ p.observacoes[:50] }}{% if p.observacoes|length > 50 %}...{% endif %}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.categoria %}
+                                <span class="badge bg-secondary">{{ p.categoria }}</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if p.data_vencimento %}
+                                    {% if p.data_vencimento < hoje and p.status not in ['Pago', 'Cancelado'] %}
+                                    <span class="text-danger fw-bold">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>
+                                        {{ p.data_vencimento.strftime('%d/%m/%Y') }}
+                                    </span>
+                                    {% else %}
+                                    {{ p.data_vencimento.strftime('%d/%m/%Y') }}
+                                    {% endif %}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <strong>R$ {{ '{:,.2f}'.format(p.valor_previsto).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong>
+                            </td>
+                            <td class="text-end">
+                                {% if p.valor_realizado and p.valor_realizado > 0 %}
+                                    {% if p.valor_realizado != p.valor_previsto %}
+                                    <span class="{% if p.valor_realizado > p.valor_previsto %}text-danger{% else %}text-success{% endif %}">
+                                        R$ {{ '{:,.2f}'.format(p.valor_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                    </span>
+                                    {% else %}
+                                    R$ {{ '{:,.2f}'.format(p.valor_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                    {% endif %}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if p.status == 'Previsto' %}
+                                <span class="badge bg-info">Previsto</span>
+                                {% elif p.status == 'Pago' %}
+                                <span class="badge bg-success">Pago</span>
+                                {% elif p.status == 'Atrasado' %}
+                                <span class="badge bg-danger">Atrasado</span>
+                                {% elif p.status == 'Cancelado' %}
+                                <span class="badge bg-secondary">Cancelado</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if p.recorrente %}
+                                <i class="bi bi-arrow-repeat text-primary" title="Recorrente"></i>
+                                {% else %}
+                                <i class="bi bi-dash text-muted"></i>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    {% if p.status not in ['Pago', 'Cancelado'] %}
+                                    <button type="button" class="btn btn-sm btn-success" onclick="marcarPago({{ p.id }}, {{ p.valor_previsto }})" title="Marcar como Pago">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarPrevisao({{ p.id }})" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="#" onclick="duplicarPrevisao({{ p.id }})">
+                                                <i class="bi bi-files me-2"></i>Duplicar
+                                            </a></li>
+                                            {% if p.status == 'Cancelado' %}
+                                            <li><a class="dropdown-item" href="#" onclick="reativarPrevisao({{ p.id }})">
+                                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reativar
+                                            </a></li>
+                                            {% else %}
+                                            <li><a class="dropdown-item text-warning" href="#" onclick="cancelarPrevisao({{ p.id }})">
+                                                <i class="bi bi-x-circle me-2"></i>Cancelar
+                                            </a></li>
+                                            {% endif %}
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <form method="POST" action="{{ url_for('previsao.excluir_previsao', id=p.id) }}" class="d-inline">
+                                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Excluir esta previsão permanentemente?')">
+                                                        <i class="bi bi-trash me-2"></i>Excluir
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                <p class="text-muted mb-3">Nenhuma previsão de gasto cadastrada para {{ mes_nome }}/{{ ano }}.</p>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaPrevisao">
+                                    <i class="bi bi-plus-lg me-1"></i>Cadastrar Primeira Previsão
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova Previsão -->
+<div class="modal fade" id="modalNovaPrevisao" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('previsao.nova_previsao') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nova Previsão de Gasto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="mes" value="{{ mes }}">
+                    <input type="hidden" name="ano" value="{{ ano }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descrição *</label>
+                        <input type="text" name="descricao" class="form-control" required placeholder="Ex: Conta de Água, Aluguel, Internet">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Categoria</label>
+                            <input type="text" name="categoria" class="form-control" list="listaCategorias" placeholder="Ex: Utilidades">
+                            <datalist id="listaCategorias">
+                                <option value="Utilidades">
+                                <option value="Aluguel">
+                                <option value="Manutenção">
+                                <option value="Salários">
+                                <option value="Material">
+                                <option value="Serviços">
+                                <option value="Impostos">
+                                <option value="Outros">
+                                {% for cat in categorias %}
+                                <option value="{{ cat }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Valor Previsto *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" name="valor_previsto" class="form-control valor-mask" required placeholder="0,00">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Data de Vencimento</label>
+                        <input type="date" name="data_vencimento" class="form-control">
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="recorrente" class="form-check-input" id="recorrenteNovo" checked>
+                        <label class="form-check-label" for="recorrenteNovo">
+                            <i class="bi bi-arrow-repeat me-1"></i>Gasto recorrente (repete todo mês)
+                        </label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Observações</label>
+                        <textarea name="observacoes" class="form-control" rows="2" placeholder="Notas adicionais..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Previsão -->
+<div class="modal fade" id="modalEditarPrevisao" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="POST" id="formEditarPrevisao">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Editar Previsão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Descrição *</label>
+                        <input type="text" name="descricao" id="editDescricao" class="form-control" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Categoria</label>
+                            <input type="text" name="categoria" id="editCategoria" class="form-control" list="listaCategorias">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Valor Previsto *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" name="valor_previsto" id="editValor" class="form-control valor-mask" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Data de Vencimento</label>
+                        <input type="date" name="data_vencimento" id="editVencimento" class="form-control">
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="recorrente" class="form-check-input" id="editRecorrente">
+                        <label class="form-check-label" for="editRecorrente">
+                            <i class="bi bi-arrow-repeat me-1"></i>Gasto recorrente
+                        </label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Observações</label>
+                        <textarea name="observacoes" id="editObservacoes" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Marcar como Pago -->
+<div class="modal fade" id="modalMarcarPago" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <form id="formMarcarPago">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Marcar como Pago</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="pagoId">
+                    <div class="mb-3">
+                        <label class="form-label">Valor Pago *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" id="pagoValor" class="form-control valor-mask" required>
+                        </div>
+                        <small class="text-muted">Informe o valor efetivamente pago</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Duplicar Previsão -->
+<div class="modal fade" id="modalDuplicar" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <form id="formDuplicar">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-files me-2"></i>Duplicar Previsão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="duplicarId">
+                    <p class="text-muted small">Selecione o mês de destino:</p>
+                    <div class="row">
+                        <div class="col-7 mb-3">
+                            <label class="form-label">Mês</label>
+                            <select id="duplicarMes" class="form-select">
+                                {% for m in range(1, 13) %}
+                                <option value="{{ m }}">{{ ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m-1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-5 mb-3">
+                            <label class="form-label">Ano</label>
+                            <select id="duplicarAno" class="form-select">
+                                {% for a in range(ano, ano + 3) %}
+                                <option value="{{ a }}">{{ a }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-files me-1"></i>Duplicar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Duplicar Mês Completo -->
+<div class="modal fade" id="modalDuplicarMes" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('previsao.duplicar_mes') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-files me-2"></i>Duplicar Previsões do Mês</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Duplica todas as previsões <strong>recorrentes</strong> do mês atual para outro mês.</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">De:</label>
+                            <div class="input-group">
+                                <select name="mes_origem" class="form-select">
+                                    {% for m in range(1, 13) %}
+                                    <option value="{{ m }}" {% if m == mes %}selected{% endif %}>{{ ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][m-1] }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="ano_origem" class="form-select">
+                                    {% for a in range(ano - 1, ano + 2) %}
+                                    <option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Para:</label>
+                            <div class="input-group">
+                                <select name="mes_destino" class="form-select">
+                                    {% for m in range(1, 13) %}
+                                    {% set prox_mes = mes + 1 if mes < 12 else 1 %}
+                                    <option value="{{ m }}" {% if m == prox_mes %}selected{% endif %}>{{ ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][m-1] }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="ano_destino" class="form-select">
+                                    {% set prox_ano = ano + 1 if mes == 12 else ano %}
+                                    {% for a in range(ano, ano + 3) %}
+                                    <option value="{{ a }}" {% if a == prox_ano %}selected{% endif %}>{{ a }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Apenas previsões marcadas como <strong>recorrentes</strong> serão duplicadas. Previsões já existentes no mês de destino serão ignoradas.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-files me-1"></i>Duplicar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Máscara para valores monetários
+document.querySelectorAll('.valor-mask').forEach(function(input) {
+    input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value === '') value = '0';
+        value = (parseInt(value) / 100).toFixed(2);
+        value = value.replace('.', ',');
+        value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        e.target.value = value;
+    });
+});
+
+// Editar previsão
+function editarPrevisao(id) {
+    fetch(`/previsao-gastos/${id}`)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('editDescricao').value = data.descricao;
+            document.getElementById('editCategoria').value = data.categoria || '';
+            document.getElementById('editValor').value = data.valor_previsto.toFixed(2).replace('.', ',');
+            document.getElementById('editVencimento').value = data.data_vencimento || '';
+            document.getElementById('editRecorrente').checked = data.recorrente;
+            document.getElementById('editObservacoes').value = data.observacoes || '';
+            document.getElementById('formEditarPrevisao').action = `/previsao-gastos/${id}/editar`;
+            
+            new bootstrap.Modal(document.getElementById('modalEditarPrevisao')).show();
+        });
+}
+
+// Marcar como pago
+function marcarPago(id, valorPrevisto) {
+    document.getElementById('pagoId').value = id;
+    document.getElementById('pagoValor').value = valorPrevisto.toFixed(2).replace('.', ',');
+    new bootstrap.Modal(document.getElementById('modalMarcarPago')).show();
+}
+
+document.getElementById('formMarcarPago').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const id = document.getElementById('pagoId').value;
+    const valor = document.getElementById('pagoValor').value;
+    
+    const formData = new FormData();
+    formData.append('valor_realizado', valor);
+    
+    fetch(`/previsao-gastos/${id}/marcar-pago`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erro: ' + data.error);
+        }
+    });
+});
+
+// Duplicar previsão
+function duplicarPrevisao(id) {
+    document.getElementById('duplicarId').value = id;
+    // Selecionar próximo mês como padrão
+    const mesAtual = {{ mes }};
+    const anoAtual = {{ ano }};
+    let proxMes = mesAtual + 1;
+    let proxAno = anoAtual;
+    if (proxMes > 12) {
+        proxMes = 1;
+        proxAno++;
+    }
+    document.getElementById('duplicarMes').value = proxMes;
+    document.getElementById('duplicarAno').value = proxAno;
+    
+    new bootstrap.Modal(document.getElementById('modalDuplicar')).show();
+}
+
+document.getElementById('formDuplicar').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const id = document.getElementById('duplicarId').value;
+    const mes = document.getElementById('duplicarMes').value;
+    const ano = document.getElementById('duplicarAno').value;
+    
+    const formData = new FormData();
+    formData.append('mes_destino', mes);
+    formData.append('ano_destino', ano);
+    
+    fetch(`/previsao-gastos/${id}/duplicar`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.href = `/previsao-gastos?mes=${mes}&ano=${ano}`;
+        } else {
+            alert('Erro: ' + data.error);
+        }
+    });
+});
+
+// Cancelar previsão
+function cancelarPrevisao(id) {
+    if (!confirm('Cancelar esta previsão de gasto?')) return;
+    
+    fetch(`/previsao-gastos/${id}/cancelar`, {
+        method: 'POST',
+        credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erro: ' + data.error);
+        }
+    });
+}
+
+// Reativar previsão
+function reativarPrevisao(id) {
+    if (!confirm('Reativar esta previsão de gasto?')) return;
+    
+    fetch(`/previsao-gastos/${id}/reativar`, {
+        method: 'POST',
+        credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erro: ' + data.error);
+        }
+    });
+}
+
+// Garantir que modais sempre apareçam visíveis
+document.addEventListener('DOMContentLoaded', function() {
+    // Quando qualquer modal for aberto, rolar para o topo
+    document.querySelectorAll('.modal').forEach(function(modal) {
+        modal.addEventListener('show.bs.modal', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+});
+</script>
+{% endblock %}

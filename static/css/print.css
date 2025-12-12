@@ -1,0 +1,3385 @@
+
+/* ========================================
+   REMOVER CABECALHO/RODAPE DO NAVEGADOR
+   ======================================== */
+@page {
+    margin: 10mm;
+    /* Remove header e footer padrão do navegador */
+    @top-left { content: none; }
+    @top-center { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+}
+
+@media print {
+    /* Força margens sem header/footer do navegador */
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+/**
+ * Sistema de Gestao de Igreja MEVAM
+ * Arquivo: print.css
+ * Gerado automaticamente em: 04/12/2025 12:53
+ * 
+ * NAO EDITE DIRETAMENTE - Use a estrutura modular de CSS
+ */
+
+
+/* ========================================
+   Origem: eventos/lista_impressao.html
+   ======================================== */
+
+/* ============================================
+           CONFIGURAÇÃO DE PÁGINA A4
+           ============================================ */
+        @page {
+            size: A4 portrait;
+            margin: 12mm 10mm 15mm 10mm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 9pt;
+            line-height: 1.3;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        /* ============================================
+           CONTAINER DO DOCUMENTO
+           ============================================ */
+        .documento {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            padding: 10mm;
+        }
+        
+        @media screen {
+            .documento {
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+                margin: 20px auto;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .documento {
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+        
+        /* ============================================
+           CABEÇALHO DO DOCUMENTO - LAYOUT UNIFICADO
+           ============================================ */
+        .header, .header-horizontal {
+            display: block;
+            width: 100%;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 6mm;
+            margin-bottom: 6mm;
+        }
+        
+        .header-horizontal {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+        
+        .logo-section {
+            display: table-cell;
+            width: 100px;
+            vertical-align: middle;
+            text-align: left;
+        }
+        
+        .church-section {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 5mm;
+        }
+        
+        .logo-img {
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        .logo-placeholder {
+            width: 80px;
+            height: 80px;
+        }
+        
+        /* LOGO PARA IMPRESSÃO - CLASSES UNIFICADAS */
+        .logo-impressao {
+            width: auto;
+            height: 80px;
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: contain;
+        }
+        
+        .logo-fallback {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        
+        .logo-text {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+            background: #2c3e50;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14pt;
+        }
+        
+        .church-title {
+            font-size: 16pt;
+            font-weight: 800;
+            color: #1a252f;
+            margin: 0 0 1mm 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+        }
+        
+        .church-full-name {
+            font-size: 11pt;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0 0 2mm 0;
+            text-transform: uppercase;
+        }
+        
+        .detail-line {
+            font-size: 9pt;
+            color: #555;
+            margin: 0 0 1mm 0;
+        }
+        
+        .contact-line {
+            font-size: 8pt;
+            color: #666;
+            margin: 0;
+            line-height: 1.2;
+        }
+        
+        .doc-title {
+            text-align: center;
+            margin-bottom: 6mm;
+        }
+        
+        .doc-title h2 {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+            margin: 0 0 2mm 0;
+        }
+        
+        .doc-meta {
+            font-size: 8pt;
+            color: #666;
+        }
+        
+        /* Fallback para header antigo (por compatibilidade) */
+        .header-info {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 4mm;
+        }
+        
+        .header-info h1 {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 1mm;
+        }
+        
+        .header-info .subtitulo {
+            font-size: 8pt;
+            color: #555;
+        }
+        
+        .header-info .dados-igreja {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 1mm;
+        }
+        
+        .header-documento {
+            display: table-cell;
+            width: 55mm;
+            vertical-align: middle;
+            text-align: right;
+        }
+        
+        .header-documento .titulo {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+        }
+        
+        .header-documento .periodo {
+            font-size: 8pt;
+            color: #555;
+            margin-top: 1mm;
+        }
+        
+        .header-documento .data {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 2mm;
+        }
+        
+        /* ============================================
+           FILTROS APLICADOS
+           ============================================ */
+        .filtros-aplicados {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 2mm;
+            padding: 3mm;
+            margin-bottom: 4mm;
+            font-size: 8pt;
+        }
+        
+        .filtros-aplicados strong {
+            color: #2c3e50;
+        }
+        
+        .filtros-aplicados span {
+            background: #e9ecef;
+            padding: 1mm 2mm;
+            border-radius: 1mm;
+            margin-left: 2mm;
+        }
+        
+        /* ============================================
+           RESUMO / KPIs
+           ============================================ */
+        .resumo {
+            display: table;
+            width: 100%;
+            margin-bottom: 5mm;
+            border: 1px solid #dee2e6;
+            border-radius: 2mm;
+        }
+        
+        .resumo-item {
+            display: table-cell;
+            text-align: center;
+            padding: 3mm;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .resumo-item:last-child {
+            border-right: none;
+        }
+        
+        .resumo-item .numero {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .resumo-item .numero.verde { color: #28a745; }
+        .resumo-item .numero.azul { color: #007bff; }
+        .resumo-item .numero.laranja { color: #fd7e14; }
+        .resumo-item .numero.vermelho { color: #dc3545; }
+        
+        .resumo-item .label {
+            font-size: 7pt;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        /* ============================================
+           TABELA DE EVENTOS
+           ============================================ */
+        .tabela-eventos {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+            margin-bottom: 5mm;
+        }
+        
+        .tabela-eventos thead {
+            display: table-header-group;
+        }
+        
+        .tabela-eventos th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            text-align: left;
+            padding: 2.5mm 2mm;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3pt;
+        }
+        
+        .tabela-eventos th:first-child {
+            border-radius: 1.5mm 0 0 0;
+        }
+        
+        .tabela-eventos th:last-child {
+            border-radius: 0 1.5mm 0 0;
+        }
+        
+        .tabela-eventos td {
+            padding: 2mm;
+            border-bottom: 0.3mm solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .tabela-eventos tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        /* Colunas específicas */
+        .col-data {
+            width: 22mm;
+            font-size: 7.5pt;
+        }
+        
+        .col-data .dia {
+            font-weight: 700;
+            font-size: 9pt;
+            color: #2c3e50;
+        }
+        
+        .col-data .hora {
+            color: #666;
+            font-size: 7pt;
+        }
+        
+        .col-titulo {
+            font-weight: 500;
+        }
+        
+        .col-titulo .categoria {
+            font-size: 6.5pt;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .col-local {
+            width: 35mm;
+            font-size: 7.5pt;
+            color: #555;
+        }
+        
+        .col-inscricoes {
+            width: 20mm;
+            text-align: center;
+        }
+        
+        .col-inscricoes .numero {
+            font-weight: 700;
+            font-size: 10pt;
+            color: #2c3e50;
+        }
+        
+        .col-inscricoes .capacidade {
+            font-size: 6.5pt;
+            color: #888;
+        }
+        
+        .col-valor {
+            width: 18mm;
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .col-status {
+            width: 18mm;
+            text-align: center;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.8mm 2mm;
+            border-radius: 1mm;
+            font-size: 6.5pt;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-realizado {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-futuro {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .badge-hoje {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-cancelado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* ============================================
+           SEÇÃO DE DETALHES POR EVENTO
+           ============================================ */
+        .evento-detalhe {
+            border: 1px solid #dee2e6;
+            border-radius: 2mm;
+            margin-bottom: 4mm;
+            page-break-inside: avoid;
+        }
+        
+        .evento-detalhe-header {
+            background: #f8f9fa;
+            padding: 3mm;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .evento-detalhe-header h3 {
+            font-size: 10pt;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .evento-detalhe-header .meta {
+            font-size: 7pt;
+            color: #666;
+        }
+        
+        .evento-detalhe-body {
+            padding: 3mm;
+        }
+        
+        .evento-stats {
+            display: table;
+            width: 100%;
+            margin-bottom: 3mm;
+        }
+        
+        .evento-stat {
+            display: table-cell;
+            text-align: center;
+            padding: 2mm;
+        }
+        
+        .evento-stat .valor {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .evento-stat .rotulo {
+            font-size: 6.5pt;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        /* ============================================
+           LISTA DE INSCRITOS (mini)
+           ============================================ */
+        .lista-inscritos {
+            font-size: 7pt;
+            columns: 2;
+            column-gap: 4mm;
+        }
+        
+        .lista-inscritos .inscrito {
+            padding: 1mm 0;
+            border-bottom: 0.2mm dotted #ddd;
+            break-inside: avoid;
+        }
+        
+        .lista-inscritos .inscrito-nome {
+            font-weight: 500;
+        }
+        
+        .lista-inscritos .inscrito-status {
+            float: right;
+            font-size: 6pt;
+        }
+        
+        .checkin-ok { color: #28a745; }
+        .checkin-pendente { color: #888; }
+        
+        /* ============================================
+           RODAPÉ DO DOCUMENTO
+           ============================================ */
+        .footer {
+            margin-top: 5mm;
+            padding-top: 3mm;
+            border-top: 0.5mm solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            font-size: 7pt;
+            color: #888;
+        }
+        
+        /* ============================================
+           CONTROLES DE TELA (não imprime)
+           ============================================ */
+        .controles {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .btn-controle {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .btn-imprimir {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .btn-imprimir:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-voltar {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-voltar:hover {
+            background: #5a6268;
+            color: white;
+        }
+        
+        @media print {
+            .controles {
+                display: none !important;
+            }
+        }
+        
+        /* ============================================
+           QUEBRA DE PÁGINA
+           ============================================ */
+        .page-break {
+            page-break-before: always;
+        }
+        
+        thead {
+            display: table-header-group;
+        }
+        
+        tr {
+            page-break-inside: avoid;
+        }
+
+
+/* ========================================
+   Origem: financeiro/recibo_impressao.html
+   ======================================== */
+
+/* ========== RESET E BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #212529;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        /* ========== CONFIGURAÇÕES DE IMPRESSÃO A4 ========== */
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .recibo-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-inside: avoid;
+            }
+            
+            .segunda-via {
+                page-break-before: avoid;
+            }
+        }
+        
+        /* ========== BOTÕES DE AÇÃO ========== */
+        .no-print {
+            max-width: 700px;
+            margin: 0 auto 25px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #0d6efd;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0b5ed7;
+        }
+        
+        .btn-success {
+            background: #198754;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #157347;
+        }
+        
+        .btn-outline-secondary {
+            background: white;
+            color: #6c757d;
+            border: 1px solid #6c757d;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            background: white;
+            color: #0d6efd;
+            border: 1px solid #0d6efd;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #0d6efd;
+            color: white;
+        }
+        
+        .agradecimento-status {
+            margin-top: 15px;
+            padding: 12px;
+            background: #d1e7dd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: #0f5132;
+        }
+        
+        /* ========== CONTAINER DO RECIBO ========== */
+        .recibo-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* ========== CABEÇALHO DA IGREJA ========== */
+        .header-igreja {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .logo-container {
+            flex-shrink: 0;
+        }
+        
+        .logo-igreja {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+        }
+        
+        .logo-placeholder {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .info-igreja {
+            flex: 1;
+        }
+        
+        .nome-igreja {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dados-igreja {
+            font-size: 11px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        /* ========== TÍTULO DO DOCUMENTO ========== */
+        .titulo-documento {
+            text-align: center;
+            padding: 15px 30px;
+            background: #198754;
+            color: white;
+        }
+        
+        .titulo-documento h1 {
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        
+        .titulo-documento .numero-recibo {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+        
+        /* ========== CORPO DO RECIBO ========== */
+        .corpo-recibo {
+            padding: 30px;
+        }
+        
+        /* Valor em Destaque */
+        .valor-destaque {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .valor-label {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+        
+        .valor-principal {
+            font-size: 42px;
+            font-weight: 700;
+            color: #198754;
+            line-height: 1;
+        }
+        
+        .valor-extenso {
+            font-size: 12px;
+            color: #495057;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        /* Card do Contribuinte */
+        .contribuinte-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #198754;
+        }
+        
+        .contribuinte-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .contribuinte-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .contribuinte-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+            margin: 0 0 3px 0;
+        }
+        
+        .contribuinte-info p {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        /* Tabela de Detalhes */
+        .detalhes-section {
+            margin-bottom: 25px;
+        }
+        
+        .detalhes-section h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .detalhes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .detalhe-item {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #0d6efd;
+        }
+        
+        .detalhe-item.full-width {
+            grid-column: span 2;
+        }
+        
+        .detalhe-label {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        
+        .detalhe-valor {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #198754;
+            color: white;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .status-badge.pendente {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .status-badge.cancelado {
+            background: #dc3545;
+        }
+        
+        /* Versículo */
+        .versiculo-section {
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 25px;
+        }
+        
+        .versiculo-texto {
+            font-size: 13px;
+            font-style: italic;
+            color: #495057;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        
+        .versiculo-ref {
+            font-size: 12px;
+            font-weight: 600;
+            color: #856404;
+        }
+        
+        /* Área de Assinaturas */
+        .assinaturas-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 40px;
+            padding-top: 20px;
+        }
+        
+        .assinatura-item {
+            text-align: center;
+        }
+        
+        .linha-assinatura {
+            border-top: 1px solid #212529;
+            padding-top: 8px;
+            margin-top: 50px;
+        }
+        
+        .assinatura-label {
+            font-size: 11px;
+            color: #495057;
+        }
+        
+        /* ========== RODAPÉ DO RECIBO ========== */
+        .rodape-recibo {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .rodape-info {
+            font-size: 10px;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+        
+        .rodape-info i {
+            margin-right: 5px;
+            color: #198754;
+        }
+        
+        .emissao-info {
+            font-size: 9px;
+            color: #adb5bd;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #dee2e6;
+        }
+        
+        /* ========== SEGUNDA VIA ========== */
+        .divisor-recorte {
+            border: none;
+            border-top: 2px dashed #dee2e6;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .divisor-recorte::before {
+            content: "✂ Recorte aqui - Via do Contribuinte";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5f5f5;
+            padding: 0 15px;
+            font-size: 10px;
+            color: #adb5bd;
+        }
+        
+        @media print {
+            .divisor-recorte::before {
+                background: white;
+            }
+        }
+        
+        .segunda-via {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .segunda-via .header-compacto {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .segunda-via .header-compacto .logo-mini {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: white;
+            padding: 3px;
+        }
+        
+        .segunda-via .header-compacto .logo-mini-placeholder {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .segunda-via .header-compacto .info-mini {
+            flex: 1;
+            margin-left: 15px;
+        }
+        
+        .segunda-via .header-compacto .nome-mini {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .segunda-via .header-compacto .titulo-mini {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        
+        .segunda-via .header-compacto .numero-mini {
+            text-align: right;
+        }
+        
+        .segunda-via .header-compacto .numero-mini span {
+            display: block;
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        
+        .segunda-via .header-compacto .numero-mini strong {
+            font-size: 14px;
+        }
+        
+        .segunda-via .corpo-compacto {
+            padding: 20px 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .segunda-via .dados-contribuinte {
+            border-right: 1px solid #dee2e6;
+            padding-right: 20px;
+        }
+        
+        .segunda-via .dados-contribuinte h4,
+        .segunda-via .dados-pagamento h4 {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .segunda-via .valor-via {
+            font-size: 24px;
+            font-weight: 700;
+            color: #198754;
+            margin-bottom: 5px;
+        }
+        
+        .segunda-via .info-linha {
+            font-size: 11px;
+            color: #495057;
+            margin-bottom: 3px;
+        }
+        
+        .segunda-via .rodape-compacto {
+            background: #f8f9fa;
+            padding: 10px 25px;
+            font-size: 9px;
+            color: #6c757d;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+
+
+/* ========================================
+   Origem: membros/ficha_impressao.html
+   ======================================== */
+
+:root {
+            --primary-color: #2c3e50;
+            --accent-color: #34495e;
+            --border-color: #e0e0e0;
+            --bg-paper: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            background-color: #525659; /* Fundo cinza para visualização na tela */
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Botões de Ação (Tela apenas) */
+        .actions-bar {
+            width: 210mm;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: inherit;
+        }
+
+        .btn-print { background: #3498db; color: white; }
+        .btn-close { background: #e74c3c; color: white; }
+        .btn:hover { opacity: 0.9; }
+
+        /* A Folha A4 */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 15mm;
+            background: var(--bg-paper);
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cabeçalho */
+        .header {
+            display: flex;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .header-info h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #2c5aa0;
+            margin: 0 0 5px 0;
+            font-weight: 700;
+        }
+
+        .header-info p {
+            font-size: 9px;
+            color: #555;
+            margin: 2px 0;
+            line-height: 1.4;
+        }
+
+        /* Título do Documento */
+        .doc-title {
+            text-align: center;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .doc-title h2 {
+            margin: 0;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+        }
+
+        .doc-meta {
+            font-size: 10px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        /* Layout Principal (Foto + Info) */
+        .main-profile {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .photo-box {
+            width: 130px;
+            height: 170px;
+            border: 1px solid #ddd;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Estilo dos Campos */
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 Colunas por padrão */
+            gap: 15px 20px; /* Espaço vertical e horizontal */
+            margin-bottom: 5px;
+        }
+
+        .grid-full {
+            grid-column: 1 / -1; /* Ocupa toda a largura */
+        }
+
+        .field-group {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 2px;
+        }
+
+        .label {
+            font-size: 9px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .value {
+            font-size: 12px;
+            color: #000;
+            font-weight: 500;
+            min-height: 14px;
+        }
+
+        /* Seções */
+        .section-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            border-bottom: 2px solid #eee;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header i {
+            color: #aaa;
+        }
+
+        /* Assinaturas */
+        .signatures {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            page-break-inside: avoid;
+            margin-bottom: 20px;
+        }
+
+        .sign-box {
+            width: 45%;
+            text-align: center;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            margin-bottom: 8px;
+            margin-top: 50px;
+        }
+
+        .sign-name {
+            font-size: 11px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .sign-role {
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* Rodapé Fixo */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            page-break-inside: avoid;
+        }
+
+        /* Badge de Status */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #000;
+        }
+
+        /* CONFIGURAÇÃO DE IMPRESSÃO */
+        @media print {
+            body {
+                background: none;
+                margin: 0;
+                padding: 0;
+            }
+            .actions-bar { display: none; }
+            .page {
+                width: 100%;
+                height: auto;
+                box-shadow: none;
+                margin: 0;
+                padding: 0; /* A margem é controlada pelo @page */
+                border: none;
+            }
+            @page {
+                size: A4;
+                margin: 10mm 15mm; /* Margem da impressora */
+            }
+        }
+
+
+/* ========================================
+   Origem: membros/lista_impressao.html
+   ======================================== */
+
+/* ============================================
+           CONFIGURAÇÃO DE PÁGINA A4
+           ============================================ */
+        @page {
+            size: A4 portrait;
+            margin: 12mm 10mm 15mm 10mm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 9pt;
+            line-height: 1.3;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        /* ============================================
+           CONTAINER DO DOCUMENTO
+           ============================================ */
+        .documento {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            padding: 10mm;
+        }
+        
+        @media screen {
+            .documento {
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+                margin: 20px auto;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .documento {
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+        
+        /* ============================================
+           CABEÇALHO DO DOCUMENTO
+           ============================================ */
+        .header {
+            display: table;
+            width: 100%;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 4mm;
+            margin-bottom: 5mm;
+        }
+        
+        .header-logo {
+            display: table-cell;
+            width: 18mm;
+            vertical-align: middle;
+        }
+        
+        .header-logo img {
+            max-width: 16mm;
+            max-height: 16mm;
+            object-fit: contain;
+        }
+        
+        .header-logo-placeholder {
+            width: 14mm;
+            height: 14mm;
+            background: #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16pt;
+        }
+        
+        .header-info {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 4mm;
+        }
+        
+        .header-info h1 {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 1mm;
+        }
+        
+        .header-info .subtitulo {
+            font-size: 8pt;
+            color: #555;
+        }
+        
+        .header-info .dados-igreja {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 1mm;
+        }
+        
+        .header-documento {
+            display: table-cell;
+            width: 50mm;
+            vertical-align: middle;
+            text-align: right;
+        }
+        
+        .header-documento .titulo {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 0.5pt;
+        }
+        
+        .header-documento .data {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 2mm;
+        }
+        
+        /* ============================================
+           FILTROS APLICADOS
+           ============================================ */
+        .filtros-aplicados {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 2mm;
+            padding: 3mm;
+            margin-bottom: 4mm;
+            font-size: 8pt;
+        }
+        
+        .filtros-aplicados strong {
+            color: #2c3e50;
+        }
+        
+        .filtros-aplicados span {
+            background: #e9ecef;
+            padding: 1mm 2mm;
+            border-radius: 1mm;
+            margin-left: 2mm;
+        }
+        
+        /* ============================================
+           RESUMO / KPIs
+           ============================================ */
+        .resumo {
+            display: table;
+            width: 100%;
+            margin-bottom: 5mm;
+            border: 1px solid #dee2e6;
+            border-radius: 2mm;
+        }
+        
+        .resumo-item {
+            display: table-cell;
+            text-align: center;
+            padding: 3mm;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .resumo-item:last-child {
+            border-right: none;
+        }
+        
+        .resumo-item .numero {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .resumo-item .label {
+            font-size: 7pt;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        /* ============================================
+           TABELA DE MEMBROS
+           ============================================ */
+        .tabela-membros {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+        }
+        
+        .tabela-membros thead {
+            display: table-header-group;
+        }
+        
+        .tabela-membros th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            text-align: left;
+            padding: 2.5mm 2mm;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3pt;
+        }
+        
+        .tabela-membros th:first-child {
+            border-radius: 1.5mm 0 0 0;
+        }
+        
+        .tabela-membros th:last-child {
+            border-radius: 0 1.5mm 0 0;
+        }
+        
+        .tabela-membros td {
+            padding: 2mm;
+            border-bottom: 0.3mm solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .tabela-membros tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .tabela-membros tbody tr:hover {
+            background: #e3f2fd;
+        }
+        
+        /* Colunas específicas */
+        .col-numero {
+            width: 8mm;
+            text-align: center;
+            color: #888;
+            font-size: 7pt;
+        }
+        
+        .col-nome {
+            font-weight: 500;
+        }
+        
+        .col-telefone {
+            width: 28mm;
+            font-size: 7.5pt;
+        }
+        
+        .col-status {
+            width: 18mm;
+            text-align: center;
+        }
+        
+        .col-cargo {
+            width: 22mm;
+        }
+        
+        .col-entrada {
+            width: 20mm;
+            text-align: center;
+            font-size: 7.5pt;
+        }
+        
+        /* Badges de status */
+        .badge {
+            display: inline-block;
+            padding: 0.8mm 2mm;
+            border-radius: 1mm;
+            font-size: 6.5pt;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-ativo {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-inativo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-visitante {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .badge-treinamento {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* ============================================
+           RODAPÉ DO DOCUMENTO
+           ============================================ */
+        .footer {
+            margin-top: 5mm;
+            padding-top: 3mm;
+            border-top: 0.5mm solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            font-size: 7pt;
+            color: #888;
+        }
+        
+        .footer-assinatura {
+            margin-top: 10mm;
+            text-align: center;
+        }
+        
+        .footer-assinatura .linha {
+            width: 60mm;
+            border-top: 0.3mm solid #333;
+            margin: 0 auto 2mm;
+        }
+        
+        .footer-assinatura .cargo {
+            font-size: 7pt;
+            color: #666;
+        }
+        
+        /* ============================================
+           CONTROLES DE TELA (não imprime)
+           ============================================ */
+        .controles {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .btn-controle {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-imprimir {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .btn-imprimir:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-voltar {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-voltar:hover {
+            background: #5a6268;
+        }
+        
+        @media print {
+            .controles {
+                display: none !important;
+            }
+        }
+        
+        /* ============================================
+           QUEBRA DE PÁGINA
+           ============================================ */
+        .page-break {
+            page-break-before: always;
+        }
+        
+        thead {
+            display: table-header-group;
+        }
+        
+        tr {
+            page-break-inside: avoid;
+        }
+
+
+/* ========================================
+   Origem: relatorios/impressao.html
+   ======================================== */
+
+/* ========== RESET E BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #212529;
+            background: #f5f5f5;
+            padding: 15px;
+        }
+        
+        /* ========== CONFIGURAÇÕES DE IMPRESSÃO A4 ========== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                font-size: 9pt;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .page-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+            
+            .page-break {
+                page-break-before: always;
+            }
+            
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* ========== BOTÕES DE AÇÃO ========== */
+        .no-print {
+            max-width: 210mm;
+            margin: 0 auto 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary { background: #0d6efd; color: white; }
+        .btn-primary:hover { background: #0b5ed7; }
+        .btn-outline-secondary { background: white; color: #6c757d; border: 1px solid #6c757d; }
+        .btn-outline-secondary:hover { background: #6c757d; color: white; }
+        
+        /* ========== CONTAINER DA PÁGINA ========== */
+        .page-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* ========== CABEÇALHO ========== */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .header-logo {
+            flex-shrink: 0;
+            margin-right: 20px;
+        }
+        
+        .header-logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+        }
+        
+        .header-logo .logo-placeholder {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .header-info {
+            flex: 1;
+        }
+        
+        .header-info h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        
+        .header-info p {
+            font-size: 10px;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .header-meta {
+            text-align: right;
+            font-size: 10px;
+        }
+        
+        .header-meta .titulo-rel {
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+        
+        /* ========== TÍTULO DO DOCUMENTO ========== */
+        .document-title {
+            text-align: center;
+            padding: 15px 25px;
+            background: #198754;
+            color: white;
+        }
+        
+        .document-title h2 {
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+        
+        .document-title .periodo {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+        
+        /* ========== CONTEÚDO ========== */
+        .content {
+            padding: 25px;
+        }
+        
+        /* ========== CARDS DE KPI ========== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .kpi-card {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .kpi-card.success { border-left-color: #198754; }
+        .kpi-card.danger { border-left-color: #dc3545; }
+        .kpi-card.warning { border-left-color: #ffc107; }
+        .kpi-card.info { border-left-color: #0dcaf0; }
+        .kpi-card.secondary { border-left-color: #6c757d; }
+        
+        .kpi-card .kpi-label {
+            font-size: 9px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        
+        .kpi-card .kpi-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .kpi-card .kpi-value.text-success { color: #198754; }
+        .kpi-card .kpi-value.text-danger { color: #dc3545; }
+        
+        /* ========== SEÇÕES ========== */
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            color: #0d6efd;
+        }
+        
+        /* ========== TABELAS ========== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #495057;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        .data-table tr:hover {
+            background: #f0f0f0;
+        }
+        
+        .data-table .text-end {
+            text-align: right;
+        }
+        
+        .data-table .text-success { color: #198754; }
+        .data-table .text-danger { color: #dc3545; }
+        .data-table .text-primary { color: #0d6efd; }
+        
+        .data-table tfoot {
+            font-weight: 700;
+            background: #e9ecef;
+        }
+        
+        /* TABELA DE MEMBROS - IMPRESSÃO */
+        .data-table.member-table {
+            font-size: 8pt;
+            margin: 4mm 0;
+        }
+        
+        .data-table.member-table th {
+            background: #f8f9fa;
+            border: 0.5pt solid #ddd;
+            padding: 2mm;
+            font-weight: 700;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 7pt;
+        }
+        
+        .data-table.member-table td {
+            border: 0.5pt solid #ddd;
+            padding: 1.5mm 2mm;
+            vertical-align: top;
+            font-size: 7pt;
+        }
+        
+        .data-table.member-table .col-foto { width: 12mm; }
+        .data-table.member-table .col-codigo { width: 10mm; }
+        .data-table.member-table .col-nome { width: auto; min-width: 35mm; }
+        .data-table.member-table .col-nascimento { width: 20mm; }
+        .data-table.member-table .col-telefone { width: 25mm; }
+        .data-table.member-table .col-cargo { width: 18mm; }
+        .data-table.member-table .col-status { width: 15mm; }
+        
+        .foto-thumb {
+            width: 10mm;
+            height: 10mm;
+            object-fit: cover;
+            border-radius: 2mm;
+        }
+        
+        .foto-placeholder {
+            width: 10mm;
+            height: 10mm;
+            background: #e9ecef;
+            border: 1pt solid #ddd;
+            border-radius: 2mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6pt;
+            color: #666;
+            text-align: center;
+        }
+        
+        /* BADGES PARA STATUS */
+        .badge {
+            display: inline-block;
+            padding: 1mm 2mm;
+            font-size: 6pt;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            border-radius: 1mm;
+            color: white;
+            background: #6c757d;
+        }
+        
+        .badge-ativo { background: #198754; }
+        .badge-inativo { background: #dc3545; }
+        .badge-visitante { background: #0d6efd; }
+        .badge-treinamento { background: #fd7e14; }
+        
+        .data-table tfoot td {
+            border-top: 2px solid #dee2e6;
+        }
+        
+        /* ========== GRID DE ESTATÍSTICAS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .stats-card {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .stats-card h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 9pt;
+            border-bottom: 1px dashed #e9ecef;
+        }
+        
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stats-item .label {
+            color: #6c757d;
+        }
+        
+        .stats-item .value {
+            font-weight: 600;
+        }
+        
+        /* ========== GRÁFICO PLACEHOLDER ========== */
+        .chart-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 11px;
+        }
+        
+        /* ========== RODAPÉ ========== */
+        .footer {
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9px;
+            color: #6c757d;
+        }
+        
+        .footer-left i {
+            margin-right: 5px;
+            color: #198754;
+        }
+        
+        .footer-right {
+            text-align: right;
+        }
+        
+        /* ========== RESPONSIVO PARA 2 COLUNAS EM TELAS MENORES ========== */
+        @media (max-width: 600px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+/* ========================================
+   Origem: relatorios/impressao_financeiro.html
+   ======================================== */
+
+/* ===== RESET E CONFIGURAÇÃO BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10px;
+            line-height: 1.3;
+            color: #333;
+            background: white;
+            padding: 5mm;
+            max-width: 210mm;
+            margin: 0 auto;
+        }
+        
+        /* Container principal para limitar largura */
+        .print-container {
+            max-width: 190mm;
+            margin: 0 auto;
+        }
+        
+        /* ===== CABEÇALHO ===== */
+        .print-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #198754;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            margin-top: 35px;
+        }
+        
+        .print-header .logo {
+            width: 55px;
+            height: 55px;
+            border-radius: 6px;
+            object-fit: contain;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .print-header .logo-placeholder {
+            width: 55px;
+            height: 55px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .print-header .header-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .print-header h1 {
+            font-size: 14px;
+            color: #198754;
+            margin-bottom: 2px;
+            font-weight: 700;
+        }
+        
+        .print-header .church-details {
+            font-size: 8px;
+            color: #666;
+            line-height: 1.3;
+        }
+        
+        .print-header .report-badge {
+            background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .print-header .report-badge i {
+            font-size: 16px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .print-header .report-badge span {
+            font-size: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        /* ===== INFO DO RELATÓRIO ===== */
+        .report-info {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+        
+        .report-info-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .report-info-item small {
+            display: block;
+            font-size: 7px;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-bottom: 1px;
+        }
+        
+        .report-info-item strong {
+            font-size: 9px;
+            color: #333;
+        }
+        
+        /* ===== RESUMO CARDS ===== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .summary-card {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .summary-card.entradas {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-color: #4caf50;
+        }
+        
+        .summary-card.ofertas {
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%);
+            border-color: #2196f3;
+        }
+        
+        .summary-card.despesas {
+            background: linear-gradient(135deg, #fce4ec 0%, #fff3e0 100%);
+            border-color: #f44336;
+        }
+        
+        .summary-card.saldo {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e8eaf6 100%);
+            border-color: #9c27b0;
+        }
+        
+        .summary-card .label {
+            font-size: 7px;
+            color: #666;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .summary-card .value {
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .summary-card.entradas .value { color: #2e7d32; }
+        .summary-card.ofertas .value { color: #1565c0; }
+        .summary-card.despesas .value { color: #c62828; }
+        .summary-card.saldo .value { color: #6a1b9a; }
+        .summary-card.saldo.negativo .value { color: #c62828; }
+        
+        /* ===== SEÇÕES ===== */
+        .section {
+            margin-bottom: 12px;
+        }
+        
+        .section-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #198754;
+            border-bottom: 1px solid #198754;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .section-title i {
+            font-size: 11px;
+        }
+        
+        /* ===== TABELAS ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 4px 5px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            font-size: 7px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #198754;
+        }
+        
+        .data-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .data-table tbody tr:hover {
+            background: #e8f5e9;
+        }
+        
+        .data-table .text-end {
+            text-align: right;
+        }
+        
+        .data-table .text-center {
+            text-align: center;
+        }
+        
+        .data-table .total-row {
+            font-weight: 700;
+            background: #e8f5e9 !important;
+            border-top: 2px solid #198754;
+        }
+        
+        .data-table .positive { color: #2e7d32; }
+        .data-table .negative { color: #c62828; }
+        .data-table .neutral { color: #1565c0; }
+        
+        /* ===== TABELA MENSAL COMPACTA ===== */
+        .monthly-table {
+            font-size: 8px;
+        }
+        
+        .monthly-table th,
+        .monthly-table td {
+            padding: 3px 4px;
+        }
+        
+        /* ===== CATEGORIAS ===== */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .category-section {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .category-section h4 {
+            background: #f8f9fa;
+            padding: 5px 8px;
+            font-size: 8px;
+            margin: 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .category-section.entradas h4 {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .category-section.despesas h4 {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        
+        /* ===== DETALHES ===== */
+        .detail-table {
+            font-size: 7px;
+        }
+        
+        .detail-table th,
+        .detail-table td {
+            padding: 3px 4px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 7px;
+            font-weight: 600;
+        }
+        
+        .badge-entrada {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .badge-saida {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        
+        /* ===== RODAPÉ ===== */
+        .print-footer {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 7px;
+            color: #6c757d;
+            page-break-inside: avoid;
+        }
+        
+        .signature-area {
+            text-align: center;
+            min-width: 140px;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-top: 25px;
+            padding-top: 3px;
+            font-size: 7px;
+        }
+        
+        .footer-info {
+            text-align: center;
+            font-size: 6px;
+            flex: 1;
+            padding: 0 10px;
+        }
+        
+        /* ===== IMPRESSÃO ===== */
+        @media print {
+            body {
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .section {
+                page-break-inside: avoid;
+            }
+            
+            .data-table {
+                page-break-inside: auto;
+            }
+            
+            .data-table tr {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* ===== BOTÃO DE IMPRESSÃO ===== */
+        .print-actions {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 6px;
+        }
+        
+        .btn-print {
+            background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        .btn-print:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+        
+        .btn-back {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            background: #5a6268;
+            color: white;
+        }
+
+
+
+/* ========================================
+   FICHA DE MEMBRO - Impressao
+   ======================================== */
+
+/* Reset para ficha */
+.ficha-page * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.ficha-page {
+    font-family: 'Roboto', Arial, sans-serif;
+    background: #e9ecef;
+    color: #212529;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+.ficha-page .page {
+    width: 210mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10mm;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+@media print {
+    .ficha-page { 
+        background: #fff; 
+    }
+    .ficha-page .page { 
+        margin: 0; 
+        padding: 5mm;
+        box-shadow: none; 
+        width: 100%;
+        min-height: auto !important;
+        height: auto !important;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+    }
+    .no-print { display: none !important; }
+    
+    /* Reduzir espacamentos para caber em 1 pagina */
+    .ficha-page .header { padding-bottom: 8px; margin-bottom: 8px; }
+    .ficha-page .doc-title { margin: 8px 0; }
+    .ficha-page .main-profile { padding: 10px; margin-bottom: 8px; }
+    .ficha-page .section-header { margin: 8px 0 5px; padding: 4px 10px; font-size: 10px; }
+    .ficha-page .grid-section { gap: 5px; }
+    .ficha-page .field-group { padding: 5px 8px; }
+    .ficha-page .field-group .label { font-size: 7px; }
+    .ficha-page .field-group .value { font-size: 10px; }
+    .ficha-page .signatures { margin-top: 15px; padding-top: 10px; }
+    .ficha-page .sign-line { height: 25px; }
+    .ficha-page .footer { margin-top: 10px; padding-top: 5px; }
+}
+
+/* Header da Igreja */
+.ficha-page .header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #1a3a6e;
+    margin-bottom: 15px;
+}
+
+.ficha-page .logo-box {
+    width: 70px;
+    height: 70px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+.ficha-page .logo-box .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ficha-page .header-info {
+    flex: 1;
+}
+
+.ficha-page .header-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #1a3a6e;
+    margin-bottom: 3px;
+}
+
+.ficha-page .header-info p {
+    font-size: 10px;
+    color: #495057;
+    margin: 2px 0;
+}
+
+/* Titulo do Documento */
+.ficha-page .doc-title {
+    text-align: center;
+    margin: 15px 0;
+}
+
+.ficha-page .doc-title h2 {
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #1a3a6e;
+    margin-bottom: 5px;
+}
+
+.ficha-page .doc-meta {
+    font-size: 9px;
+    color: #6c757d;
+}
+
+/* Perfil Principal */
+.ficha-page .main-profile {
+    display: flex;
+    gap: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.ficha-page .photo-box {
+    width: 100px;
+    height: 120px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 3px solid #1a3a6e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+}
+
+.ficha-page .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ficha-page .main-data {
+    flex: 1;
+}
+
+/* Secoes */
+.ficha-page .section-header {
+    background: #1a3a6e;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    margin: 12px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ficha-page .section-header i {
+    font-size: 13px;
+}
+
+/* Grid de Campos */
+.ficha-page .grid-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.ficha-page .grid-section.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.ficha-page .grid-section.cols-1 {
+    grid-template-columns: 1fr;
+}
+
+.ficha-page .grid-full {
+    grid-column: span 2;
+}
+
+.ficha-page .field-group {
+    background: #f8f9fa;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border-left: 3px solid #1a3a6e;
+}
+
+.ficha-page .field-group .label {
+    display: block;
+    font-size: 8px;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.ficha-page .field-group .value {
+    font-size: 11px;
+    color: #212529;
+    font-weight: 500;
+}
+
+.ficha-page .field-group .value.nome-destaque {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ficha-page .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #198754;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+/* Assinaturas */
+.ficha-page .signatures {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 30px;
+    padding-top: 20px;
+}
+
+.ficha-page .sign-box {
+    text-align: center;
+    width: 45%;
+}
+
+.ficha-page .sign-line {
+    border-bottom: 1px solid #212529;
+    margin-bottom: 5px;
+    height: 40px;
+}
+
+.ficha-page .sign-name {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ficha-page .sign-role {
+    display: block;
+    font-size: 8px;
+    color: #6c757d;
+}
+
+/* Rodape */
+.ficha-page .footer {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #dee2e6;
+    text-align: center;
+    font-size: 8px;
+    color: #6c757d;
+}
+
+/* Botoes de Acao */
+.ficha-page .actions-bar {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 1000;
+}
+
+.ficha-page .actions-bar .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.ficha-page .btn-print {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.ficha-page .btn-print:hover {
+    background: #0b5ed7;
+}
+
+.ficha-page .actions-bar .btn-close {
+    background: #6c757d;
+    color: #fff;
+}
+
+.ficha-page .actions-bar .btn-close:hover {
+    background: #5c636a;
+}
+
+
+/* ========================================
+   CABECALHO PROFISSIONAL - Ficha de Membro
+   ======================================== */
+
+.ficha-page .header-pro {
+    margin-bottom: 15px;
+}
+
+.ficha-page .header-top {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+    border-radius: 8px 8px 0 0;
+}
+
+.ficha-page .logo-container {
+    flex-shrink: 0;
+}
+
+.ficha-page .logo-container .logo-img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.ficha-page .logo-placeholder {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ficha-page .logo-placeholder i {
+    font-size: 28px;
+    color: rgba(255,255,255,0.8);
+}
+
+.ficha-page .church-info {
+    flex: 1;
+}
+
+.ficha-page .church-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 3px 0;
+    letter-spacing: 0.5px;
+}
+
+.ficha-page .church-full-name {
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    margin: 0;
+    font-weight: 500;
+}
+
+.ficha-page .header-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 10px 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+}
+
+.ficha-page .detail-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: #475569;
+}
+
+.ficha-page .detail-item i {
+    color: #1e3a5f;
+    font-size: 11px;
+}
+
+.ficha-page .detail-item span {
+    font-weight: 500;
+}
+
+/* Ajuste para impressao */
+@media print {
+    .ficha-page .header-top {
+        background: #1e3a5f !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    .ficha-page .header-details {
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
+
+/* ========================================
+   CABECALHO LIMPO - Estilo Original
+   ======================================== */
+
+.ficha-page .header-clean {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #1a3a6e;
+    margin-bottom: 15px;
+}
+
+.ficha-page .logo-side {
+    flex-shrink: 0;
+}
+
+.ficha-page .logo-side .logo-img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.ficha-page .logo-side .logo-placeholder {
+    width: 90px;
+    height: 90px;
+    background: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ficha-page .logo-side .logo-placeholder i {
+    font-size: 40px;
+    color: #999;
+}
+
+.ficha-page .info-side {
+    flex: 1;
+    padding-top: 5px;
+}
+
+.ficha-page .igreja-nome {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a3a6e;
+    margin: 0 0 5px 0;
+    letter-spacing: 1px;
+}
+
+.ficha-page .igreja-razao {
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+}
+
+.ficha-page .igreja-detalhe {
+    font-size: 11px;
+    color: #555;
+    margin: 3px 0;
+    line-height: 1.4;
+}
+
+.ficha-page .igreja-detalhe strong {
+    color: #1a3a6e;
+}
+
+@media print {
+    .ficha-page .header-clean {
+        border-bottom-color: #1a3a6e !important;
+    }
+    
+    .ficha-page .igreja-nome {
+        color: #1a3a6e !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
+
+/* ========================================
+   CABECALHO HORIZONTAL - Formato da Imagem
+   ======================================== */
+
+.ficha-page .header-horizontal {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.ficha-page .logo-section {
+    flex-shrink: 0;
+}
+
+.ficha-page .logo-section .logo-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.ficha-page .logo-section .logo-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #f8f9fa;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ficha-page .logo-section .logo-placeholder i {
+    font-size: 32px;
+    color: #6c757d;
+}
+
+.ficha-page .church-section {
+    flex: 1;
+}
+
+.ficha-page .church-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin: 0 0 8px 0;
+    letter-spacing: 1px;
+}
+
+.ficha-page .church-details {
+    line-height: 1.4;
+}
+
+.ficha-page .church-full-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2c5282;
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ficha-page .detail-line {
+    font-size: 10px;
+    color: #495057;
+    margin: 3px 0;
+}
+
+.ficha-page .contact-line {
+    font-size: 10px;
+    color: #495057;
+    margin: 3px 0;
+}
+
+.ficha-page .detail-line strong,
+.ficha-page .contact-line strong {
+    color: #2c5282;
+    font-weight: 600;
+}
+
+/* Ajuste para impressao */
+@media print {
+    .ficha-page .header-horizontal {
+        border: 1px solid #dee2e6 !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .ficha-page .church-title {
+        color: #1e3a5f !important;
+    }
+    
+    .ficha-page .church-full-name {
+        color: #2c5282 !important;
+    }
+    
+    .ficha-page .detail-line strong,
+    .ficha-page .contact-line strong {
+        color: #2c5282 !important;
+    }
+}

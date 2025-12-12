@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Pagamento Aprovado{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    <h2 class="mt-4 text-success">Pagamento Aprovado!</h2>
+                    <p class="text-muted">Sua inscrição foi confirmada com sucesso.</p>
+                    
+                    <div class="alert alert-success mt-4">
+                        <strong>{{ evento.titulo }}</strong><br>
+                        Inscrito: {{ inscricao.nome_completo }}
+                    </div>
+                    
+                    <a href="{{ url_for('eventos.inscricao_evento', slug=evento.slug) }}" 
+                       class="btn btn-primary mt-3">
+                        Ver Detalhes da Inscrição
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

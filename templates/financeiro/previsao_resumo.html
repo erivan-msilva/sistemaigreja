@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Resumo Anual de Previsões - {{ ano }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-graph-up me-2"></i>Resumo Anual de Previsões</h2>
+            <p class="text-muted mb-0">Comparativo previsto vs realizado - {{ ano }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('previsao.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+            <form method="GET" class="d-inline">
+                <div class="input-group">
+                    <select name="ano" class="form-select" onchange="this.form.submit()">
+                        {% for a in range(ano - 3, ano + 2) %}
+                        <option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cards de Total Anual -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 mb-1">Total Previsto no Ano</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_ano_previsto).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-calculator fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 mb-1">Total Realizado no Ano</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_ano_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 {% if total_ano_realizado > total_ano_previsto %}bg-danger{% else %}bg-info{% endif %} text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 mb-1">Diferença</h6>
+                            <h3 class="mb-0">R$ {{ '{:,.2f}'.format(total_ano_previsto - total_ano_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-{% if total_ano_realizado > total_ano_previsto %}exclamation-triangle{% else %}piggy-bank{% endif %} fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Comparativo Mensal</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="chartResumo" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Tabela de Resumo -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mês</th>
+                            <th class="text-end">Previsto</th>
+                            <th class="text-end">Realizado</th>
+                            <th class="text-end">Diferença</th>
+                            <th class="text-center">% Utilizado</th>
+                            <th class="text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resumo %}
+                        <tr>
+                            <td>
+                                <strong>{{ r.nome_mes }}</strong>
+                            </td>
+                            <td class="text-end">
+                                R$ {{ '{:,.2f}'.format(r.previsto).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td class="text-end">
+                                R$ {{ '{:,.2f}'.format(r.realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td class="text-end {% if r.diferenca < 0 %}text-danger{% elif r.diferenca > 0 %}text-success{% endif %}">
+                                R$ {{ '{:,.2f}'.format(r.diferenca).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td class="text-center">
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if r.percentual > 100 %}bg-danger{% elif r.percentual > 80 %}bg-warning{% else %}bg-success{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ [r.percentual, 100]|min }}%">
+                                        {{ '%.1f'|format(r.percentual) }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('previsao.index', mes=r.mes, ano=ano) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr class="fw-bold">
+                            <td>TOTAL</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(total_ano_previsto).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end">R$ {{ '{:,.2f}'.format(total_ano_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td class="text-end {% if total_ano_previsto - total_ano_realizado < 0 %}text-danger{% else %}text-success{% endif %}">
+                                R$ {{ '{:,.2f}'.format(total_ano_previsto - total_ano_realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td class="text-center">
+                                {% set perc_total = (total_ano_realizado / total_ano_previsto * 100) if total_ano_previsto > 0 else 0 %}
+                                <span class="badge {% if perc_total > 100 %}bg-danger{% elif perc_total > 80 %}bg-warning{% else %}bg-success{% endif %} fs-6">
+                                    {{ '%.1f'|format(perc_total) }}%
+                                </span>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('chartResumo').getContext('2d');
+
+const meses = [{% for r in resumo %}'{{ r.nome_mes[:3] }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+const previsto = [{% for r in resumo %}{{ r.previsto }}{% if not loop.last %}, {% endif %}{% endfor %}];
+const realizado = [{% for r in resumo %}{{ r.realizado }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: meses,
+        datasets: [
+            {
+                label: 'Previsto',
+                data: previsto,
+                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1
+            },
+            {
+                label: 'Realizado',
+                data: realizado,
+                backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 1
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return 'R$ ' + value.toLocaleString('pt-BR');
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

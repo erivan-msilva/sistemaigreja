@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Redefinir Senha - {{ usuario.nome }} - {{ config_igreja.nome }}{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('usuarios.index') }}">Usuários</a>
+</li>
+<li class="breadcrumb-item active">Redefinir Senha</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <!-- Card Principal -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-warning-subtle p-3 me-3">
+                        <i class="bi bi-shield-exclamation-fill fs-4 text-warning"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-semibold">Redefinir Senha</h5>
+                        <small class="text-muted">Definir nova senha para {{ usuario.nome }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <!-- Informação do Usuário Alvo -->
+                <div class="alert alert-light border mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white p-2 me-3"
+                             style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-weight: 600;">
+                            {% set nome_completo = usuario.nome_completo or usuario.nome %}
+                            {% set palavras = nome_completo.split() %}
+                            {% set primeira_inicial = palavras[0][0] if palavras|length > 0 else 'U' %}
+                            {% set segunda_inicial = palavras[1][0] if palavras|length > 1 else '' %}
+                            {{ primeira_inicial }}{{ segunda_inicial }}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">{{ usuario.nome_completo or usuario.nome }}</h6>
+                            <small class="text-muted">{{ usuario.email or 'Sem e-mail cadastrado' }}</small>
+                            <div class="mt-1">
+                                <span class="badge {% if usuario.perfil == 'Administrador' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %}">
+                                    {{ usuario.perfil or 'Usuário' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerta Informativo -->
+                <div class="alert alert-warning-subtle border-warning mb-4">
+                    <div class="d-flex">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-3 mt-1"></i>
+                        <div>
+                            <strong>Redefinição Administrativa</strong>
+                            <p class="mb-0 small mt-1">Esta ação redefinirá a senha do usuário. Ele precisará usar a nova senha no próximo login.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário -->
+                <form method="POST" id="formRedefinirSenha" action="{{ url_for('usuarios.redefinir_senha', id=usuario.id) }}" autocomplete="off">
+                    <!-- Nova Senha -->
+                    <div class="mb-4">
+                        <label for="nova_senha" class="form-label fw-semibold">
+                            <i class="bi bi-shield-plus text-warning me-2"></i>Nova Senha
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                            <input type="password" 
+                                   class="form-control border-start-0" 
+                                   id="nova_senha" 
+                                   name="nova_senha" 
+                                   placeholder="Digite a nova senha"
+                                   autocomplete="new-password"
+                                   data-form-type="other"
+                                   minlength="6"
+                                   required
+                                   autofocus>
+                            <button class="btn btn-outline-secondary border-start-0" 
+                                    type="button" 
+                                    onclick="togglePassword('nova_senha')">
+                                <i class="bi bi-eye" id="nova_senha_icon"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>Mínimo de 6 caracteres
+                        </small>
+                    </div>
+
+                    <!-- Confirmar Nova Senha -->
+                    <div class="mb-4">
+                        <label for="confirmar_senha" class="form-label fw-semibold">
+                            <i class="bi bi-shield-check text-warning me-2"></i>Confirmar Nova Senha
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                            <input type="password" 
+                                   class="form-control border-start-0" 
+                                   id="confirmar_senha" 
+                                   name="confirmar_senha" 
+                                   placeholder="Confirme a nova senha"
+                                   autocomplete="new-password"
+                                   data-form-type="other"
+                                   minlength="6"
+                                   required>
+                            <button class="btn btn-outline-secondary border-start-0" 
+                                    type="button" 
+                                    onclick="togglePassword('confirmar_senha')">
+                                <i class="bi bi-eye" id="confirmar_senha_icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Indicador de Força da Senha -->
+                    <div class="mb-4" id="password-strength" style="display: none;">
+                        <label class="form-label small fw-semibold mb-2">Força da Senha:</label>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar" 
+                                 role="progressbar" 
+                                 id="strength-bar" 
+                                 style="width: 0%">
+                            </div>
+                        </div>
+                        <small class="text-muted mt-1 d-block" id="strength-text">Digite uma senha</small>
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-warning w-100 py-3" id="btnRedefinirSenha">
+                                <i class="bi bi-shield-check me-2"></i>Redefinir Senha
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="#" class="btn btn-outline-info w-100 py-3 btn-senha-auto"
+                               data-url="{{ url_for('usuarios.gerar_senha_temporaria', id=usuario.id) }}"
+                               data-nome="{{ usuario.nome }}">
+                                <i class="bi bi-shuffle me-2"></i>Gerar Automática
+                            </a>
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <a href="{{ url_for('usuarios.index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dicas de Segurança -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-info-subtle border-info">
+                <h6 class="mb-0 fw-semibold text-info-emphasis">
+                    <i class="bi bi-lightbulb-fill me-2"></i>Dicas para uma Senha Segura
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0 small text-muted">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Use no mínimo 8 caracteres
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Combine letras maiúsculas e minúsculas
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Adicione números e símbolos especiais
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                        Evite sequências óbvias (123456, abc123)
+                    </li>
+                    <li>
+                        <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                        Não use informações pessoais (nome, data de nascimento)
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/usuarios.css') }}">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Desabilitar autopreenchimento do navegador
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input[type="password"]');
+        inputs.forEach(input => {
+            input.setAttribute('autocomplete', 'new-password');
+            input.setAttribute('data-form-type', 'other');
+        });
+    });
+
+    // Toggle de visibilidade da senha
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(inputId + '_icon');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    }
+
+    // Verificador de força da senha
+    document.getElementById('nova_senha').addEventListener('input', function(e) {
+        const password = e.target.value;
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.getElementById('strength-text');
+        const container = document.getElementById('password-strength');
+        
+        if (password.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        let strength = 0;
+        let feedback = '';
+        let color = '';
+        
+        // Critérios de força
+        if (password.length >= 6) strength += 20;
+        if (password.length >= 8) strength += 20;
+        if (/[a-z]/.test(password)) strength += 15;
+        if (/[A-Z]/.test(password)) strength += 15;
+        if (/[0-9]/.test(password)) strength += 15;
+        if (/[^a-zA-Z0-9]/.test(password)) strength += 15;
+        
+        // Definir cor e texto
+        if (strength < 40) {
+            color = '#dc3545';
+            feedback = 'Muito fraca';
+        } else if (strength < 60) {
+            color = '#ffc107';
+            feedback = 'Fraca';
+        } else if (strength < 80) {
+            color = '#0dcaf0';
+            feedback = 'Média';
+        } else {
+            color = '#198754';
+            feedback = 'Forte';
+        }
+        
+        strengthBar.style.width = strength + '%';
+        strengthBar.style.backgroundColor = color;
+        strengthText.textContent = feedback;
+        strengthText.style.color = color;
+    });
+
+    // Evento do botão de redefinir senha
+    document.getElementById('btnRedefinirSenha').addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const novaSenha = document.getElementById('nova_senha').value.trim();
+        const confirmarSenha = document.getElementById('confirmar_senha').value.trim();
+        
+        // Validações
+        if (!novaSenha || !confirmarSenha) {
+            alert('⚠️ Por favor, preencha todos os campos.');
+            return false;
+        }
+        
+        if (novaSenha !== confirmarSenha) {
+            alert('⚠️ As senhas não coincidem. Por favor, verifique.');
+            document.getElementById('confirmar_senha').focus();
+            return false;
+        }
+        
+        if (novaSenha.length < 6) {
+            alert('⚠️ A senha deve ter no mínimo 6 caracteres.');
+            document.getElementById('nova_senha').focus();
+            return false;
+        }
+        
+        // Confirmação
+        const userName = '{{ usuario.nome }}';
+        const confirmacao = confirm(`🔐 Redefinir Senha?\n\nDeseja redefinir a senha de ${userName}?\n\nEle precisará usar a nova senha no próximo login.`);
+        
+        if (confirmacao) {
+            document.getElementById('formRedefinirSenha').submit();
+        }
+    });
+    
+    // Prevenir submit padrão do formulário
+    document.getElementById('formRedefinirSenha').addEventListener('submit', function(e) {
+        e.preventDefault();
+        return false;
+    });
+
+    // Gerar senha automática
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.btn-senha-auto').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const nome = this.getAttribute('data-nome');
+                const url = this.getAttribute('data-url');
+                
+                const confirmado = confirm(`🎲 Gerar Senha Automática?\n\nDeseja gerar uma senha temporária aleatória para ${nome}?\n\nUma senha de 8 caracteres será gerada e exibida.`);
+                
+                if (confirmado) {
+                    window.location.href = url;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

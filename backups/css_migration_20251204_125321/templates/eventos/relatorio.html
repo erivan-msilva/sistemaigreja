@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório - {{ evento.titulo }}{% endblock %}
+{% block page_title %}Relatório de Inscrições{% endblock %}
+{% block print_titulo %}Relatório: {{ evento.titulo }}{% endblock %}
+
+{% block page_actions %}
+<button onclick="window.print()" class="btn btn-primary">
+    <i class="bi bi-printer"></i> Imprimir
+</button>
+<a href="{{ url_for('eventos.visualizar', id=evento.id) }}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Voltar
+</a>
+{% endblock %}
+
+{% block content %}
+    </div>
+</div>
+
+<!-- KPIs em cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-primary h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;"><i class="bi bi-people fs-4"></i></span>
+                <div>
+                    <div class="fw-bold fs-4">{{ inscricoes|length }}</div>
+                    <div class="small text-muted">Total de Inscritos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;"><i class="bi bi-person-check fs-4"></i></span>
+                <div>
+                    <div class="fw-bold fs-4">{{ inscricoes|selectattr('status_inscricao', 'equalto', 'Confirmada')|list|length }}</div>
+                    <div class="small text-muted">Confirmadas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;"><i class="bi bi-clipboard-check fs-4"></i></span>
+                <div>
+                    <div class="fw-bold fs-4">{{ inscricoes|selectattr('checkin', 'equalto', true)|list|length }}</div>
+                    <div class="small text-muted">Check-ins</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-warning h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;"><i class="bi bi-cash-coin fs-4"></i></span>
+                <div>
+                    <div class="fw-bold fs-4">R$ {{ "%.2f"|format(inscricoes|selectattr('valor_pago')|map(attribute='valor_pago')|sum) }}</div>
+                    <div class="small text-muted">Receita Total</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela moderna -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover align-middle mb-0 w-100">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Participante</th>
+                    <th>Contato</th>
+                    <th>Data Inscrição</th>
+                    <th>Status</th>
+                    {% if evento.requer_pagamento %}
+                    <th>Pagamento</th>
+                    <th>Valor</th>
+                    {% endif %}
+                    <th>Check-in</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscricao in inscricoes %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ inscricao.nome_completo }}</div>
+                        <span class="badge rounded-pill border border-primary-subtle bg-primary bg-opacity-10 text-primary small">{{ inscricao.tipo_participante if inscricao.tipo_participante else 'Participante' }}</span>
+                    </td>
+                    <td>
+                        <div class="small text-dark">{{ inscricao.email }}</div>
+                        <div class="small text-muted">{{ inscricao.telefone }}</div>
+                    </td>
+                    <td>{{ inscricao.data_inscricao.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        {% if inscricao.status_inscricao == 'Confirmada' %}
+                        <span class="badge rounded-pill border border-success bg-success bg-opacity-10 text-success small" style="background-color: #e6f9ed !important; color: #146c43 !important; border-color: #b6eccb !important;">{{ inscricao.status_inscricao }}</span>
+                        {% elif inscricao.status_inscricao == 'Pendente' %}
+                        <span class="badge rounded-pill border border-warning bg-warning bg-opacity-10 text-warning small" style="background-color: #fff8e1 !important; color: #b26a00 !important; border-color: #ffe082 !important;">{{ inscricao.status_inscricao }}</span>
+                        {% else %}
+                        <span class="badge rounded-pill border border-secondary-subtle bg-secondary bg-opacity-10 text-secondary small">{{ inscricao.status_inscricao }}</span>
+                        {% endif %}
+                    </td>
+                    {% if evento.requer_pagamento %}
+                    <td>
+                        <span class="badge rounded-pill border border-info-subtle bg-info bg-opacity-10 text-info small">{{ inscricao.status_pagamento }}</span>
+                    </td>
+                    <td>
+                        {% if inscricao.valor_pago %}
+                        <span class="badge rounded-pill border border-warning-subtle bg-warning bg-opacity-10 text-warning small">R$ {{ "%.2f"|format(inscricao.valor_pago) }}</span>
+                        {% else %}-{% endif %}
+                    </td>
+                    {% endif %}
+                    <td>
+                        {% if inscricao.checkin %}
+                        <span class="badge rounded-pill border border-success-subtle bg-success bg-opacity-10 text-success small"><i class="bi bi-check-circle"></i> Sim</span>
+                        {% else %}
+                        <span class="badge rounded-pill border border-danger-subtle bg-danger bg-opacity-10 text-danger small"><i class="bi bi-x-circle"></i> Não</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* Badges sutis */
+    .badge[role], .badge[aria-label], .badge.rounded-pill {
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        border-width: 1.5px;
+    }
+    /* Print Styles */
+    @media print {
+        body, html { background: #fff !important; color: #000 !important; }
+        .sidebar, .navbar, .page-actions, .btn, .card-header, .card-footer, .breadcrumb, .alert, .shadow-sm, .shadow, .dropdown, .dropdown-menu, .dropdown-toggle, .form-control, .form-select, .input-group, .table-hover tbody tr:hover { display: none !important; }
+        #print-header { display: block !important; margin-bottom: 2rem; }
+        .card, .card-body { box-shadow: none !important; border: 1px solid #bbb !important; background: #fff !important; page-break-inside: avoid; }
+        .card, .card-body, .table { width: 100% !important; max-width: 100% !important; }
+        .table { border: 1px solid #bbb !important; }
+        .table th, .table td { background: #fff !important; color: #000 !important; border-color: #bbb !important; }
+        .row, .col-6, .col-md-3 { display: block !important; width: 100% !important; }
+        .badge { color: #000 !important; background: #eee !important; border-color: #bbb !important; }
+        /* Badge de status personalizada para impressão */
+        .badge.bg-success, .badge.bg-success.bg-opacity-10 { background: #e6f9ed !important; color: #146c43 !important; border-color: #b6eccb !important; }
+        .badge.bg-warning, .badge.bg-warning.bg-opacity-10 { background: #fff8e1 !important; color: #b26a00 !important; border-color: #ffe082 !important; }
+    }
+    #print-header { display: none; }
+</style>
+{% endblock %}

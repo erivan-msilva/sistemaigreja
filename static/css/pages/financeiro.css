@@ -1,0 +1,720 @@
+/**
+ * Sistema de Gestao de Igreja MEVAM
+ * Arquivo: pages/financeiro.css
+ * Gerado automaticamente em: 04/12/2025 12:53
+ * 
+ * NAO EDITE DIRETAMENTE - Use a estrutura modular de CSS
+ */
+
+/* ========================================
+   Origem: financeiro/comprovante_dizimo.html
+   ======================================== */
+
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .comprovante-wrapper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: 1px solid #ddd !important;
+            }
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+        }
+        
+        .no-print {
+            max-width: 550px;
+            margin: 0 auto 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .comprovante-wrapper {
+            max-width: 550px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* Header com logo e nome da igreja */
+        .header-igreja {
+            text-align: center;
+            padding: 20px 20px 15px;
+            border-bottom: 3px solid #198754;
+        }
+        
+        .logo-igreja {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        
+        .logo-placeholder {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .nome-igreja {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+        
+        .razao-social {
+            font-size: 10px;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+        
+        .cnpj {
+            font-size: 9px;
+            color: #6c757d;
+        }
+        
+        /* Título do Comprovante */
+        .titulo-comprovante {
+            background: #198754;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        /* Corpo do comprovante */
+        .corpo-comprovante {
+            padding: 20px;
+        }
+        
+        /* Valor em destaque */
+        .valor-container {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .valor-label {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+        
+        .valor-principal {
+            font-size: 28px;
+            font-weight: 700;
+            color: #198754;
+        }
+        
+        /* Card do contribuinte */
+        .contribuinte-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 3px solid #198754;
+        }
+        
+        .contribuinte-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .contribuinte-nome {
+            font-weight: 600;
+            font-size: 13px;
+            color: #212529;
+            margin-bottom: 1px;
+        }
+        
+        .contribuinte-label {
+            font-size: 10px;
+            color: #6c757d;
+        }
+        
+        /* Tabela de detalhes */
+        .detalhes-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .detalhes-table tr {
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .detalhes-table tr:last-child {
+            border-bottom: none;
+        }
+        
+        .detalhes-table td {
+            padding: 8px 3px;
+        }
+        
+        .detalhes-table .label-col {
+            color: #6c757d;
+            width: 45%;
+        }
+        
+        .detalhes-table .value-col {
+            text-align: right;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #198754;
+            color: white;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        /* Versículo */
+        .versiculo-container {
+            margin-top: 18px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fff9e6, #fff3cd);
+            border-radius: 6px;
+            text-align: center;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .versiculo-texto {
+            font-style: italic;
+            color: #495057;
+            font-size: 11px;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        
+        .versiculo-ref {
+            font-size: 10px;
+            font-weight: 600;
+            color: #856404;
+        }
+        
+        /* Rodapé */
+        .rodape-comprovante {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .rodape-info {
+            font-size: 9px;
+            color: #6c757d;
+            margin-bottom: 2px;
+        }
+        
+        .rodape-info i {
+            margin-right: 4px;
+            color: #198754;
+        }
+        
+        /* Data de emissão */
+        .emissao-info {
+            text-align: center;
+            font-size: 8px;
+            color: #adb5bd;
+            padding: 6px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        /* Status de agradecimento */
+        .agradecimento-status {
+            margin-top: 15px;
+            padding: 10px;
+            background: #d1e7dd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: #0f5132;
+        }
+
+        /* Segunda via destacada */
+        .segunda-via {
+            margin-top: 20px;
+            border-top: 2px dashed #dee2e6;
+            padding-top: 10px;
+            position: relative;
+        }
+
+        .segunda-via::before {
+            content: "✂ Recorte aqui";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5f5f5;
+            padding: 0 10px;
+            font-size: 9px;
+            color: #adb5bd;
+        }
+
+        @media print {
+            .segunda-via::before {
+                background: white;
+            }
+        }
+
+        .via-membro {
+            font-size: 9px;
+            text-align: center;
+            color: #6c757d;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .via-membro strong {
+            display: block;
+            font-size: 11px;
+            color: #212529;
+            margin-bottom: 3px;
+        }
+
+/* ========================================
+   Origem: financeiro/formulario.html
+   ======================================== */
+
+.form-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .form-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .section-divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+    }
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .section-divider span {
+        padding: 0 1rem;
+        color: #6c757d;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .type-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+    .type-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+    .type-card.active {
+        border-color: var(--bs-primary);
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    .type-card.active.receita {
+        border-color: var(--bs-success);
+        background-color: rgba(25, 135, 84, 0.05);
+    }
+    .type-card.active.despesa {
+        border-color: var(--bs-danger);
+        background-color: rgba(220, 53, 69, 0.05);
+    }
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .upload-area:hover {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.02);
+    }
+    .upload-area.dragover {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+
+/* ========================================
+   Origem: financeiro/index.html
+   ======================================== */
+
+@media print {
+        .no-print {
+            display: none !important;
+        }
+    }
+
+/* ========================================
+   Origem: financeiro/orcamento.html
+   ======================================== */
+
+.kpi-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .progress-thin {
+        height: 6px;
+        border-radius: 3px;
+    }
+    .table-orcamento tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-orcamento tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+    .progress-bar-animated {
+        animation: progress-bar-stripes 1s linear infinite;
+    }
+    .badge-saldo {
+        font-size: 0.85rem;
+        padding: 0.5em 0.8em;
+    }
+
+/* ========================================
+   Origem: financeiro/orcamento_detalhes.html
+   ======================================== */
+
+.info-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .info-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .stat-item {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        margin-bottom: 0.75rem;
+    }
+    .progress-lg {
+        height: 12px;
+        border-radius: 6px;
+    }
+    .table-lancamentos tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-lancamentos tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+/* ========================================
+   Origem: financeiro/orcamento_form.html
+   ======================================== */
+
+.form-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .form-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .section-divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+    }
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .section-divider span {
+        padding: 0 1rem;
+        color: #6c757d;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .form-floating-icon {
+        position: relative;
+    }
+    .form-floating-icon .icon-addon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        z-index: 5;
+    }
+    .form-floating-icon input,
+    .form-floating-icon select {
+        padding-left: 2.5rem;
+    }
+    .tip-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+
+/* ========================================
+   Origem: financeiro/relatorio.html
+   ======================================== */
+
+.kpi-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .filter-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .filter-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+    }
+    .table-relatorio tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-relatorio tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        max-height: 300px;
+    }
+    .chart-container canvas {
+        max-height: 300px !important;
+    }
+    .badge-saldo {
+        font-size: 0.85rem;
+        padding: 0.5em 0.8em;
+    }
+    .stat-mini {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+
+/* ========================================
+   Origem: financeiro/relatorio.html
+   ======================================== */
+
+@media print {
+    /* Ocultar elementos desnecessários */
+    .sidebar, .navbar, .btn, .d-print-none, .filter-card {
+        display: none !important;
+    }
+    
+    body, html {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'Times New Roman', serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .relatorio-impressao {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .d-none.d-print-block {
+        display: block !important;
+    }
+    
+    .d-none.d-print-flex {
+        display: flex !important;
+    }
+    
+    .card, .card-body {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .table {
+        width: 100% !important;
+        font-size: 9pt;
+        border: 1px solid #333 !important;
+    }
+    
+    .table thead {
+        display: table-header-group !important;
+        background-color: #333 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    .table tfoot {
+        display: table-footer-group !important;
+    }
+    
+    .table th, .table td {
+        background: #fff !important;
+        color: #000 !important;
+        border-color: #333 !important;
+    }
+    
+    .badge {
+        border: 1px solid #333 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    .assinaturas-impressao {
+        page-break-inside: avoid;
+        margin-top: 50px;
+    }
+    
+    .card-body {
+        page-break-inside: auto;
+    }
+    
+    tr {
+        page-break-inside: avoid;
+    }
+    
+    img {
+        filter: grayscale(100%) !important;
+        -webkit-filter: grayscale(100%) !important;
+    }
+    
+    /* KPIs para impressão */
+    .kpi-card {
+        border: 1px solid #ddd !important;
+        margin-bottom: 10px !important;
+    }
+}
+
+/* Estilos para tela */
+.relatorio-impressao .card-header h3 {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.relatorio-impressao .border-bottom {
+    border-width: 2px !important;
+}
+
+/* ========================================
+   Origem: financeiro/relatorio_novo.html
+   ======================================== */
+
+/* Estilos para tela */
+.cabecalho-relatorio {
+    page-break-inside: avoid;
+}
+
+@media print {
+    /* Ocultar elementos de navegação */
+    .no-print, nav, .sidebar, .btn {
+        display: none !important;
+    }
+
+    /* Ajustes de página */
+    @page {
+        margin: 1cm;
+        size: A4;
+    }
+
+    body {
+        background: white;
+    }
+
+    /* Otimizar tabelas para impressão */
+    table {
+        page-break-inside: auto;
+        font-size: 10px;
+    }
+
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    /* Garantir cores na impressão */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+
+    /* Assinaturas sempre na mesma página */
+    .assinaturas {
+        page-break-inside: avoid;
+    }
+
+    /* Card sem sombra na impressão */
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
+

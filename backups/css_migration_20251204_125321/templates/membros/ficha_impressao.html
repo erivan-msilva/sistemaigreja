@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Membro - {{ membro.nome_completo }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #34495e;
+            --border-color: #e0e0e0;
+            --bg-paper: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            background-color: #525659; /* Fundo cinza para visualização na tela */
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Botões de Ação (Tela apenas) */
+        .actions-bar {
+            width: 210mm;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: inherit;
+        }
+
+        .btn-print { background: #3498db; color: white; }
+        .btn-close { background: #e74c3c; color: white; }
+        .btn:hover { opacity: 0.9; }
+
+        /* A Folha A4 */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 15mm;
+            background: var(--bg-paper);
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cabeçalho */
+        .header {
+            display: flex;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .header-info h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #2c5aa0;
+            margin: 0 0 5px 0;
+            font-weight: 700;
+        }
+
+        .header-info p {
+            font-size: 9px;
+            color: #555;
+            margin: 2px 0;
+            line-height: 1.4;
+        }
+
+        /* Título do Documento */
+        .doc-title {
+            text-align: center;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .doc-title h2 {
+            margin: 0;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+        }
+
+        .doc-meta {
+            font-size: 10px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        /* Layout Principal (Foto + Info) */
+        .main-profile {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .photo-box {
+            width: 130px;
+            height: 170px;
+            border: 1px solid #ddd;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Estilo dos Campos */
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 Colunas por padrão */
+            gap: 15px 20px; /* Espaço vertical e horizontal */
+            margin-bottom: 5px;
+        }
+
+        .grid-full {
+            grid-column: 1 / -1; /* Ocupa toda a largura */
+        }
+
+        .field-group {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 2px;
+        }
+
+        .label {
+            font-size: 9px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .value {
+            font-size: 12px;
+            color: #000;
+            font-weight: 500;
+            min-height: 14px;
+        }
+
+        /* Seções */
+        .section-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            border-bottom: 2px solid #eee;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header i {
+            color: #aaa;
+        }
+
+        /* Assinaturas */
+        .signatures {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            page-break-inside: avoid;
+            margin-bottom: 20px;
+        }
+
+        .sign-box {
+            width: 45%;
+            text-align: center;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            margin-bottom: 8px;
+            margin-top: 50px;
+        }
+
+        .sign-name {
+            font-size: 11px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .sign-role {
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* Rodapé Fixo */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            page-break-inside: avoid;
+        }
+
+        /* Badge de Status */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #000;
+        }
+
+        /* CONFIGURAÇÃO DE IMPRESSÃO */
+        @media print {
+            body {
+                background: none;
+                margin: 0;
+                padding: 0;
+            }
+            .actions-bar { display: none; }
+            .page {
+                width: 100%;
+                height: auto;
+                box-shadow: none;
+                margin: 0;
+                padding: 0; /* A margem é controlada pelo @page */
+                border: none;
+            }
+            @page {
+                size: A4;
+                margin: 10mm 15mm; /* Margem da impressora */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="actions-bar no-print">
+        <button onclick="window.print()" class="btn btn-print">
+            <i class="bi bi-printer-fill"></i> Imprimir
+        </button>
+        <button onclick="window.close()" class="btn btn-close">
+            <i class="bi bi-x-circle-fill"></i> Fechar
+        </button>
+    </div>
+
+    <div class="page">
+        
+        <header class="header">
+            <div class="logo-box">
+                {% if config and config.logo %}
+                <img src="{{ url_for('static', filename=config.logo) }}" class="logo-img" alt="Logo">
+                {% else %}
+                <i class="bi bi-church" style="font-size: 40px; color: #ccc;"></i>
+                {% endif %}
+            </div>
+            <div class="header-info">
+                <h1>{{ config.nome_igreja if config else 'MEVAM' }}</h1>
+                <p style="font-weight: 600; color: #000; margin: 3px 0;">{{ config.razao_social if config else 'MISSÃO EVANGÉLICA VINDE A MIM - MEVAM' }}</p>
+                <p><strong>CNPJ:</strong> {{ config.cnpj if config else '37.705.916/0001-57' }}</p>
+                <p>{{ config.endereco if config else 'Qnn 2 Loja 07 Ceilândia Brasília-DF - Brasília/DF - CEP:' }}</p>
+                <p><strong>Tel:</strong> {{ config.telefone if config else '61 99818-7484' }} | <strong>E-mail:</strong> {{ config.email if config else 'contatomevam@gmail.com' }} | {{ config.site if config else 'https://mevambrasilia.netlify.app/' }}</p>
+            </div>
+        </header>
+
+        <div class="doc-title">
+            <h2>Ficha Cadastral de Membro</h2>
+            <div class="doc-meta">Documento gerado em {{ now().strftime('%d/%m/%Y às %H:%M') }}</div>
+        </div>
+
+        <div class="main-profile">
+            <div class="photo-box">
+                {% if membro.foto_perfil %}
+                <img src="{{ url_for('static', filename='uploads/membros/' + membro.foto_perfil) }}" alt="Foto">
+                {% else %}
+                <i class="bi bi-person-fill" style="font-size: 60px; color: #ccc;"></i>
+                {% endif %}
+            </div>
+
+            <div class="main-data">
+                <div class="grid-section" style="grid-template-columns: 1fr;">
+                    <div class="field-group">
+                        <span class="label">Nome Completo</span>
+                        <div class="value" style="font-size: 16px; font-weight: 700;">{{ membro.nome_completo }}</div>
+                    </div>
+                </div>
+                <div class="grid-section" style="margin-top: 15px;">
+                    <div class="field-group">
+                        <span class="label">Número do Membro</span>
+                        <div class="value">{{ membro.numero_membro or '---' }}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Status</span>
+                        <div class="value">
+                            <span class="status-badge">{{ membro.status_eclesiastico }}</span>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Cargo / Função</span>
+                        <div class="value">{{ membro.cargo_eclesiastico or 'Membro' }}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Tempo de Membresia</span>
+                        <div class="value">
+                            {% if membro.data_entrada %}
+                                {{ ((now().date() - membro.data_entrada).days / 365)|round(1) }} anos
+                            {% else %} - {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-person-lines-fill"></i> Dados Pessoais
+        </div>
+        <div class="grid-section" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field-group">
+                <span class="label">CPF</span>
+                <div class="value">{{ membro.cpf or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">RG</span>
+                <div class="value">{{ membro.rg or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Data de Nascimento</span>
+                <div class="value">{{ membro.data_nascimento|format_date if membro.data_nascimento else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Estado Civil</span>
+                <div class="value">{{ membro.estado_civil or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Nacionalidade</span>
+                <div class="value">{{ membro.nacionalidade or 'Brasileira' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Naturalidade</span>
+                <div class="value">{{ membro.naturalidade or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Profissão</span>
+                <div class="value">{{ membro.profissao or '-' }}</div>
+            </div>
+            <div class="field-group grid-full"> <span class="label">Escolaridade</span>
+                <div class="value">{{ membro.escolaridade or '-' }}</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-geo-alt-fill"></i> Contato e Endereço
+        </div>
+        <div class="grid-section">
+            <div class="field-group">
+                <span class="label">Telefone / Celular</span>
+                <div class="value">{{ membro.telefone or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Email</span>
+                <div class="value">{{ membro.email or '-' }}</div>
+            </div>
+            {% if membro.endereco_obj %}
+            <div class="field-group grid-full">
+                <span class="label">Endereço Residencial</span>
+                <div class="value">
+                    {{ membro.endereco_obj.logradouro }}, {{ membro.endereco_obj.numero }}
+                    {% if membro.endereco_obj.complemento %} - {{ membro.endereco_obj.complemento }}{% endif %}
+                    - {{ membro.endereco_obj.bairro }}
+                </div>
+            </div>
+            <div class="field-group">
+                <span class="label">Cidade / UF</span>
+                <div class="value">{{ membro.endereco_obj.cidade }} / {{ membro.endereco_obj.uf }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">CEP</span>
+                <div class="value">{{ membro.endereco_obj.cep }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-book-half"></i> Dados Eclesiásticos
+        </div>
+        <div class="grid-section" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field-group">
+                <span class="label">Data de Batismo</span>
+                <div class="value">{{ membro.data_batismo|format_date if membro.data_batismo else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Data de Entrada</span>
+                <div class="value">{{ membro.data_entrada|format_date if membro.data_entrada else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Validade Carteirinha</span>
+                <div class="value">{{ membro.carteirinha_validade.strftime('%d/%m/%Y') if membro.carteirinha_validade else '-' }}</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-people-fill"></i> Filiação
+        </div>
+        <div class="grid-section">
+            <div class="field-group">
+                <span class="label">Nome do Pai</span>
+                <div class="value">{{ membro.filiacao_pai or 'Não informado' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Nome da Mãe</span>
+                <div class="value">{{ membro.filiacao_mae or 'Não informado' }}</div>
+            </div>
+        </div>
+
+        <div class="signatures">
+            <div class="sign-box">
+                <div class="sign-line"></div>
+                <span class="sign-name">{{ membro.nome_completo }}</span>
+                <span class="sign-role">Membro / Declarante</span>
+            </div>
+            <div class="sign-box">
+                <div class="sign-line"></div>
+                <span class="sign-name">{{ current_user.nome }}</span> <span class="sign-role">Secretaria / Pastor Responsável</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            {{ config.razao_social if config else 'MEVAM - Missão Evangélica Vinde a Mim' }} &bull; Sistema de Gestão Eclesiástica<br>
+            Este documento é de uso interno e contém dados sensíveis protegidos pela LGPD.
+        </div>
+
+    </div>
+
+</body>
+</html>

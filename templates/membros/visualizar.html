@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}{{ membro.nome_completo }}{% endblock %}
+{% block page_title %}Perfil do Membro{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                {% if membro.foto_perfil %}
+    <img src="{{ url_for('static', filename='uploads/membros/' + membro.foto_perfil) }}" 
+         alt="Foto de {{ membro.nome_completo }}" 
+         class="rounded-circle mb-3 shadow" 
+         style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #f0f0f0;">
+{% else %}
+    <div class="rounded-circle bg-gradient shadow d-inline-flex align-items-center justify-content-center mb-3" 
+         style="width: 180px; height: 180px; font-size: 4rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        {{ membro.nome_completo.split()[0][0].upper() }}{% if membro.nome_completo.split()|length > 1 %}{{ membro.nome_completo.split()[-1][0].upper() }}{% endif %}
+    </div>
+{% endif %}
+                <h3 class="mb-1 mt-3">{{ membro.nome_completo }}</h3>
+                <p class="text-muted mb-2">
+                    <i class="bi bi-award-fill text-primary"></i> {{ membro.cargo_eclesiastico or 'Membro' }}
+                </p>
+                <p class="mb-3">
+                    <span class="badge bg-{{ 'success' if membro.status_eclesiastico == 'Ativo' else 'warning' if membro.status_eclesiastico == 'Visitante' else 'secondary' }} fs-6 px-3 py-2">
+                        <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> {{ membro.status_eclesiastico }}
+                    </span>
+                </p>
+                
+                <div class="d-grid gap-2 mb-3">
+                    {% if membro.email %}
+                    <a href="mailto:{{ membro.email }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-envelope"></i> Enviar Email
+                    </a>
+                    {% endif %}
+                    {% if membro.whatsapp %}
+                    <a href="https://wa.me/55{{ membro.whatsapp.replace('(','').replace(')','').replace('-','').replace(' ','') }}" target="_blank" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-whatsapp"></i> WhatsApp
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{{ url_for('membros.editar', id=membro.id) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{{ url_for('membros.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card de Carteirinha -->
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-card-heading"></i> Carteirinha de Membro</h5>
+            </div>
+            <div class="card-body">
+                {% if membro.carteirinha_codigo %}
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Número do Membro</small>
+                    <p class="mb-0 fw-bold">{{ membro.numero_membro }}</p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Validade</small>
+                    <p class="mb-0">
+                        <strong>{{ membro.carteirinha_validade.strftime('%d/%m/%Y') }}</strong>
+                        {% if membro.carteirinha_valida() %}
+                        <span class="badge bg-success ms-2">Válida</span>
+                        {% else %}
+                        <span class="badge bg-danger ms-2">Vencida</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Emitida em</small>
+                    <p class="mb-0">{{ membro.carteirinha_emitida_em.strftime('%d/%m/%Y %H:%M') if membro.carteirinha_emitida_em else '-' }}</p>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('membros.preview_carteirinha', id=membro.id) }}" 
+                       class="btn btn-outline-primary" target="_blank">
+                        <i class="bi bi-eye"></i> Visualizar Carteirinha
+                    </a>
+                    <a href="{{ url_for('membros.download_carteirinha', id=membro.id) }}" 
+                       class="btn btn-primary" target="_blank">
+                        <i class="bi bi-download"></i> Baixar Carteirinha (PDF)
+                    </a>
+                    <form method="POST" action="{{ url_for('membros.gerar_carteirinha', id=membro.id) }}" id="formRenovarCarteirinha">
+                        <button type="button" class="btn btn-outline-info w-100" onclick="confirmarRenovacao()">
+                            <i class="bi bi-arrow-clockwise"></i> Renovar Carteirinha
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle"></i> Carteirinha não gerada ainda.
+                </div>
+                <form method="POST" action="{{ url_for('membros.gerar_carteirinha', id=membro.id) }}">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-card-heading"></i> Gerar Carteirinha
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-church"></i> Informações Eclesiásticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3 pb-3 border-bottom">
+                    <small class="text-muted d-block mb-1"><i class="bi bi-check-circle"></i> Status</small>
+                    <p class="mb-0 fw-bold">{{ membro.status_eclesiastico }}</p>
+                </div>
+                {% if membro.cargo_eclesiastico %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <small class="text-muted d-block mb-1"><i class="bi bi-award"></i> Cargo</small>
+                    <p class="mb-0 fw-bold">{{ membro.cargo_eclesiastico }}</p>
+                </div>
+                {% endif %}
+                {% if membro.data_conversao %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <small class="text-muted d-block mb-1"><i class="bi bi-heart-fill text-danger"></i> Data de Conversão</small>
+                    <p class="mb-0">{{ membro.data_conversao.strftime('%d/%m/%Y') }}</p>
+                </div>
+                {% endif %}
+                {% if membro.data_batismo %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <small class="text-muted d-block mb-1"><i class="bi bi-droplet-fill text-info"></i> Data de Batismo</small>
+                    <p class="mb-0">{{ membro.data_batismo.strftime('%d/%m/%Y') }}</p>
+                </div>
+                {% endif %}
+                {% if membro.data_entrada %}
+                <div class="mb-0">
+                    <small class="text-muted d-block mb-1"><i class="bi bi-door-open"></i> Data de Entrada</small>
+                    <p class="mb-0">{{ membro.data_entrada.strftime('%d/%m/%Y') }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person-fill text-primary"></i> Informações Pessoais</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% if membro.data_nascimento %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-calendar-event"></i> Data de Nascimento</small>
+                            <p class="mb-0 fw-semibold">{{ membro.data_nascimento.strftime('%d/%m/%Y') }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.cpf %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-card-text"></i> CPF</small>
+                            <p class="mb-0 fw-semibold">{{ membro.cpf }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.rg %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-card-heading"></i> RG</small>
+                            <p class="mb-0 fw-semibold">{{ membro.rg }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.estado_civil %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-heart"></i> Estado Civil</small>
+                            <p class="mb-0 fw-semibold">{{ membro.estado_civil }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.nacionalidade %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-flag"></i> Nacionalidade</small>
+                            <p class="mb-0 fw-semibold">{{ membro.nacionalidade }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.naturalidade %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-geo-alt"></i> Naturalidade</small>
+                            <p class="mb-0 fw-semibold">{{ membro.naturalidade }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.filiacao_pai %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-person"></i> Filiação (Pai)</small>
+                            <p class="mb-0 fw-semibold">{{ membro.filiacao_pai }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.filiacao_mae %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-person"></i> Filiação (Mãe)</small>
+                            <p class="mb-0 fw-semibold">{{ membro.filiacao_mae }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.profissao %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-briefcase"></i> Profissão</small>
+                            <p class="mb-0 fw-semibold">{{ membro.profissao }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.escolaridade %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-book"></i> Escolaridade</small>
+                            <p class="mb-0 fw-semibold">{{ membro.escolaridade }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-telephone-fill text-success"></i> Contato</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% if membro.email %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-envelope"></i> Email</small>
+                            <p class="mb-0"><a href="mailto:{{ membro.email }}" class="text-decoration-none">{{ membro.email }}</a></p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.telefone %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-telephone"></i> Telefone</small>
+                            <p class="mb-0"><a href="tel:{{ membro.telefone }}" class="text-decoration-none">{{ membro.telefone }}</a></p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if membro.whatsapp %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-whatsapp text-success"></i> WhatsApp</small>
+                            <p class="mb-0"><a href="https://wa.me/55{{ membro.whatsapp.replace('(','').replace(')','').replace('-','').replace(' ','') }}" target="_blank" class="text-decoration-none text-success">{{ membro.whatsapp }}</a></p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-bell"></i> Aceita Comunicações</small>
+                            <p class="mb-0">
+                                {% if membro.aceita_comunicacoes %}
+                                <span class="badge bg-success">Sim</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Não</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-house-fill text-info"></i> Endereço</h5>
+            </div>
+            <div class="card-body">
+                {% if membro.endereco_obj %}
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-geo-alt-fill text-danger me-3 fs-4"></i>
+                    <div>
+                        <p class="mb-1 fw-semibold">{{ membro.endereco_obj.endereco_completo() }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Endereço não informado</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if membro.observacoes %}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text text-warning"></i> Observações</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light mb-0" role="alert">
+                    <i class="bi bi-info-circle text-primary"></i>
+                    {{ membro.observacoes }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history text-secondary"></i> Histórico de Alterações</h5>
+            </div>
+            <div class="card-body">
+                {% if historico %}
+                <div class="timeline">
+                    {% for item in historico %}
+                    <div class="d-flex mb-4 {% if not loop.last %}pb-3 border-bottom{% endif %}">
+                        <div class="flex-shrink-0 me-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" 
+                                 style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <i class="bi bi-{{ 'plus-circle' if item.tipo_evento == 'Cadastro' else 'pencil' if item.tipo_evento == 'Atualização' else 'clock' }}"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="mb-0 fw-bold text-primary">{{ item.tipo_evento }}</h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar3"></i> {{ item.data_registro.strftime('%d/%m/%Y') }}
+                                    <i class="bi bi-clock ms-2"></i> {{ item.data_registro.strftime('%H:%M') }}
+                                </small>
+                            </div>
+                            <p class="text-muted mb-0">{{ item.descricao }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox display-1 d-block mb-3 opacity-25"></i>
+                    <p class="mb-0">Nenhum histórico registrado ainda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,559 @@
+/*
+ * MEVAM - Sistema de Gestão de Igreja
+ * CSS Personalizado MEVAM
+ * Data: 04/12/2025
+ */
+
+/* ============================================
+   VARIÁVEIS CSS CUSTOMIZADAS
+   ============================================ */
+:root {
+    /* Cores MEVAM */
+    --mevam-primary: #2c3e50;
+    --mevam-secondary: #34495e;
+    --mevam-accent: #3498db;
+    --mevam-success: #27ae60;
+    --mevam-warning: #f39c12;
+    --mevam-danger: #e74c3c;
+    --mevam-light: #ecf0f1;
+    --mevam-dark: #1a252f;
+    
+    /* Tipografia */
+    --mevam-font-primary: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --mevam-font-secondary: 'Arial', sans-serif;
+    
+    /* Espaçamentos */
+    --mevam-spacing-xs: 0.25rem;
+    --mevam-spacing-sm: 0.5rem;
+    --mevam-spacing-md: 1rem;
+    --mevam-spacing-lg: 1.5rem;
+    --mevam-spacing-xl: 2rem;
+    
+    /* Bordas */
+    --mevam-border-radius: 0.375rem;
+    --mevam-border-radius-sm: 0.25rem;
+    --mevam-border-radius-lg: 0.5rem;
+    
+    /* Sombras */
+    --mevam-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --mevam-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --mevam-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   LAYOUT GERAL MEVAM
+   ============================================ */
+.mevam-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--mevam-spacing-md);
+}
+
+.mevam-header {
+    background: linear-gradient(135deg, var(--mevam-primary), var(--mevam-secondary));
+    color: white;
+    padding: var(--mevam-spacing-lg) 0;
+    margin-bottom: var(--mevam-spacing-xl);
+    box-shadow: var(--mevam-shadow-md);
+}
+
+.mevam-header .logo {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+}
+
+.mevam-header h1 {
+    font-family: var(--mevam-font-primary);
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.mevam-header .subtitle {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin-top: var(--mevam-spacing-xs);
+}
+
+/* ============================================
+   CARDS E COMPONENTES
+   ============================================ */
+.mevam-card {
+    background: white;
+    border-radius: var(--mevam-border-radius);
+    box-shadow: var(--mevam-shadow-md);
+    padding: var(--mevam-spacing-lg);
+    margin-bottom: var(--mevam-spacing-lg);
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.mevam-card:hover {
+    box-shadow: var(--mevam-shadow-lg);
+    transform: translateY(-2px);
+}
+
+.mevam-card-header {
+    border-bottom: 2px solid var(--mevam-light);
+    padding-bottom: var(--mevam-spacing-md);
+    margin-bottom: var(--mevam-spacing-lg);
+}
+
+.mevam-card-title {
+    color: var(--mevam-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ============================================
+   BOTÕES CUSTOMIZADOS MEVAM
+   ============================================ */
+.btn-mevam-primary {
+    background: linear-gradient(135deg, var(--mevam-primary), var(--mevam-secondary));
+    border: none;
+    color: white;
+    padding: var(--mevam-spacing-sm) var(--mevam-spacing-lg);
+    border-radius: var(--mevam-border-radius);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: var(--mevam-shadow-sm);
+}
+
+.btn-mevam-primary:hover {
+    background: linear-gradient(135deg, var(--mevam-secondary), var(--mevam-dark));
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: var(--mevam-shadow-md);
+}
+
+.btn-mevam-secondary {
+    background: transparent;
+    border: 2px solid var(--mevam-primary);
+    color: var(--mevam-primary);
+    padding: var(--mevam-spacing-sm) var(--mevam-spacing-lg);
+    border-radius: var(--mevam-border-radius);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+.btn-mevam-secondary:hover {
+    background: var(--mevam-primary);
+    color: white;
+}
+
+.btn-mevam-success {
+    background: var(--mevam-success);
+    border: none;
+    color: white;
+}
+
+.btn-mevam-warning {
+    background: var(--mevam-warning);
+    border: none;
+    color: white;
+}
+
+.btn-mevam-danger {
+    background: var(--mevam-danger);
+    border: none;
+    color: white;
+}
+
+/* ============================================
+   FORMULÁRIOS CUSTOMIZADOS
+   ============================================ */
+.mevam-form-group {
+    margin-bottom: var(--mevam-spacing-lg);
+}
+
+.mevam-label {
+    display: block;
+    font-weight: 600;
+    color: var(--mevam-primary);
+    margin-bottom: var(--mevam-spacing-sm);
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+.mevam-input {
+    width: 100%;
+    padding: var(--mevam-spacing-md);
+    border: 2px solid #e9ecef;
+    border-radius: var(--mevam-border-radius);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.mevam-input:focus {
+    outline: none;
+    border-color: var(--mevam-accent);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.mevam-select {
+    width: 100%;
+    padding: var(--mevam-spacing-md);
+    border: 2px solid #e9ecef;
+    border-radius: var(--mevam-border-radius);
+    font-size: 1rem;
+    background: white;
+    cursor: pointer;
+}
+
+/* ============================================
+   TABELAS CUSTOMIZADAS MEVAM
+   ============================================ */
+.mevam-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--mevam-spacing-lg);
+    background: white;
+    border-radius: var(--mevam-border-radius);
+    overflow: hidden;
+    box-shadow: var(--mevam-shadow-sm);
+}
+
+.mevam-table th {
+    background: linear-gradient(135deg, var(--mevam-primary), var(--mevam-secondary));
+    color: white;
+    padding: var(--mevam-spacing-md);
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.875rem;
+}
+
+.mevam-table td {
+    padding: var(--mevam-spacing-md);
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: middle;
+}
+
+.mevam-table tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.mevam-table tr:hover {
+    background: #e3f2fd;
+    transition: background-color 0.2s ease;
+}
+
+/* ============================================
+   BADGES E STATUS
+   ============================================ */
+.mevam-badge {
+    display: inline-block;
+    padding: var(--mevam-spacing-xs) var(--mevam-spacing-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: var(--mevam-border-radius-sm);
+    letter-spacing: 0.5px;
+}
+
+.mevam-badge-success {
+    background: var(--mevam-success);
+    color: white;
+}
+
+.mevam-badge-warning {
+    background: var(--mevam-warning);
+    color: white;
+}
+
+.mevam-badge-danger {
+    background: var(--mevam-danger);
+    color: white;
+}
+
+.mevam-badge-primary {
+    background: var(--mevam-primary);
+    color: white;
+}
+
+.mevam-badge-secondary {
+    background: var(--mevam-light);
+    color: var(--mevam-dark);
+}
+
+/* ============================================
+   ALERTAS CUSTOMIZADOS
+   ============================================ */
+.mevam-alert {
+    padding: var(--mevam-spacing-lg);
+    border-radius: var(--mevam-border-radius);
+    margin-bottom: var(--mevam-spacing-lg);
+    border-left: 4px solid;
+}
+
+.mevam-alert-success {
+    background: rgba(39, 174, 96, 0.1);
+    border-color: var(--mevam-success);
+    color: #155724;
+}
+
+.mevam-alert-warning {
+    background: rgba(243, 156, 18, 0.1);
+    border-color: var(--mevam-warning);
+    color: #856404;
+}
+
+.mevam-alert-danger {
+    background: rgba(231, 76, 60, 0.1);
+    border-color: var(--mevam-danger);
+    color: #721c24;
+}
+
+.mevam-alert-info {
+    background: rgba(52, 152, 219, 0.1);
+    border-color: var(--mevam-accent);
+    color: #0c5460;
+}
+
+/* ============================================
+   NAVEGAÇÃO CUSTOMIZADA
+   ============================================ */
+.mevam-nav {
+    background: white;
+    box-shadow: var(--mevam-shadow-sm);
+    border-bottom: 3px solid var(--mevam-primary);
+    margin-bottom: var(--mevam-spacing-xl);
+}
+
+.mevam-nav-link {
+    color: var(--mevam-primary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: var(--mevam-spacing-md) var(--mevam-spacing-lg);
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+}
+
+.mevam-nav-link:hover,
+.mevam-nav-link.active {
+    color: var(--mevam-accent);
+    border-bottom-color: var(--mevam-accent);
+    background: rgba(52, 152, 219, 0.05);
+}
+
+/* ============================================
+   DASHBOARD WIDGETS
+   ============================================ */
+.mevam-widget {
+    background: white;
+    border-radius: var(--mevam-border-radius);
+    box-shadow: var(--mevam-shadow-md);
+    padding: var(--mevam-spacing-lg);
+    text-align: center;
+    transition: all 0.3s ease;
+    border-top: 4px solid var(--mevam-primary);
+}
+
+.mevam-widget:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mevam-shadow-lg);
+}
+
+.mevam-widget-icon {
+    font-size: 3rem;
+    color: var(--mevam-primary);
+    margin-bottom: var(--mevam-spacing-md);
+}
+
+.mevam-widget-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--mevam-primary);
+    margin-bottom: var(--mevam-spacing-sm);
+}
+
+.mevam-widget-label {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+/* ============================================
+   UTILIDADES MEVAM
+   ============================================ */
+.mevam-text-center {
+    text-align: center;
+}
+
+.mevam-text-right {
+    text-align: right;
+}
+
+.mevam-text-primary {
+    color: var(--mevam-primary) !important;
+}
+
+.mevam-text-secondary {
+    color: var(--mevam-secondary) !important;
+}
+
+.mevam-bg-primary {
+    background-color: var(--mevam-primary) !important;
+}
+
+.mevam-bg-secondary {
+    background-color: var(--mevam-secondary) !important;
+}
+
+.mevam-shadow {
+    box-shadow: var(--mevam-shadow-md) !important;
+}
+
+.mevam-shadow-lg {
+    box-shadow: var(--mevam-shadow-lg) !important;
+}
+
+.mevam-rounded {
+    border-radius: var(--mevam-border-radius) !important;
+}
+
+.mevam-mb-1 { margin-bottom: var(--mevam-spacing-xs) !important; }
+.mevam-mb-2 { margin-bottom: var(--mevam-spacing-sm) !important; }
+.mevam-mb-3 { margin-bottom: var(--mevam-spacing-md) !important; }
+.mevam-mb-4 { margin-bottom: var(--mevam-spacing-lg) !important; }
+.mevam-mb-5 { margin-bottom: var(--mevam-spacing-xl) !important; }
+
+.mevam-mt-1 { margin-top: var(--mevam-spacing-xs) !important; }
+.mevam-mt-2 { margin-top: var(--mevam-spacing-sm) !important; }
+.mevam-mt-3 { margin-top: var(--mevam-spacing-md) !important; }
+.mevam-mt-4 { margin-top: var(--mevam-spacing-lg) !important; }
+.mevam-mt-5 { margin-top: var(--mevam-spacing-xl) !important; }
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+@media (max-width: 768px) {
+    .mevam-container {
+        padding: 0 var(--mevam-spacing-sm);
+    }
+    
+    .mevam-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .mevam-card {
+        padding: var(--mevam-spacing-md);
+    }
+    
+    .mevam-table {
+        font-size: 0.875rem;
+    }
+    
+    .mevam-table th,
+    .mevam-table td {
+        padding: var(--mevam-spacing-sm);
+    }
+}
+
+/* ============================================
+   IMPRESSÃO - LAYOUT CUSTOMIZADO MEVAM
+   ============================================ */
+@media print {
+    .mevam-print-header {
+        display: flex;
+        align-items: center;
+        border-bottom: 2px solid var(--mevam-primary);
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .mevam-print-logo {
+        max-width: 50px;
+        max-height: 50px;
+        margin-right: 1rem;
+        object-fit: contain;
+    }
+    
+    .mevam-print-title {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .mevam-print-title h1 {
+        color: var(--mevam-primary);
+        font-size: 1.5rem;
+        margin: 0;
+        text-transform: uppercase;
+    }
+    
+    .mevam-print-title h2 {
+        color: var(--mevam-secondary);
+        font-size: 1rem;
+        margin: 0.25rem 0 0 0;
+    }
+    
+    .mevam-print-info {
+        font-size: 0.75rem;
+        color: #666;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+    
+    /* Ajuste específico para logo pequena */
+    .header-horizontal .mevam-print-logo {
+        max-width: 35px;
+        max-height: 35px;
+        object-fit: contain;
+    }
+    
+    /* Override para garantir tamanho correto */
+    .logo-section .mevam-print-logo {
+        width: auto;
+        height: 35px;
+        max-width: 35px;
+        max-height: 35px;
+    }
+    
+    /* Classe específica para impressão */
+    .logo-impressao {
+        width: auto;
+        height: 35px;
+        max-width: 35px;
+        max-height: 35px;
+        object-fit: contain;
+    }
+    
+    /* Container alternativo quando não há logo */
+    .logo-fallback {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, var(--mevam-primary), var(--mevam-secondary));
+        border-radius: var(--mevam-border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: var(--mevam-shadow-sm);
+    }
+    
+    /* Texto alternativo quando não há logo */
+    .logo-text {
+        font-size: 10px;
+        font-weight: bold;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        line-height: 1.2;
+    }
+}

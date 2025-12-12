@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprovante de {{ 'Dízimo' if registro.tipo in ['Dizimo', 'Dízimo'] else registro.tipo }} - {{ config.nome_igreja }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .comprovante-wrapper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: 1px solid #ddd !important;
+            }
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+        }
+        
+        .no-print {
+            max-width: 550px;
+            margin: 0 auto 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .comprovante-wrapper {
+            max-width: 550px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* Header com logo e nome da igreja */
+        .header-igreja {
+            text-align: center;
+            padding: 20px 20px 15px;
+            border-bottom: 3px solid #198754;
+        }
+        
+        .logo-igreja {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        
+        .logo-placeholder {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .nome-igreja {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+        
+        .razao-social {
+            font-size: 10px;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+        
+        .cnpj {
+            font-size: 9px;
+            color: #6c757d;
+        }
+        
+        /* Título do Comprovante */
+        .titulo-comprovante {
+            background: #198754;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        /* Corpo do comprovante */
+        .corpo-comprovante {
+            padding: 20px;
+        }
+        
+        /* Valor em destaque */
+        .valor-container {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .valor-label {
+            font-size: 10px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+        
+        .valor-principal {
+            font-size: 28px;
+            font-weight: 700;
+            color: #198754;
+        }
+        
+        /* Card do contribuinte */
+        .contribuinte-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 3px solid #198754;
+        }
+        
+        .contribuinte-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .contribuinte-nome {
+            font-weight: 600;
+            font-size: 13px;
+            color: #212529;
+            margin-bottom: 1px;
+        }
+        
+        .contribuinte-label {
+            font-size: 10px;
+            color: #6c757d;
+        }
+        
+        /* Tabela de detalhes */
+        .detalhes-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .detalhes-table tr {
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .detalhes-table tr:last-child {
+            border-bottom: none;
+        }
+        
+        .detalhes-table td {
+            padding: 8px 3px;
+        }
+        
+        .detalhes-table .label-col {
+            color: #6c757d;
+            width: 45%;
+        }
+        
+        .detalhes-table .value-col {
+            text-align: right;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #198754;
+            color: white;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        /* Versículo */
+        .versiculo-container {
+            margin-top: 18px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fff9e6, #fff3cd);
+            border-radius: 6px;
+            text-align: center;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .versiculo-texto {
+            font-style: italic;
+            color: #495057;
+            font-size: 11px;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        
+        .versiculo-ref {
+            font-size: 10px;
+            font-weight: 600;
+            color: #856404;
+        }
+        
+        /* Rodapé */
+        .rodape-comprovante {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .rodape-info {
+            font-size: 9px;
+            color: #6c757d;
+            margin-bottom: 2px;
+        }
+        
+        .rodape-info i {
+            margin-right: 4px;
+            color: #198754;
+        }
+        
+        /* Data de emissão */
+        .emissao-info {
+            text-align: center;
+            font-size: 8px;
+            color: #adb5bd;
+            padding: 6px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        /* Status de agradecimento */
+        .agradecimento-status {
+            margin-top: 15px;
+            padding: 10px;
+            background: #d1e7dd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: #0f5132;
+        }
+
+        /* Segunda via destacada */
+        .segunda-via {
+            margin-top: 20px;
+            border-top: 2px dashed #dee2e6;
+            padding-top: 10px;
+            position: relative;
+        }
+
+        .segunda-via::before {
+            content: "✂ Recorte aqui";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5f5f5;
+            padding: 0 10px;
+            font-size: 9px;
+            color: #adb5bd;
+        }
+
+        @media print {
+            .segunda-via::before {
+                background: white;
+            }
+        }
+
+        .via-membro {
+            font-size: 9px;
+            text-align: center;
+            color: #6c757d;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .via-membro strong {
+            display: block;
+            font-size: 11px;
+            color: #212529;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botões de Ação (não aparecem na impressão) -->
+    <div class="no-print">
+        <div class="action-buttons">
+            <a href="{{ url_for('financeiro.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+            <button onclick="window.print()" class="btn btn-primary btn-sm">
+                <i class="bi bi-printer me-1"></i>Imprimir
+            </button>
+            {% if registro.membro and (registro.membro.whatsapp or registro.membro.telefone) %}
+            <button onclick="enviarAgradecimento({{ registro.id }})" class="btn btn-success btn-sm">
+                <i class="bi bi-whatsapp me-1"></i>Enviar Agradecimento
+            </button>
+            {% endif %}
+            <button onclick="compartilhar()" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-share me-1"></i>Compartilhar
+            </button>
+        </div>
+        
+        {% if registro.agradecimento_enviado %}
+        <div class="agradecimento-status mt-3">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            Agradecimento enviado via {{ registro.agradecimento_tipo|capitalize or 'mensagem' }} 
+            em {{ registro.agradecimento_enviado_em.strftime('%d/%m/%Y às %H:%M') if registro.agradecimento_enviado_em else 'data não registrada' }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Comprovante Principal -->
+    <div class="comprovante-wrapper">
+        <!-- Header da Igreja -->
+        <div class="header-igreja">
+            {% if config.logo %}
+            <img src="{{ url_for('static', filename=config.logo) }}" alt="{{ config.nome_igreja }}" class="logo-igreja">
+            {% else %}
+            <div class="logo-placeholder">
+                <i class="bi bi-buildings"></i>
+            </div>
+            {% endif %}
+            <div class="nome-igreja">{{ config.nome_igreja }}</div>
+            <div class="razao-social">{{ config.razao_social }}</div>
+            {% if config.cnpj %}
+            <div class="cnpj">CNPJ: {{ config.cnpj }}</div>
+            {% endif %}
+        </div>
+        
+        <!-- Título -->
+        <div class="titulo-comprovante">
+            <i class="bi bi-receipt me-2"></i>
+            Comprovante de {{ 'Dízimo' if registro.tipo in ['Dizimo', 'Dízimo'] else registro.tipo }}
+        </div>
+        
+        <!-- Corpo -->
+        <div class="corpo-comprovante">
+            <!-- Valor -->
+            <div class="valor-container">
+                <div class="valor-label">Valor da Contribuição</div>
+                <div class="valor-principal">R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            
+            <!-- Contribuinte -->
+            {% if registro.membro %}
+            <div class="contribuinte-card">
+                <div class="contribuinte-avatar">
+                    {{ registro.membro.nome_completo[:2].upper() }}
+                </div>
+                <div>
+                    <div class="contribuinte-nome">{{ registro.membro.nome_completo }}</div>
+                    <div class="contribuinte-label"><i class="bi bi-person-check me-1"></i>Contribuinte</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Detalhes -->
+            <table class="detalhes-table">
+                <tr>
+                    <td class="label-col"><i class="bi bi-hash me-1"></i>Nº do Recibo</td>
+                    <td class="value-col">{{ registro.numero_recibo or 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td class="label-col"><i class="bi bi-calendar3 me-1"></i>Data</td>
+                    <td class="value-col">{{ registro.data_registro.strftime('%d/%m/%Y') }}</td>
+                </tr>
+                <tr>
+                    <td class="label-col"><i class="bi bi-tag me-1"></i>Tipo</td>
+                    <td class="value-col">{{ 'Dízimo' if registro.tipo in ['Dizimo', 'Dízimo'] else registro.tipo }}</td>
+                </tr>
+                <tr>
+                    <td class="label-col"><i class="bi bi-credit-card me-1"></i>Forma de Pagamento</td>
+                    <td class="value-col">{{ registro.forma_pagamento or 'Não informado' }}</td>
+                </tr>
+                <tr>
+                    <td class="label-col"><i class="bi bi-check-circle me-1"></i>Status</td>
+                    <td class="value-col"><span class="status-badge">{{ registro.status }}</span></td>
+                </tr>
+            </table>
+            
+            <!-- Versículo -->
+            <div class="versiculo-container">
+                <div class="versiculo-texto">
+                    "Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."
+                </div>
+                <div class="versiculo-ref">2 Coríntios 9:7</div>
+            </div>
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="rodape-comprovante">
+            <div class="rodape-info">
+                <i class="bi bi-geo-alt-fill"></i>{{ config.endereco }}
+            </div>
+            <div class="rodape-info">
+                <i class="bi bi-telephone-fill"></i>{{ config.telefone }}
+                &nbsp;|&nbsp;
+                <i class="bi bi-envelope-fill"></i>{{ config.email }}
+            </div>
+        </div>
+        
+        <!-- Data de emissão -->
+        <div class="emissao-info">
+            Documento emitido em {{ now().strftime('%d/%m/%Y às %H:%M') }} | Sistema de Gestão
+        </div>
+
+        <!-- Segunda Via (Comprovante do Membro) -->
+        <div class="segunda-via">
+            <div class="via-membro">
+                <strong>VIA DO CONTRIBUINTE</strong>
+                {{ config.nome_igreja }} | Recibo {{ registro.numero_recibo or 'N/A' }} | 
+                {{ 'Dízimo' if registro.tipo in ['Dizimo', 'Dízimo'] else registro.tipo }}: 
+                R$ {{ '{:,.2f}'.format(registro.valor|float).replace(',', 'X').replace('.', ',').replace('X', '.') }} | 
+                {{ registro.data_registro.strftime('%d/%m/%Y') }}
+                {% if registro.membro %} | {{ registro.membro.nome_completo }}{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enviar agradecimento via WhatsApp
+        async function enviarAgradecimento(id) {
+            try {
+                const response = await fetch(`/financeiro/comprovante/${id}/enviar-whatsapp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.open(data.link_whatsapp, '_blank');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    alert(data.error || 'Erro ao preparar agradecimento');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // Compartilhar
+        function compartilhar() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Comprovante de {{ 'Dízimo' if registro.tipo in ['Dizimo', 'Dízimo'] else registro.tipo }}',
+                    text: 'Comprovante de contribuição - {{ config.nome_igreja }}',
+                    url: window.location.href
+                }).catch(err => console.log('Erro ao compartilhar:', err));
+            } else {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copiado para a área de transferência!');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

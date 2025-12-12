@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerar Relatório Financeiro - {{ config_igreja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+        
+        .config-card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .config-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        .config-header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .config-header p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin: 8px 0 0 0;
+        }
+        
+        .config-body {
+            padding: 30px;
+        }
+        
+        .periodo-option {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .periodo-option:hover {
+            border-color: #0d6efd;
+            background: #f8f9ff;
+        }
+        
+        .periodo-option.active {
+            border-color: #0d6efd;
+            background: #e7f1ff;
+        }
+        
+        .periodo-option input[type="radio"] {
+            display: none;
+        }
+        
+        .periodo-option .option-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .periodo-option .option-icon {
+            width: 40px;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #495057;
+        }
+        
+        .periodo-option.active .option-icon {
+            background: #0d6efd;
+            color: white;
+        }
+        
+        .periodo-option .option-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #212529;
+        }
+        
+        .periodo-option .option-desc {
+            font-size: 13px;
+            color: #6c757d;
+            margin-left: 52px;
+        }
+        
+        .periodo-fields {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .periodo-option.active .periodo-fields {
+            display: block;
+        }
+        
+        .filtros-adicionais {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .filtros-adicionais h5 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        
+        .btn-gerar {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .btn-voltar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-voltar:hover {
+            color: #212529;
+        }
+        
+        .preview-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            border-left: 4px solid #198754;
+        }
+        
+        .preview-box h6 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #198754;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .preview-box p {
+            font-size: 14px;
+            color: #495057;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('relatorios.index', aba='financeiro') }}" class="btn-voltar">
+            <i class="bi bi-arrow-left"></i> Voltar para Relatórios
+        </a>
+        
+        <div class="config-card">
+            <div class="config-header">
+                <h1><i class="bi bi-file-earmark-bar-graph me-2"></i>Gerar Relatório Financeiro</h1>
+                <p>Selecione o período e os filtros desejados para o relatório</p>
+            </div>
+            
+            <div class="config-body">
+                <form id="formRelatorio" action="{{ url_for('relatorios.imprimir_financeiro') }}" method="GET" target="_blank">
+                    
+                    <!-- Tipo de Período -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold"><i class="bi bi-calendar3 me-2"></i>Selecione o Período</label>
+                        
+                        <!-- Ano Completo -->
+                        <label class="periodo-option active" id="opt-ano">
+                            <input type="radio" name="tipo_periodo" value="ano" checked onchange="selecionarPeriodo('ano')">
+                            <div class="option-header">
+                                <div class="option-icon"><i class="bi bi-calendar-range"></i></div>
+                                <div class="option-title">Ano Completo</div>
+                            </div>
+                            <div class="option-desc">Relatório de todos os meses de um ano específico</div>
+                            <div class="periodo-fields">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Ano</label>
+                                        <select class="form-select" name="ano" id="select-ano">
+                                            {% for y in range(ano_atual - 5, ano_atual + 2) %}
+                                            <option value="{{ y }}" {% if y == ano_atual %}selected{% endif %}>{{ y }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Mês Específico -->
+                        <label class="periodo-option" id="opt-mes">
+                            <input type="radio" name="tipo_periodo" value="mes" onchange="selecionarPeriodo('mes')">
+                            <div class="option-header">
+                                <div class="option-icon"><i class="bi bi-calendar-month"></i></div>
+                                <div class="option-title">Mês Específico</div>
+                            </div>
+                            <div class="option-desc">Relatório detalhado de um mês específico</div>
+                            <div class="periodo-fields">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Mês</label>
+                                        <select class="form-select" name="mes" id="select-mes">
+                                            <option value="1">Janeiro</option>
+                                            <option value="2">Fevereiro</option>
+                                            <option value="3">Março</option>
+                                            <option value="4">Abril</option>
+                                            <option value="5">Maio</option>
+                                            <option value="6">Junho</option>
+                                            <option value="7">Julho</option>
+                                            <option value="8">Agosto</option>
+                                            <option value="9">Setembro</option>
+                                            <option value="10">Outubro</option>
+                                            <option value="11">Novembro</option>
+                                            <option value="12" selected>Dezembro</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Ano</label>
+                                        <select class="form-select" name="ano_mes" id="select-ano-mes">
+                                            {% for y in range(ano_atual - 5, ano_atual + 2) %}
+                                            <option value="{{ y }}" {% if y == ano_atual %}selected{% endif %}>{{ y }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Período Personalizado -->
+                        <label class="periodo-option" id="opt-personalizado">
+                            <input type="radio" name="tipo_periodo" value="personalizado" onchange="selecionarPeriodo('personalizado')">
+                            <div class="option-header">
+                                <div class="option-icon"><i class="bi bi-calendar-date"></i></div>
+                                <div class="option-title">Período Personalizado</div>
+                            </div>
+                            <div class="option-desc">Escolha as datas de início e fim manualmente</div>
+                            <div class="periodo-fields">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Data Início</label>
+                                        <input type="date" class="form-control" name="data_inicio" id="data-inicio">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Data Fim</label>
+                                        <input type="date" class="form-control" name="data_fim" id="data-fim">
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Trimestre -->
+                        <label class="periodo-option" id="opt-trimestre">
+                            <input type="radio" name="tipo_periodo" value="trimestre" onchange="selecionarPeriodo('trimestre')">
+                            <div class="option-header">
+                                <div class="option-icon"><i class="bi bi-calendar4-week"></i></div>
+                                <div class="option-title">Trimestre</div>
+                            </div>
+                            <div class="option-desc">Relatório de um trimestre específico</div>
+                            <div class="periodo-fields">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Trimestre</label>
+                                        <select class="form-select" name="trimestre" id="select-trimestre">
+                                            <option value="1">1º Trimestre (Jan-Mar)</option>
+                                            <option value="2">2º Trimestre (Abr-Jun)</option>
+                                            <option value="3">3º Trimestre (Jul-Set)</option>
+                                            <option value="4">4º Trimestre (Out-Dez)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Ano</label>
+                                        <select class="form-select" name="ano_trimestre" id="select-ano-trimestre">
+                                            {% for y in range(ano_atual - 5, ano_atual + 2) %}
+                                            <option value="{{ y }}" {% if y == ano_atual %}selected{% endif %}>{{ y }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Semestre -->
+                        <label class="periodo-option" id="opt-semestre">
+                            <input type="radio" name="tipo_periodo" value="semestre" onchange="selecionarPeriodo('semestre')">
+                            <div class="option-header">
+                                <div class="option-icon"><i class="bi bi-calendar2-range"></i></div>
+                                <div class="option-title">Semestre</div>
+                            </div>
+                            <div class="option-desc">Relatório de um semestre específico</div>
+                            <div class="periodo-fields">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Semestre</label>
+                                        <select class="form-select" name="semestre" id="select-semestre">
+                                            <option value="1">1º Semestre (Jan-Jun)</option>
+                                            <option value="2">2º Semestre (Jul-Dez)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Ano</label>
+                                        <select class="form-select" name="ano_semestre" id="select-ano-semestre">
+                                            {% for y in range(ano_atual - 5, ano_atual + 2) %}
+                                            <option value="{{ y }}" {% if y == ano_atual %}selected{% endif %}>{{ y }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- Filtros Adicionais -->
+                    <div class="filtros-adicionais">
+                        <h5><i class="bi bi-funnel me-2"></i>Filtros Adicionais (Opcional)</h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small">Conta Bancária</label>
+                                <select class="form-select" name="conta_id">
+                                    <option value="">Todas as contas</option>
+                                    {% for conta in contas_bancarias %}
+                                    <option value="{{ conta.id }}">{{ conta.banco }} - {{ conta.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Tipo de Registro</label>
+                                <select class="form-select" name="tipo_registro">
+                                    <option value="">Todos (Entradas e Saídas)</option>
+                                    <option value="entradas">Apenas Entradas</option>
+                                    <option value="saidas">Apenas Despesas</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="incluir_detalhes" id="incluirDetalhes" value="1">
+                                    <label class="form-check-label small" for="incluirDetalhes">
+                                        Incluir lista detalhada de lançamentos
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="agrupar_categoria" id="agruparCategoria" value="1">
+                                    <label class="form-check-label small" for="agruparCategoria">
+                                        Agrupar por categoria/tipo
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="preview-box" id="previewBox">
+                        <h6><i class="bi bi-eye me-1"></i>Prévia do Período</h6>
+                        <p id="previewText">Ano completo de {{ ano_atual }}</p>
+                    </div>
+                    
+                    <!-- Botão Gerar -->
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-gerar">
+                            <i class="bi bi-printer me-2"></i>Gerar Relatório
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        
+        // Definir mês atual no select
+        document.getElementById('select-mes').value = new Date().getMonth() + 1;
+        
+        // Definir trimestre atual
+        const trimestreAtual = Math.ceil((new Date().getMonth() + 1) / 3);
+        document.getElementById('select-trimestre').value = trimestreAtual;
+        
+        // Definir semestre atual
+        const semestreAtual = new Date().getMonth() < 6 ? 1 : 2;
+        document.getElementById('select-semestre').value = semestreAtual;
+        
+        // Definir datas padrão para período personalizado (mês atual)
+        const hoje = new Date();
+        const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+        document.getElementById('data-inicio').value = primeiroDia.toISOString().split('T')[0];
+        document.getElementById('data-fim').value = ultimoDia.toISOString().split('T')[0];
+        
+        function selecionarPeriodo(tipo) {
+            // Remover active de todos
+            document.querySelectorAll('.periodo-option').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Adicionar active no selecionado
+            document.getElementById('opt-' + tipo).classList.add('active');
+            
+            // Atualizar preview
+            atualizarPreview();
+        }
+        
+        function atualizarPreview() {
+            const tipo = document.querySelector('input[name="tipo_periodo"]:checked').value;
+            let texto = '';
+            
+            switch(tipo) {
+                case 'ano':
+                    const ano = document.getElementById('select-ano').value;
+                    texto = `Ano completo de ${ano}`;
+                    break;
+                case 'mes':
+                    const mes = document.getElementById('select-mes').value;
+                    const anoMes = document.getElementById('select-ano-mes').value;
+                    texto = `${meses[mes - 1]} de ${anoMes}`;
+                    break;
+                case 'personalizado':
+                    const dataInicio = document.getElementById('data-inicio').value;
+                    const dataFim = document.getElementById('data-fim').value;
+                    if (dataInicio && dataFim) {
+                        const inicio = new Date(dataInicio + 'T00:00:00');
+                        const fim = new Date(dataFim + 'T00:00:00');
+                        texto = `${inicio.toLocaleDateString('pt-BR')} a ${fim.toLocaleDateString('pt-BR')}`;
+                    } else {
+                        texto = 'Selecione as datas';
+                    }
+                    break;
+                case 'trimestre':
+                    const trim = document.getElementById('select-trimestre').value;
+                    const anoTrim = document.getElementById('select-ano-trimestre').value;
+                    const trimNomes = ['1º Trimestre (Jan-Mar)', '2º Trimestre (Abr-Jun)', 
+                                       '3º Trimestre (Jul-Set)', '4º Trimestre (Out-Dez)'];
+                    texto = `${trimNomes[trim - 1]} de ${anoTrim}`;
+                    break;
+                case 'semestre':
+                    const sem = document.getElementById('select-semestre').value;
+                    const anoSem = document.getElementById('select-ano-semestre').value;
+                    texto = sem == 1 ? `1º Semestre (Jan-Jun) de ${anoSem}` : `2º Semestre (Jul-Dez) de ${anoSem}`;
+                    break;
+            }
+            
+            document.getElementById('previewText').textContent = texto;
+        }
+        
+        // Atualizar preview quando mudar qualquer campo
+        document.querySelectorAll('select, input[type="date"]').forEach(el => {
+            el.addEventListener('change', atualizarPreview);
+        });
+        
+        // Atualizar preview inicial
+        atualizarPreview();
+    </script>
+</body>
+</html>

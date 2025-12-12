@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/eventos.css') }}">
+{% endblock %}
+
+
+{% block title %}Eventos - Sistema de Gestão{% endblock %}
+{% block page_title %}Eventos{% endblock %}
+
+{% block page_actions %}
+<a href="{{ url_for('eventos.imprimir', **request.args) }}" class="btn btn-outline-secondary me-2" target="_blank" title="Imprimir Lista">
+    <i class="bi bi-printer"></i> Imprimir
+</a>
+<a href="{{ url_for('eventos.novo') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Novo Evento
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Estatísticas -->
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-label text-muted mb-1">Total de Eventos</p>
+                        <h3 class="stat-value mb-0">{{ total_eventos }}</h3>
+                    </div>
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-label text-muted mb-1">Eventos Ativos</p>
+                        <h3 class="stat-value mb-0">{{ eventos_ativos }}</h3>
+                    </div>
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-label text-muted mb-1">Total de Inscrições</p>
+                        <h3 class="stat-value mb-0">{{ total_inscricoes }}</h3>
+                    </div>
+                    <div class="stat-icon bg-danger">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros Avançados</h5>
+            <button class="btn btn-sm btn-outline-secondary" type="button" id="toggleEventFilters">
+                <i class="bi bi-chevron-down"></i> <span id="eventFilterToggleText">Expandir</span>
+            </button>
+        </div>
+        
+        <form method="GET" action="{{ url_for('eventos.index') }}" id="eventFilterForm">
+            <!-- Filtros Básicos -->
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="busca" placeholder="Buscar por nome ou local" value="{{ request.args.get('busca', '') }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="categoria">
+                        <option value="">Todas as Categorias</option>
+                        <option value="Culto" {% if categoria_selecionada == 'Culto' %}selected{% endif %}>Culto</option>
+                        <option value="Conferência" {% if categoria_selecionada == 'Conferência' %}selected{% endif %}>Conferência</option>
+                        <option value="Retiro" {% if categoria_selecionada == 'Retiro' %}selected{% endif %}>Retiro</option>
+                        <option value="Encontro" {% if categoria_selecionada == 'Encontro' %}selected{% endif %}>Encontro</option>
+                        <option value="Curso" {% if categoria_selecionada == 'Curso' %}selected{% endif %}>Curso</option>
+                        <option value="Reunião" {% if categoria_selecionada == 'Reunião' %}selected{% endif %}>Reunião</option>
+                        <option value="Celebração" {% if categoria_selecionada == 'Celebração' %}selected{% endif %}>Celebração</option>
+                        <option value="Outro" {% if categoria_selecionada == 'Outro' %}selected{% endif %}>Outro</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="status">
+                        <option value="futuros" {% if status_selecionado == 'futuros' %}selected{% endif %}>Futuros</option>
+                        <option value="passados" {% if status_selecionado == 'passados' %}selected{% endif %}>Passados</option>
+                        <option value="todos" {% if status_selecionado == 'todos' %}selected{% endif %}>Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url_for('eventos.index') }}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Limpar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Filtros Avançados (colapsáveis) -->
+            <div class="collapse" id="advancedEventFilters">
+                <hr class="my-3">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small">Data Início (De)</label>
+                        <input type="date" class="form-control" name="data_inicio_de" value="{{ request.args.get('data_inicio_de', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Data Início (Até)</label>
+                        <input type="date" class="form-control" name="data_inicio_ate" value="{{ request.args.get('data_inicio_ate', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Inscrições</label>
+                        <select class="form-select" name="inscricao_status">
+                            <option value="">Todos</option>
+                            <option value="abertas" {% if request.args.get('inscricao_status') == 'abertas' %}selected{% endif %}>Inscrições Abertas</option>
+                            <option value="fechadas" {% if request.args.get('inscricao_status') == 'fechadas' %}selected{% endif %}>Inscrições Fechadas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Vagas</label>
+                        <select class="form-select" name="vagas_status">
+                            <option value="">Todos</option>
+                            <option value="disponiveis" {% if request.args.get('vagas_status') == 'disponiveis' %}selected{% endif %}>Com Vagas</option>
+                            <option value="lotado" {% if request.args.get('vagas_status') == 'lotado' %}selected{% endif %}>Lotados</option>
+                            <option value="ilimitado" {% if request.args.get('vagas_status') == 'ilimitado' %}selected{% endif %}>Vagas Ilimitadas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Tipo de Acesso</label>
+                        <select class="form-select" name="publico">
+                            <option value="">Todos</option>
+                            <option value="sim" {% if request.args.get('publico') == 'sim' %}selected{% endif %}>Público</option>
+                            <option value="nao" {% if request.args.get('publico') == 'nao' %}selected{% endif %}>Apenas Membros</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Com Investimento</label>
+                        <select class="form-select" name="pago">
+                            <option value="">Todos</option>
+                            <option value="sim" {% if request.args.get('pago') == 'sim' %}selected{% endif %}>Pago</option>
+                            <option value="nao" {% if request.args.get('pago') == 'nao' %}selected{% endif %}>Gratuito</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Ordenar por</label>
+                        <select class="form-select" name="ordenar">
+                            <option value="data_asc" {% if request.args.get('ordenar') == 'data_asc' %}selected{% endif %}>Data (Mais Próximo)</option>
+                            <option value="data_desc" {% if request.args.get('ordenar') == 'data_desc' %}selected{% endif %}>Data (Mais Distante)</option>
+                            <option value="nome" {% if request.args.get('ordenar') == 'nome' %}selected{% endif %}>Nome (A-Z)</option>
+                            <option value="inscricoes" {% if request.args.get('ordenar') == 'inscricoes' %}selected{% endif %}>Mais Inscrições</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Limite Resultados</label>
+                        <select class="form-select" name="limite">
+                            <option value="20" {% if request.args.get('limite') == '20' %}selected{% endif %}>20 por página</option>
+                            <option value="50" {% if request.args.get('limite') == '50' %}selected{% endif %}>50 por página</option>
+                            <option value="100" {% if request.args.get('limite') == '100' %}selected{% endif %}>100 por página</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive" style="overflow: visible;">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;"></th>
+                        <th>Evento</th>
+                        <th>Data/Hora</th>
+                        <th class="text-center" style="width: 200px;">Inscrições</th>
+                        <th class="text-center">Status</th>
+                        <th style="width: 80px;" class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                    <tr>
+                        <td>
+                            {% if evento.imagem_evento %}
+                            <img src="{{ url_for('static', filename='uploads/eventos/' + evento.imagem_evento) }}" 
+                                 class="rounded" style="width: 60px; height: 60px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" 
+                                 alt="{{ evento.titulo }}">
+                            {% else %}
+                            <div class="event-date-placeholder">
+                                <div class="day">{{ evento.data_inicio.strftime('%d') }}</div>
+                                <div class="month">{{ evento.data_inicio.strftime('%b')|upper }}</div>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <strong class="mb-1">{{ evento.titulo }}</strong>
+                                <small class="text-muted mb-0">
+                                    <i class="bi bi-geo-alt"></i> {{ evento.local }}
+                                </small>
+                                <small class="text-muted">
+                                    <span class="badge bg-light text-dark border">{{ evento.categoria }}</span>
+                                    {% if evento.requer_pagamento and evento.valor_inscricao > 0 %}
+                                    <span class="badge bg-success-subtle text-success border-0 ms-1">
+                                        <i class="bi bi-cash"></i> R$ {{ "%.2f"|format(evento.valor_inscricao) }}
+                                    </span>
+                                    {% elif evento.valor_inscricao == 0 %}
+                                    <span class="badge bg-info-subtle text-info border-0 ms-1">
+                                        <i class="bi bi-gift"></i> Gratuito
+                                    </span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <strong class="mb-0">{{ evento.data_inicio.strftime('%d/%m/%Y') }}</strong>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ evento.data_inicio.strftime('%H:%M') }}
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            {% set total_inscritos = evento.inscricoes|length %}
+                            {% if evento.capacidade_maxima %}
+                                {% set percentual = (total_inscritos / evento.capacidade_maxima * 100)|int %}
+                                {% set bar_color = 'bg-danger' if percentual >= 90 else ('bg-warning' if percentual >= 70 else 'bg-success') %}
+                                <div class="d-flex flex-column">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small class="text-muted">{{ total_inscritos }} / {{ evento.capacidade_maxima }}</small>
+                                        <small class="text-muted">{{ percentual }}%</small>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar {{ bar_color }}" role="progressbar" 
+                                             style="width: {{ percentual }}%;" 
+                                             aria-valuenow="{{ percentual }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="text-center">
+                                    <strong>{{ total_inscritos }}</strong>
+                                    <br><small class="text-muted">Ilimitado</small>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if evento.inscricoes_abertas %}
+                            <span class="badge bg-success-subtle text-success border border-success">
+                                <i class="bi bi-check-circle"></i> Abertas
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger">
+                                <i class="bi bi-x-circle"></i> Fechadas
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                        type="button" 
+                                        data-bs-toggle="dropdown" 
+                                        data-bs-boundary="viewport"
+                                        aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('eventos.visualizar', id=evento.id) }}">
+                                            <i class="bi bi-eye"></i> Visualizar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('eventos.editar', id=evento.id) }}">
+                                            <i class="bi bi-pencil"></i> Editar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('eventos.relatorio', id=evento.id) }}">
+                                            <i class="bi bi-file-earmark-bar-graph"></i> Relatório
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="compartilharEvento('{{ evento.slug }}', '{{ evento.titulo|e }}'); return false;">
+                                            <i class="bi bi-share"></i> Compartilhar Link Público
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-calendar-x" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="mt-3 mb-0">Nenhum evento encontrado</p>
+                                <a href="{{ url_for('eventos.novo') }}" class="btn btn-primary mt-3">
+                                    <i class="bi bi-plus-circle"></i> Criar Primeiro Evento
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Função para compartilhar link do evento
+    function compartilharEvento(eventoSlug, eventoTitulo) {
+        const baseUrl = window.location.origin;
+        const eventoUrl = `${baseUrl}/eventos/inscricao/${eventoSlug}`;
+        
+        // Verifica se o navegador suporta a API de compartilhamento nativa
+        if (navigator.share) {
+            navigator.share({
+                title: eventoTitulo,
+                text: `Confira este evento: ${eventoTitulo}`,
+                url: eventoUrl
+            }).then(() => {
+                showToast('Link compartilhado com sucesso!', 'success');
+            }).catch((error) => {
+                // Se cancelar, não faz nada
+                if (error.name !== 'AbortError') {
+                    copiarLinkParaClipboard(eventoUrl, eventoTitulo);
+                }
+            });
+        } else {
+            // Fallback: copia para clipboard
+            copiarLinkParaClipboard(eventoUrl, eventoTitulo);
+        }
+    }
+    
+    // Função para copiar link para clipboard
+    function copiarLinkParaClipboard(url, titulo) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Link copiado para a área de transferência!', 'success');
+            }).catch(() => {
+                mostrarModalComLink(url, titulo);
+            });
+        } else {
+            mostrarModalComLink(url, titulo);
+        }
+    }
+    
+    // Função para mostrar modal com o link (fallback final)
+    function mostrarModalComLink(url, titulo) {
+        const modalHtml = `
+            <div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-share"></i> Compartilhar Evento
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-2"><strong>${titulo}</strong></p>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="shareUrlInput" value="${url}" readonly>
+                                <button class="btn btn-outline-primary" type="button" onclick="copiarDoInput()">
+                                    <i class="bi bi-clipboard"></i> Copiar
+                                </button>
+                            </div>
+                            <small class="text-muted mt-2 d-block">Copie o link acima para compartilhar</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove modal anterior se existir
+        const oldModal = document.getElementById('shareModal');
+        if (oldModal) oldModal.remove();
+        
+        // Adiciona novo modal
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // Mostra o modal
+        const modal = new bootstrap.Modal(document.getElementById('shareModal'));
+        modal.show();
+        
+        // Remove modal do DOM quando fechar
+        document.getElementById('shareModal').addEventListener('hidden.bs.modal', function() {
+            this.remove();
+        });
+    }
+    
+    // Função para copiar do input no modal
+    function copiarDoInput() {
+        const input = document.getElementById('shareUrlInput');
+        input.select();
+        document.execCommand('copy');
+        showToast('Link copiado!', 'success');
+        
+        // Fecha o modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('shareModal'));
+        modal.hide();
+    }
+    
+    // Toggle filtros avançados de eventos
+    $('#toggleEventFilters').click(function() {
+        $('#advancedEventFilters').collapse('toggle');
+        const icon = $(this).find('i');
+        const text = $('#eventFilterToggleText');
+        
+        if (icon.hasClass('bi-chevron-down')) {
+            icon.removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            text.text('Recolher');
+        } else {
+            icon.removeClass('bi-chevron-up').addClass('bi-chevron-down');
+            text.text('Expandir');
+        }
+    });
+    
+    // Auto-expandir se houver filtros avançados ativos
+    $(document).ready(function() {
+        const hasAdvancedFilters = {{ 'true' if request.args.get('data_inicio_de') or request.args.get('data_inicio_ate') or request.args.get('inscricao_status') or request.args.get('vagas_status') or request.args.get('publico') or request.args.get('pago') else 'false' }};
+        
+        if (hasAdvancedFilters) {
+            $('#advancedEventFilters').collapse('show');
+            $('#toggleEventFilters i').removeClass('bi-chevron-down').addClass('bi-chevron-up');
+            $('#eventFilterToggleText').text('Recolher');
+        }
+    });
+</script>
+{% endblock %}
+
+{% endblock %}

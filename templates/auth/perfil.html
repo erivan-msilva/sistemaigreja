@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil - {{ config_igreja.nome }}{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active">Meu Perfil</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Card Principal do Perfil -->
+    <div class="col-xl-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <!-- Avatar Grande -->
+                <div class="mb-4">
+                    <div class="position-relative d-inline-block">
+                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                             style="width: 120px; height: 120px; background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); font-size: 2.5rem; font-weight: 700; color: white; box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);">
+                            {% set nome_completo = current_user.nome_completo or current_user.nome %}
+                            {% set palavras = nome_completo.split() %}
+                            {% set primeira_inicial = palavras[0][0] if palavras|length > 0 else 'U' %}
+                            {% set segunda_inicial = palavras[1][0] if palavras|length > 1 else '' %}
+                            {{ primeira_inicial }}{{ segunda_inicial }}
+                        </div>
+                        <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle" 
+                              style="width: 24px; height: 24px;" 
+                              title="Online">
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Nome e Cargo -->
+                <h4 class="mb-1 fw-bold">{{ current_user.nome_completo or current_user.nome }}</h4>
+                <p class="text-muted mb-3">
+                    <i class="bi bi-shield-check me-1"></i>
+                    {{ current_user.perfil }}
+                </p>
+
+                <!-- Email -->
+                <div class="d-flex align-items-center justify-content-center mb-3 text-muted">
+                    <i class="bi bi-envelope me-2"></i>
+                    <small>{{ current_user.email }}</small>
+                </div>
+
+                <!-- Badges de Status -->
+                <div class="d-flex gap-2 justify-content-center mb-4">
+                    <span class="badge bg-success-subtle text-success border border-success">
+                        <i class="bi bi-check-circle-fill me-1"></i>Ativo
+                    </span>
+                    {% if current_user.is_admin() %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger">
+                        <i class="bi bi-star-fill me-1"></i>Admin
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('usuarios.trocar_senha') }}" class="btn btn-primary">
+                        <i class="bi bi-key me-2"></i>Alterar Senha
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sair do Sistema
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card de Estatísticas Rápidas -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-graph-up text-primary me-2"></i>Atividades
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-calendar-check me-2"></i>Último Acesso
+                        </span>
+                        <span class="badge bg-light text-dark">Agora</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-shield-lock me-2"></i>Sessões Ativas
+                        </span>
+                        <span class="badge bg-success">1</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-person-badge me-2"></i>ID do Usuário
+                        </span>
+                        <code class="text-primary">#{{ current_user.id }}</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informações Detalhadas -->
+    <div class="col-xl-8">
+        <!-- Abas de Navegação -->
+        <ul class="nav nav-tabs nav-fill mb-3" id="profileTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                    <i class="bi bi-info-circle me-2"></i>Informações
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                    <i class="bi bi-shield-lock me-2"></i>Segurança
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab">
+                    <i class="bi bi-clock-history me-2"></i>Atividades
+                </button>
+            </li>
+        </ul>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content" id="profileTabContent">
+            <!-- Aba: Informações -->
+            <div class="tab-pane fade show active" id="info" role="tabpanel">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-person-lines-fill text-primary me-2"></i>Dados Pessoais
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <!-- Nome Completo -->
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small text-uppercase fw-semibold">
+                                    <i class="bi bi-person me-1"></i>Nome Completo
+                                </label>
+                                <div class="form-control-plaintext fw-medium">
+                                    {{ current_user.nome_completo or current_user.nome or 'Não informado' }}
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small text-uppercase fw-semibold">
+                                    <i class="bi bi-envelope me-1"></i>E-mail
+                                </label>
+                                <div class="form-control-plaintext fw-medium">
+                                    {{ current_user.email }}
+                                    <span class="badge bg-success-subtle text-success ms-2">
+                                        <i class="bi bi-patch-check-fill"></i> Verificado
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Perfil de Acesso -->
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small text-uppercase fw-semibold">
+                                    <i class="bi bi-shield-check me-1"></i>Perfil de Acesso
+                                </label>
+                                <div class="form-control-plaintext">
+                                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                                        {{ current_user.perfil }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Permissões -->
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small text-uppercase fw-semibold">
+                                    <i class="bi bi-key me-1"></i>Permissões
+                                </label>
+                                <div class="form-control-plaintext">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% if current_user.is_admin() %}
+                                        <span class="badge bg-danger-subtle text-danger">
+                                            <i class="bi bi-star-fill me-1"></i>Administrador
+                                        </span>
+                                        {% endif %}
+                                        {% if current_user.is_lider() %}
+                                        <span class="badge bg-warning-subtle text-warning">
+                                            <i class="bi bi-people-fill me-1"></i>Líder
+                                        </span>
+                                        {% endif %}
+                                        <span class="badge bg-info-subtle text-info">
+                                            <i class="bi bi-eye-fill me-1"></i>Visualização
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aviso para Edição -->
+                        <div class="alert alert-info border-0 mt-4 d-flex align-items-center">
+                            <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                            <div>
+                                <strong>Precisa atualizar seus dados?</strong><br>
+                                <small>Entre em contato com o administrador do sistema para alterações no perfil.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba: Segurança -->
+            <div class="tab-pane fade" id="security" role="tabpanel">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-shield-lock-fill text-danger me-2"></i>Segurança da Conta
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Senha -->
+                        <div class="d-flex justify-content-between align-items-start mb-4 pb-4 border-bottom">
+                            <div>
+                                <h6 class="mb-1 fw-semibold">
+                                    <i class="bi bi-key-fill text-primary me-2"></i>Senha
+                                </h6>
+                                <p class="text-muted small mb-0">
+                                    Última alteração: Não disponível
+                                </p>
+                            </div>
+                            <a href="{{ url_for('usuarios.trocar_senha') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-pencil-square me-1"></i>Alterar
+                            </a>
+                        </div>
+
+                        <!-- Autenticação em Dois Fatores -->
+                        <div class="d-flex justify-content-between align-items-start mb-4 pb-4 border-bottom">
+                            <div>
+                                <h6 class="mb-1 fw-semibold">
+                                    <i class="bi bi-phone-fill text-success me-2"></i>Autenticação em Dois Fatores
+                                </h6>
+                                <p class="text-muted small mb-0">
+                                    Adicione uma camada extra de segurança
+                                </p>
+                            </div>
+                            <button class="btn btn-outline-secondary btn-sm" disabled>
+                                <i class="bi bi-gear me-1"></i>Em Breve
+                            </button>
+                        </div>
+
+                        <!-- Sessões Ativas -->
+                        <div>
+                            <h6 class="mb-3 fw-semibold">
+                                <i class="bi bi-display text-info me-2"></i>Sessões Ativas
+                            </h6>
+                            <div class="list-group">
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div>
+                                            <i class="bi bi-laptop fs-4 text-primary me-3"></i>
+                                            <strong>Sessão Atual</strong>
+                                            <div class="text-muted small mt-1">
+                                                <i class="bi bi-geo-alt me-1"></i>Brasil • Agora
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-circle-fill"></i> Ativo
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recomendações de Segurança -->
+                        <div class="alert alert-warning border-0 mt-4 d-flex align-items-start">
+                            <i class="bi bi-shield-exclamation fs-4 me-3 mt-1"></i>
+                            <div>
+                                <strong>Dicas de Segurança</strong>
+                                <ul class="mb-0 mt-2 small">
+                                    <li>Use uma senha forte com letras, números e símbolos</li>
+                                    <li>Não compartilhe suas credenciais com outras pessoas</li>
+                                    <li>Faça logout ao usar computadores públicos</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba: Atividades -->
+            <div class="tab-pane fade" id="activity" role="tabpanel">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-clock-history text-success me-2"></i>Histórico de Atividades
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex align-items-start py-3">
+                                <div class="rounded-circle bg-success-subtle p-2 me-3">
+                                    <i class="bi bi-box-arrow-in-right text-success"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1 fw-semibold">Login realizado</h6>
+                                        <small class="text-muted">Agora</small>
+                                    </div>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-geo-alt me-1"></i>Brasil • IP: 127.0.0.1
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="list-group-item d-flex align-items-start py-3">
+                                <div class="rounded-circle bg-primary-subtle p-2 me-3">
+                                    <i class="bi bi-eye text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1 fw-semibold">Acessou o perfil</h6>
+                                        <small class="text-muted">Agora</small>
+                                    </div>
+                                    <p class="text-muted small mb-0">
+                                        Visualização de dados pessoais
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Estado Vazio -->
+                            <div class="text-center py-5">
+                                <i class="bi bi-clock-history text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="text-muted mt-3 mb-0">
+                                    Histórico completo em breve
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/auth.css') }}">
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Orçamento{% endblock %}
+{% block page_title %}Detalhes do Orçamento{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-card {
+        transition: box-shadow 0.2s ease;
+    }
+    .info-card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    .stat-item {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        margin-bottom: 0.75rem;
+    }
+    .progress-lg {
+        height: 12px;
+        border-radius: 6px;
+    }
+    .table-lancamentos tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-lancamentos tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{{ url_for('financeiro.index') }}" class="text-decoration-none">Financeiro</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('financeiro.orcamento', ano=orcamento.ano) }}" class="text-decoration-none">Orçamento {{ orcamento.ano }}</a></li>
+                <li class="breadcrumb-item active">Detalhes</li>
+            </ol>
+        </nav>
+        <h4 class="mb-1 fw-bold">
+            <i class="bi bi-clipboard-data text-primary me-2"></i>{{ orcamento.departamento or orcamento.plano_conta.nome }}
+        </h4>
+        <p class="text-muted mb-0">Acompanhamento detalhado do orçamento</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if current_user.is_admin() %}
+        <a href="{{ url_for('financeiro.editar_orcamento', id=orcamento.id) }}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Editar
+        </a>
+        {% endif %}
+        <a href="{{ url_for('financeiro.orcamento', ano=orcamento.ano) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Coluna Lateral - Informações -->
+    <div class="col-lg-4 mb-4">
+        <!-- Card Principal de Status -->
+        <div class="card border-0 shadow-sm info-card mb-4">
+            <div class="card-body">
+                <!-- Status Header -->
+                <div class="d-flex align-items-center mb-3">
+                    {% set percent = orcamento.percentual_utilizado %}
+                    <div class="{% if percent > 100 %}bg-danger{% elif percent >= orcamento.alerta_percentual %}bg-warning{% else %}bg-success{% endif %} bg-opacity-10 rounded-3 p-3 me-3">
+                        <i class="bi {% if percent > 100 %}bi-exclamation-triangle{% elif percent >= orcamento.alerta_percentual %}bi-exclamation-circle{% else %}bi-check-circle{% endif %} {% if percent > 100 %}text-danger{% elif percent >= orcamento.alerta_percentual %}text-warning{% else %}text-success{% endif %}" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ orcamento.departamento or orcamento.plano_conta.nome }}</h5>
+                        <div class="mt-1">
+                            <span class="badge bg-primary-subtle text-primary">{{ orcamento.ano }}</span>
+                            {% if orcamento.mes %}
+                            {% set meses = {1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril', 5: 'Maio', 6: 'Junho', 
+                                            7: 'Julho', 8: 'Agosto', 9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'} %}
+                            <span class="badge bg-info-subtle text-info">{{ meses[orcamento.mes] }}</span>
+                            {% else %}
+                            <span class="badge bg-info-subtle text-info">Anual</span>
+                            {% endif %}
+                            {% if orcamento.ativo %}
+                            <span class="badge bg-success-subtle text-success">Ativo</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">Inativo</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Barra de Progresso Principal -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small text-muted fw-semibold">Utilização do Orçamento</span>
+                        <span class="small fw-bold {% if percent > 100 %}text-danger{% elif percent >= orcamento.alerta_percentual %}text-warning{% else %}text-success{% endif %}">
+                            {{ "%.1f"|format(percent) }}%
+                        </span>
+                    </div>
+                    <div class="progress progress-lg">
+                        {% if percent > 100 %}
+                            {% set bar_class = "bg-danger progress-bar-striped progress-bar-animated" %}
+                            {% set percent_display = 100 %}
+                        {% elif percent >= orcamento.alerta_percentual %}
+                            {% set bar_class = "bg-warning" %}
+                            {% set percent_display = percent %}
+                        {% else %}
+                            {% set bar_class = "bg-success" %}
+                            {% set percent_display = percent %}
+                        {% endif %}
+                        <div class="progress-bar {{ bar_class }}" role="progressbar" 
+                             style="width: {{ percent_display }}%;">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">0%</small>
+                        <small class="text-muted">Alerta: {{ orcamento.alerta_percentual }}%</small>
+                        <small class="text-muted">100%</small>
+                    </div>
+                </div>
+                
+                <!-- Estatísticas -->
+                <div class="stat-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted text-uppercase fw-semibold">Previsto</small>
+                            <h4 class="mb-0 text-primary fw-bold">R$ {{ "%.2f"|format(orcamento.valor_previsto) }}</h4>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-2">
+                            <i class="bi bi-clipboard-check text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted text-uppercase fw-semibold">Realizado</small>
+                            <h4 class="mb-0 text-info fw-bold">R$ {{ "%.2f"|format(orcamento.valor_realizado) }}</h4>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded-circle p-2">
+                            <i class="bi bi-cash-stack text-info"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                {% set saldo = orcamento.saldo_disponivel() %}
+                <div class="stat-item" style="background: {% if saldo >= 0 %}linear-gradient(135deg, #d1e7dd 0%, #badbcc 100%){% else %}linear-gradient(135deg, #f8d7da 0%, #f5c2c7 100%){% endif %};">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="{% if saldo >= 0 %}text-success{% else %}text-danger{% endif %} text-uppercase fw-semibold">Saldo Disponível</small>
+                            <h4 class="mb-0 {% if saldo >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                R$ {{ "%.2f"|format(saldo) }}
+                            </h4>
+                        </div>
+                        <div class="{% if saldo >= 0 %}bg-success{% else %}bg-danger{% endif %} bg-opacity-25 rounded-circle p-2">
+                            <i class="bi {% if saldo >= 0 %}bi-arrow-up-circle{% else %}bi-arrow-down-circle{% endif %} {% if saldo >= 0 %}text-success{% else %}text-danger{% endif %}"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alertas de Status -->
+                {% if orcamento.esta_estourado() %}
+                <div class="alert border-0 shadow-sm d-flex align-items-start mb-0 mt-3" style="background-color: #f8d7da;">
+                    <div class="bg-danger bg-opacity-25 rounded-circle p-2 me-3">
+                        <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-bold text-danger">Orçamento Estourado!</h6>
+                        <p class="mb-0 small text-danger">
+                            Gasto <strong>R$ {{ "%.2f"|format(orcamento.valor_realizado - orcamento.valor_previsto) }}</strong> acima do previsto
+                        </p>
+                    </div>
+                </div>
+                {% elif orcamento.esta_em_alerta() %}
+                <div class="alert border-0 shadow-sm d-flex align-items-start mb-0 mt-3" style="background-color: #fff3cd;">
+                    <div class="bg-warning bg-opacity-25 rounded-circle p-2 me-3">
+                        <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-bold text-warning">Atenção!</h6>
+                        <p class="mb-0 small text-dark">
+                            Atingiu <strong>{{ orcamento.alerta_percentual }}%</strong> do limite do orçamento
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Card de Observações -->
+        {% if orcamento.observacoes %}
+        <div class="card border-0 shadow-sm info-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-secondary bg-opacity-10 rounded-circle p-2 me-2">
+                        <i class="bi bi-journal-text text-secondary"></i>
+                    </div>
+                    <h6 class="mb-0 fw-bold">Observações</h6>
+                </div>
+                <p class="mb-0 text-muted">{{ orcamento.observacoes }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Coluna Principal - Lançamentos -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 pb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1 fw-bold">
+                            <i class="bi bi-receipt text-primary me-2"></i>Lançamentos Vinculados
+                        </h5>
+                        <p class="text-muted small mb-0">Despesas que compõem o valor realizado</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                        {{ lancamentos|length }} registro(s)
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if lancamentos %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle table-lancamentos">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Data</th>
+                                <th>Nº Recibo</th>
+                                <th>Descrição</th>
+                                <th>Fornecedor</th>
+                                <th class="text-end">Valor</th>
+                                <th class="text-center pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lanc in lancamentos %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded p-2 me-2">
+                                            <i class="bi bi-calendar-event text-secondary small"></i>
+                                        </div>
+                                        <span>{{ lanc.data_registro.strftime('%d/%m/%Y') }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <code class="bg-light px-2 py-1 rounded">{{ lanc.numero_recibo }}</code>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">{{ lanc.subtipo or lanc.tipo }}</span>
+                                    {% if lanc.centro_custo %}
+                                    <br><small class="text-muted"><i class="bi bi-folder2 me-1"></i>{{ lanc.centro_custo }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if lanc.fornecedor %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-secondary bg-opacity-10 rounded-circle p-1 me-2">
+                                            <i class="bi bi-building text-secondary small"></i>
+                                        </div>
+                                        <span>{{ lanc.fornecedor.nome }}</span>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <span class="fw-bold text-danger">R$ {{ "%.2f"|format(lanc.valor) }}</span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    {% if lanc.status == 'Pago' or lanc.status == 'Confirmado' %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        <span class="status-indicator bg-success"></span>{{ lanc.status }}
+                                    </span>
+                                    {% elif lanc.status == 'Pendente' %}
+                                    <span class="badge bg-warning-subtle text-warning">
+                                        <span class="status-indicator bg-warning"></span>{{ lanc.status }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-info-subtle text-info">
+                                        <span class="status-indicator bg-info"></span>{{ lanc.status }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="4" class="text-end ps-4 fw-bold">
+                                    <i class="bi bi-calculator me-1"></i>Total dos Lançamentos:
+                                </td>
+                                <td class="text-end fw-bold text-danger">
+                                    R$ {{ "%.2f"|format(lancamentos|sum(attribute='valor')) }}
+                                </td>
+                                <td class="pe-4"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <!-- Estado Vazio -->
+                <div class="text-center py-5">
+                    <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Nenhum lançamento encontrado</h5>
+                    <p class="text-muted mb-3">
+                        Nenhuma despesa registrada para este orçamento ainda
+                    </p>
+                    <div class="bg-light rounded p-3 mx-auto" style="max-width: 400px;">
+                        <p class="small text-muted mb-0">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Lançamentos aparecerão automaticamente quando forem registrados
+                            {% if orcamento.departamento %}
+                            <br>no Centro de Custo: <strong class="text-dark">{{ orcamento.departamento }}</strong>
+                            {% endif %}
+                            {% if orcamento.plano_conta %}
+                            <br>no Plano de Contas: <strong class="text-dark">{{ orcamento.plano_conta.codigo }} - {{ orcamento.plano_conta.nome }}</strong>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

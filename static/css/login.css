@@ -1,0 +1,621 @@
+/*
+ * LOGIN PAGE - MEVAM SaaS Design
+ * Design System: Moderno, Profissional, Acessível
+ * Autor: Especialista Frontend UX
+ */
+
+/* ============================================
+   VARIÁVEIS ESPECÍFICAS LOGIN
+   ============================================ */
+:root {
+    --login-primary: #2c3e50;
+    --login-secondary: #34495e;
+    --login-accent: #3498db;
+    --login-success: #27ae60;
+    --login-warning: #f39c12;
+    --login-danger: #e74c3c;
+    --login-light: #ecf0f1;
+    --login-dark: #1a252f;
+    --login-white: #ffffff;
+    --login-gray-100: #f8f9fa;
+    --login-gray-200: #e9ecef;
+    --login-gray-300: #dee2e6;
+    --login-gray-400: #ced4da;
+    --login-gray-500: #adb5bd;
+    --login-gray-600: #6c757d;
+    --login-gray-700: #495057;
+    --login-gray-800: #343a40;
+    --login-gray-900: #212529;
+    
+    --login-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --login-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --login-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --login-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    
+    --login-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --login-transition-fast: all 0.15s ease-out;
+}
+
+/* ============================================
+   LAYOUT PRINCIPAL
+   ============================================ */
+.login-container {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow: hidden;
+}
+
+.login-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background: linear-gradient(135deg, var(--login-primary) 0%, var(--login-secondary) 100%);
+}
+
+.background-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 20%, rgba(52, 152, 219, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(39, 174, 96, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 70%, rgba(241, 196, 15, 0.15) 0%, transparent 50%);
+}
+
+.background-pattern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.1;
+    background-image: 
+        radial-gradient(circle at 25px 25px, rgba(255,255,255,0.2) 2px, transparent 2px),
+        radial-gradient(circle at 75px 75px, rgba(255,255,255,0.1) 2px, transparent 2px);
+    background-size: 100px 100px;
+    animation: patternMove 20s linear infinite;
+}
+
+@keyframes patternMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(100px, 100px); }
+}
+
+/* ============================================
+   CARD PRINCIPAL
+   ============================================ */
+.login-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-card {
+    background: var(--login-white);
+    border-radius: 16px;
+    box-shadow: var(--login-shadow-xl);
+    padding: 3rem 2.5rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: var(--login-transition);
+}
+
+.login-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* ============================================
+   HEADER E LOGO
+   ============================================ */
+.login-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.logo-container {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.login-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: var(--login-shadow-md);
+}
+
+.logo-fallback-large {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.5rem;
+    box-shadow: var(--login-shadow-md);
+}
+
+.login-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--login-primary);
+    margin: 0 0 0.5rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.login-subtitle {
+    color: var(--login-gray-600);
+    font-size: 0.975rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ============================================
+   MENSAGEM DE BOAS-VINDAS
+   ============================================ */
+.welcome-message {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.welcome-message h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--login-gray-800);
+    margin: 0 0 0.5rem 0;
+}
+
+.welcome-message p {
+    color: var(--login-gray-600);
+    font-size: 0.875rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ============================================
+   FORMULÁRIO MODERNO
+   ============================================ */
+.login-form {
+    margin-bottom: 2rem;
+}
+
+.form-group-modern {
+    position: relative;
+    margin-bottom: 1.75rem;
+}
+
+.form-label-modern {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--login-gray-700);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.input-container {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--login-gray-400);
+    z-index: 2;
+    transition: var(--login-transition-fast);
+}
+
+.form-control-modern {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    font-size: 1rem;
+    border: 2px solid var(--login-gray-200);
+    border-radius: 8px;
+    background: var(--login-white);
+    transition: var(--login-transition);
+    position: relative;
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: var(--login-accent);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-control-modern:focus + .input-focus-border {
+    transform: scaleX(1);
+}
+
+.form-control-modern:focus ~ .input-icon {
+    color: var(--login-accent);
+}
+
+.input-focus-border {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--login-accent);
+    transform: scaleX(0);
+    transition: var(--login-transition);
+}
+
+/* ============================================
+   TOGGLE DE SENHA
+   ============================================ */
+.password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--login-gray-400);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: var(--login-transition-fast);
+    z-index: 2;
+}
+
+.password-toggle:hover {
+    color: var(--login-accent);
+    background: rgba(52, 152, 219, 0.1);
+}
+
+/* ============================================
+   OPÇÕES DO FORMULÁRIO
+   ============================================ */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.checkbox-modern {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.checkbox-modern input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    background: var(--login-white);
+    border: 2px solid var(--login-gray-300);
+    border-radius: 4px;
+    margin-right: 0.75rem;
+    position: relative;
+    transition: var(--login-transition-fast);
+}
+
+.checkbox-modern input:checked ~ .checkmark {
+    background: var(--login-accent);
+    border-color: var(--login-accent);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 5px;
+    top: 1px;
+    width: 6px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-modern input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-label {
+    font-size: 0.875rem;
+    color: var(--login-gray-700);
+    font-weight: 500;
+}
+
+.forgot-password {
+    color: var(--login-accent);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: var(--login-transition-fast);
+}
+
+.forgot-password:hover {
+    color: var(--login-primary);
+    text-decoration: underline;
+}
+
+/* ============================================
+   BOTÃO DE SUBMIT
+   ============================================ */
+.login-submit {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    min-height: 3rem;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: var(--login-transition-fast);
+}
+
+.btn-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: inherit;
+    transform: translateY(100%);
+    transition: var(--login-transition);
+}
+
+.login-submit.loading .btn-text {
+    transform: translateY(-100%);
+}
+
+.login-submit.loading .btn-loading {
+    transform: translateY(0);
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ============================================
+   FOOTER E BADGES DE SEGURANÇA
+   ============================================ */
+.login-footer {
+    text-align: center;
+}
+
+.divider {
+    position: relative;
+    margin: 1.5rem 0;
+    text-align: center;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--login-gray-200);
+}
+
+.divider span {
+    background: var(--login-white);
+    color: var(--login-gray-500);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.security-badges {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.badge-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--login-gray-600);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-item i {
+    color: var(--login-success);
+    font-size: 1rem;
+}
+
+.copyright {
+    color: var(--login-gray-500);
+    font-size: 0.75rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ============================================
+   VALIDAÇÃO E FEEDBACK
+   ============================================ */
+.invalid-feedback {
+    display: none;
+    font-size: 0.75rem;
+    color: var(--login-danger);
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.form-control-modern.is-invalid {
+    border-color: var(--login-danger);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+.form-control-modern.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+.form-control-modern.is-valid {
+    border-color: var(--login-success);
+    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 1rem;
+    }
+    
+    .login-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .login-title {
+        font-size: 1.5rem;
+    }
+    
+    .login-logo,
+    .logo-fallback-large {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .logo-fallback-large {
+        font-size: 2rem;
+    }
+    
+    .form-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .security-badges {
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 1.5rem 1rem;
+        margin: 0.5rem;
+    }
+    
+    .security-badges {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+/* ============================================
+   ANIMAÇÕES DE ENTRADA
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.login-card {
+    animation: fadeInScale 0.6s ease-out;
+}
+
+.login-header {
+    animation: fadeInUp 0.6s ease-out 0.1s both;
+}
+
+.login-form-container {
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+.login-footer {
+    animation: fadeInUp 0.6s ease-out 0.3s both;
+}
+
+/* ============================================
+   ESTADOS DE FOCO APRIMORADOS
+   ============================================ */
+.form-control-modern:focus-visible {
+    outline: 2px solid var(--login-accent);
+    outline-offset: 2px;
+}
+
+.login-submit:focus-visible {
+    outline: 2px solid var(--login-white);
+    outline-offset: 2px;
+}
+
+.checkbox-modern:focus-within .checkmark {
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* ============================================
+   MODO ESCURO (PREPARAÇÃO)
+   ============================================ */
+@media (prefers-color-scheme: dark) {
+    /* Implementação futura do modo escuro */
+}

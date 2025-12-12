@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Membro - {{ membro.nome_completo }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+
+    <script>
+        // Abre automaticamente a caixa de impressao ao carregar
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 300);
+        };
+    </script>
+    
+    <style>
+        /* Garantir que cabe em 1 pagina na impressao */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            
+            html, body {
+                width: 100%;
+                height: auto;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .page {
+                transform: scale(0.95);
+                transform-origin: top center;
+            }
+        }
+    </style>
+</head>
+<body class="ficha-page">
+
+    <div class="actions-bar no-print">
+        <button onclick="window.print()" class="btn btn-print">
+            <i class="bi bi-printer-fill"></i> Imprimir
+        </button>
+        <button onclick="window.close()" class="btn btn-close">
+            <i class="bi bi-x-circle-fill"></i> Fechar
+        </button>
+    </div>
+
+    <div class="page">
+        
+        <header class="header-horizontal">
+            <div class="logo-section">
+                {% if config and config.logo %}
+                <img src="{{ url_for('static', filename=config.logo) }}" class="logo-img" alt="Logo">
+                {% else %}
+                <div class="logo-placeholder">
+                    <i class="bi bi-building"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="church-section">
+                <h1 class="church-title">{{ config.nome_igreja }}</h1>
+                <div class="church-details">
+                    <p class="church-full-name">{{ config.razao_social }}</p>
+                    <p class="detail-line">
+                        <strong>CNPJ:</strong> {{ config.cnpj }} | 
+                        {{ config.endereco }}
+                    </p>
+                    <p class="contact-line">
+                        <strong>Tel:</strong> {{ config.telefone }} | 
+                        <strong>E-mail:</strong> {{ config.email }} | 
+                        {{ config.site }}
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="doc-title">
+            <h2>Ficha Cadastral de Membro</h2>
+            <div class="doc-meta">Documento gerado em {{ now().strftime('%d/%m/%Y às %H:%M') }}</div>
+        </div>
+
+        <div class="main-profile">
+            <div class="photo-box">
+                {% if membro.foto_perfil %}
+                <img src="{{ url_for('static', filename='uploads/membros/' + membro.foto_perfil) }}" alt="Foto">
+                {% else %}
+                <i class="bi bi-person-fill" style="font-size: 60px; color: #ccc;"></i>
+                {% endif %}
+            </div>
+
+            <div class="main-data">
+                <div class="grid-section cols-1">
+                    <div class="field-group">
+                        <span class="label">Nome Completo</span>
+                        <div class="value nome-destaque">{{ membro.nome_completo }}</div>
+                    </div>
+                </div>
+                <div class="grid-section" style="margin-top: 15px;">
+                    <div class="field-group">
+                        <span class="label">Número do Membro</span>
+                        <div class="value">{{ membro.numero_membro or '---' }}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Status</span>
+                        <div class="value">
+                            <span class="status-badge">{{ membro.status_eclesiastico }}</span>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Cargo / Função</span>
+                        <div class="value">{{ membro.cargo_eclesiastico or 'Membro' }}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="label">Tempo de Membresia</span>
+                        <div class="value">
+                            {% if membro.data_entrada %}
+                                {{ ((now().date() - membro.data_entrada).days / 365)|round(1) }} anos
+                            {% else %} - {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-person-lines-fill"></i> Dados Pessoais
+        </div>
+        <div class="grid-section cols-3">
+            <div class="field-group">
+                <span class="label">CPF</span>
+                <div class="value">{{ membro.cpf or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">RG</span>
+                <div class="value">{{ membro.rg or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Data de Nascimento</span>
+                <div class="value">{{ membro.data_nascimento|format_date if membro.data_nascimento else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Estado Civil</span>
+                <div class="value">{{ membro.estado_civil or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Nacionalidade</span>
+                <div class="value">{{ membro.nacionalidade or 'Brasileira' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Naturalidade</span>
+                <div class="value">{{ membro.naturalidade or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Profissão</span>
+                <div class="value">{{ membro.profissao or '-' }}</div>
+            </div>
+            <div class="field-group grid-full">
+                <span class="label">Escolaridade</span>
+                <div class="value">{{ membro.escolaridade or '-' }}</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-geo-alt-fill"></i> Contato e Endereço
+        </div>
+        <div class="grid-section">
+            <div class="field-group">
+                <span class="label">Telefone / Celular</span>
+                <div class="value">{{ membro.telefone or '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Email</span>
+                <div class="value">{{ membro.email or '-' }}</div>
+            </div>
+            {% if membro.endereco_obj %}
+            <div class="field-group grid-full">
+                <span class="label">Endereço Residencial</span>
+                <div class="value">
+                    {{ membro.endereco_obj.logradouro }}, {{ membro.endereco_obj.numero }}
+                    {% if membro.endereco_obj.complemento %} - {{ membro.endereco_obj.complemento }}{% endif %}
+                    - {{ membro.endereco_obj.bairro }}
+                </div>
+            </div>
+            <div class="field-group">
+                <span class="label">Cidade / UF</span>
+                <div class="value">{{ membro.endereco_obj.cidade }} / {{ membro.endereco_obj.uf }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">CEP</span>
+                <div class="value">{{ membro.endereco_obj.cep }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-book-half"></i> Dados Eclesiásticos
+        </div>
+        <div class="grid-section cols-3">
+            <div class="field-group">
+                <span class="label">Data de Batismo</span>
+                <div class="value">{{ membro.data_batismo|format_date if membro.data_batismo else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Data de Entrada</span>
+                <div class="value">{{ membro.data_entrada|format_date if membro.data_entrada else '-' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Validade Carteirinha</span>
+                <div class="value">{{ membro.carteirinha_validade.strftime('%d/%m/%Y') if membro.carteirinha_validade else '-' }}</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <i class="bi bi-people-fill"></i> Filiação
+        </div>
+        <div class="grid-section">
+            <div class="field-group">
+                <span class="label">Nome do Pai</span>
+                <div class="value">{{ membro.filiacao_pai or 'Não informado' }}</div>
+            </div>
+            <div class="field-group">
+                <span class="label">Nome da Mãe</span>
+                <div class="value">{{ membro.filiacao_mae or 'Não informado' }}</div>
+            </div>
+        </div>
+
+        <div class="signatures">
+            <div class="sign-box">
+                <span class="sign-name">{{ membro.nome_completo }}</span>
+                <span class="sign-role">Membro / Declarante</span>
+            </div>
+            <div class="sign-box">
+                <span class="sign-name">{{ current_user.nome }}</span>
+                <span class="sign-role">Secretaria / Pastor Responsável</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            {{ config.razao_social }} &bull; Sistema de Gestão Eclesiástica<br>
+            Este documento é de uso interno e contém dados sensíveis protegidos pela LGPD.
+        </div>
+
+    </div>
+
+</body>
+</html>

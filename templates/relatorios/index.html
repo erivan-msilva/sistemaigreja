@@ -1,0 +1,1059 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/relatorios.css') }}">
+{% endblock %}
+
+
+{% block title %}Relatórios - Dashboard{% endblock %}
+{% block page_title %}Central de Relatórios{% endblock %}
+{% block print_titulo %}Central de Relatórios{% endblock %}
+
+{% block page_actions %}
+<div class="dropdown">
+    <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+        <i class="bi bi-printer"></i> Imprimir Relatório
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item" href="{{ url_for('relatorios.filtro_financeiro') }}">
+                <i class="bi bi-cash-stack text-success me-2"></i>Relatório Financeiro
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('relatorios.imprimir_membros', ano=ano) }}" target="_blank">
+                <i class="bi bi-people text-primary me-2"></i>Relatório de Membros
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('relatorios.imprimir_eventos', ano=ano) }}" target="_blank">
+                <i class="bi bi-calendar-event text-warning me-2"></i>Relatório de Eventos
+            </a>
+        </li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block content %}
+
+
+<!-- Abas de navegação -->
+<ul class="nav nav-pills nav-fill mb-4 bg-white rounded shadow-sm p-2" id="relatoriosTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if aba_ativa == 'financeiro' %}active{% endif %}" 
+                id="financeiro-tab" data-bs-toggle="pill" data-bs-target="#financeiro" 
+                type="button" role="tab" aria-controls="financeiro" aria-selected="{{ 'true' if aba_ativa == 'financeiro' else 'false' }}">
+            <i class="bi bi-cash-stack me-2"></i>Financeiro
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if aba_ativa == 'membros' %}active{% endif %}" 
+                id="membros-tab" data-bs-toggle="pill" data-bs-target="#membros" 
+                type="button" role="tab" aria-controls="membros" aria-selected="{{ 'true' if aba_ativa == 'membros' else 'false' }}">
+            <i class="bi bi-people me-2"></i>Membros
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if aba_ativa == 'eventos' %}active{% endif %}" 
+                id="eventos-tab" data-bs-toggle="pill" data-bs-target="#eventos" 
+                type="button" role="tab" aria-controls="eventos" aria-selected="{{ 'true' if aba_ativa == 'eventos' else 'false' }}">
+            <i class="bi bi-calendar-event me-2"></i>Eventos
+        </button>
+    </li>
+</ul>
+
+<!-- Conteúdo das abas -->
+<div class="tab-content" id="relatoriosTabContent">
+    
+    <!-- ========== ABA FINANCEIRO ========== -->
+    <div class="tab-pane fade {% if aba_ativa == 'financeiro' %}show active{% endif %}" 
+         id="financeiro" role="tabpanel" aria-labelledby="financeiro-tab">
+        
+        <!-- Filtros -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form id="filtroFinanceiroForm" class="row g-3 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Ano</label>
+                        <select class="form-select" id="filtroAnoFinanceiro" name="ano">
+                            {% for y in range(ano - 3, ano + 2) %}
+                            <option value="{{ y }}" {% if y == ano %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">Período Customizado</label>
+                        <input type="date" class="form-control" id="filtroDataInicio" name="data_inicio">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">&nbsp;</label>
+                        <input type="date" class="form-control" id="filtroDataFim" name="data_fim">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Conta Bancária</label>
+                        <select class="form-select" id="filtroContaBancaria" name="conta_id">
+                            <option value="">Todas</option>
+                            {% for conta in contas_bancarias %}
+                            <option value="{{ conta.id }}">{{ conta.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div id="loadingFinanceiro" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando dados financeiros...</p>
+        </div>
+        
+        <!-- Conteúdo Financeiro -->
+        <div id="conteudoFinanceiro" class="d-none">
+            <!-- KPIs -->
+            <div class="row g-3 mb-4" id="kpisFinanceiro">
+                <!-- Preenchido via JavaScript -->
+            </div>
+            
+            <!-- Gráficos -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-bar-chart me-2 text-primary"></i>Evolução Mensal</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="position: relative; height: 300px; width: 100%;">
+                                <canvas id="chartFinanceiroMensal"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-pie-chart me-2 text-primary"></i>Distribuição</h6>
+                        </div>
+                        <div class="card-body d-flex align-items-center justify-content-center">
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chartFinanceiroDistribuicao"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabela resumo mensal -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-table me-2 text-primary"></i>Resumo por Mês</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mês</th>
+                                    <th class="text-end">Dízimos</th>
+                                    <th class="text-end">Ofertas</th>
+                                    <th class="text-end">Despesas</th>
+                                    <th class="text-end">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaFinanceiroMensal">
+                                <!-- Preenchido via JavaScript -->
+                            </tbody>
+                            <tfoot class="table-light fw-bold" id="tabelaFinanceiroTotal">
+                                <!-- Preenchido via JavaScript -->
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== ABA MEMBROS ========== -->
+    <div class="tab-pane fade {% if aba_ativa == 'membros' %}show active{% endif %}" 
+         id="membros" role="tabpanel" aria-labelledby="membros-tab">
+        
+        <!-- Loading -->
+        <div id="loadingMembros" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando dados de membros...</p>
+        </div>
+        
+        <!-- Conteúdo Membros -->
+        <div id="conteudoMembros" class="d-none">
+            <!-- KPIs -->
+            <div class="row g-3 mb-4" id="kpisMembros">
+                <!-- Preenchido via JavaScript -->
+            </div>
+            
+            <!-- Gráficos -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-bar-chart me-2 text-primary"></i>Novos Membros por Mês</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chartNovosMembros"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-pie-chart me-2 text-primary"></i>Por Faixa Etária</h6>
+                        </div>
+                        <div class="card-body d-flex align-items-center justify-content-center">
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chartFaixaEtaria"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cards de estatísticas -->
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-diagram-3 me-2 text-primary"></i>Por Status</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="position: relative; height: 200px; width: 100%;">
+                                <canvas id="chartStatusMembros"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-award me-2 text-primary"></i>Por Cargo</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Cargo</th>
+                                            <th class="text-end">Qtd</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelaCargos">
+                                        <!-- Preenchido via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-heart me-2 text-primary"></i>Por Estado Civil</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Estado Civil</th>
+                                            <th class="text-end">Qtd</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelaEstadoCivil">
+                                        <!-- Preenchido via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== ABA EVENTOS ========== -->
+    <div class="tab-pane fade {% if aba_ativa == 'eventos' %}show active{% endif %}" 
+         id="eventos" role="tabpanel" aria-labelledby="eventos-tab">
+        
+        <!-- Filtros -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form id="filtroEventosForm" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">Ano</label>
+                        <select class="form-select" id="filtroAnoEventos" name="ano">
+                            {% for y in range(ano - 3, ano + 2) %}
+                            <option value="{{ y }}" {% if y == ano %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-funnel"></i> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div id="loadingEventos" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando dados de eventos...</p>
+        </div>
+        
+        <!-- Conteúdo Eventos -->
+        <div id="conteudoEventos" class="d-none">
+            <!-- KPIs -->
+            <div class="row g-3 mb-4" id="kpisEventos">
+                <!-- Preenchido via JavaScript -->
+            </div>
+            
+            <!-- Gráficos -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-bar-chart me-2 text-primary"></i>Eventos por Mês</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chartEventosMensal"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 pt-3">
+                            <h6 class="mb-0 fw-semibold"><i class="bi bi-pie-chart me-2 text-primary"></i>Por Categoria</h6>
+                        </div>
+                        <div class="card-body d-flex align-items-center justify-content-center">
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chartEventosCategoria"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top Eventos -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-trophy me-2 text-primary"></i>Top 5 Eventos com Mais Inscrições</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 60px;">#</th>
+                                    <th>Evento</th>
+                                    <th class="text-end">Inscrições</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaTopEventos">
+                                <!-- Preenchido via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Variáveis globais para os gráficos
+let chartFinanceiroMensal, chartFinanceiroDistribuicao;
+let chartNovosMembros, chartFaixaEtaria, chartStatusMembros;
+let chartEventosMensal, chartEventosCategoria;
+
+// Formatação de moeda
+function formatCurrency(value) {
+    return 'R$ ' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Cores do tema
+const cores = {
+    primary: '#0d6efd',
+    success: '#198754',
+    danger: '#dc3545',
+    warning: '#ffc107',
+    info: '#0dcaf0',
+    secondary: '#6c757d',
+    purple: '#6f42c1',
+    pink: '#d63384',
+    orange: '#fd7e14',
+    teal: '#20c997'
+};
+
+const coresPaleta = [cores.primary, cores.success, cores.warning, cores.danger, cores.info, cores.purple, cores.pink, cores.orange, cores.teal, cores.secondary];
+
+// ========== FINANCEIRO ==========
+async function carregarDadosFinanceiro() {
+    const loading = document.getElementById('loadingFinanceiro');
+    const conteudo = document.getElementById('conteudoFinanceiro');
+    
+    loading.classList.remove('d-none');
+    conteudo.classList.add('d-none');
+    
+    const ano = document.getElementById('filtroAnoFinanceiro').value;
+    const dataInicio = document.getElementById('filtroDataInicio').value;
+    const dataFim = document.getElementById('filtroDataFim').value;
+    const contaId = document.getElementById('filtroContaBancaria').value;
+    
+    let url = `/relatorios/api/financeiro?ano=${ano}`;
+    if (dataInicio && dataFim) {
+        url += `&data_inicio=${dataInicio}&data_fim=${dataFim}`;
+    }
+    if (contaId) {
+        url += `&conta_id=${contaId}`;
+    }
+    
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        renderizarKPIsFinanceiro(data);
+        renderizarGraficosFinanceiro(data);
+        renderizarTabelaFinanceiro(data);
+        
+        loading.classList.add('d-none');
+        conteudo.classList.remove('d-none');
+    } catch (error) {
+        console.error('Erro ao carregar dados financeiros:', error);
+        loading.innerHTML = '<div class="alert alert-danger">Erro ao carregar dados. Tente novamente.</div>';
+    }
+}
+
+function renderizarKPIsFinanceiro(data) {
+    const container = document.getElementById('kpisFinanceiro');
+    container.innerHTML = `
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-piggy-bank fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-5">${formatCurrency(data.total_dizimos)}</div>
+                        <div class="small text-muted">Total Dízimos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-gift fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-5">${formatCurrency(data.total_ofertas)}</div>
+                        <div class="small text-muted">Total Ofertas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-receipt fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-5">${formatCurrency(data.total_despesas)}</div>
+                        <div class="small text-muted">Total Despesas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 ${data.saldo >= 0 ? 'border-success' : 'border-danger'} h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-${data.saldo >= 0 ? 'success' : 'danger'} bg-opacity-10 text-${data.saldo >= 0 ? 'success' : 'danger'} rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-wallet2 fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-5">${formatCurrency(data.saldo)}</div>
+                        <div class="small text-muted">Saldo Final</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderizarGraficosFinanceiro(data) {
+    // Destruir gráficos anteriores
+    if (chartFinanceiroMensal) chartFinanceiroMensal.destroy();
+    if (chartFinanceiroDistribuicao) chartFinanceiroDistribuicao.destroy();
+    
+    if (data.periodo_customizado) {
+        // Gráfico de período customizado - mostrar distribuição apenas
+        document.getElementById('chartFinanceiroMensal').parentElement.parentElement.parentElement.classList.add('d-none');
+    } else {
+        document.getElementById('chartFinanceiroMensal').parentElement.parentElement.parentElement.classList.remove('d-none');
+        
+        // Gráfico de barras mensal
+        const ctxMensal = document.getElementById('chartFinanceiroMensal').getContext('2d');
+        chartFinanceiroMensal = new Chart(ctxMensal, {
+            type: 'bar',
+            data: {
+                labels: data.dados_mensais.map(d => d.nome_mes),
+                datasets: [
+                    {
+                        label: 'Dízimos',
+                        data: data.dados_mensais.map(d => d.dizimos),
+                        backgroundColor: cores.success + '99',
+                        borderColor: cores.success,
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Ofertas',
+                        data: data.dados_mensais.map(d => d.ofertas),
+                        backgroundColor: cores.primary + '99',
+                        borderColor: cores.primary,
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Despesas',
+                        data: data.dados_mensais.map(d => d.despesas),
+                        backgroundColor: cores.danger + '99',
+                        borderColor: cores.danger,
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value.toLocaleString('pt-BR');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Gráfico de pizza - distribuição
+    const ctxDistribuicao = document.getElementById('chartFinanceiroDistribuicao').getContext('2d');
+    chartFinanceiroDistribuicao = new Chart(ctxDistribuicao, {
+        type: 'doughnut',
+        data: {
+            labels: ['Dízimos', 'Ofertas', 'Despesas'],
+            datasets: [{
+                data: [data.total_dizimos, data.total_ofertas, data.total_despesas],
+                backgroundColor: [cores.success + 'cc', cores.primary + 'cc', cores.danger + 'cc'],
+                borderColor: [cores.success, cores.primary, cores.danger],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function renderizarTabelaFinanceiro(data) {
+    const tbody = document.getElementById('tabelaFinanceiroMensal');
+    const tfoot = document.getElementById('tabelaFinanceiroTotal');
+    
+    if (data.periodo_customizado) {
+        // Período customizado - mostrar registros individuais
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Dados por registro não disponíveis nesta visualização.</td></tr>';
+        tfoot.innerHTML = `
+            <tr>
+                <td><strong>Total do Período</strong></td>
+                <td class="text-end text-success">${formatCurrency(data.total_dizimos)}</td>
+                <td class="text-end text-primary">${formatCurrency(data.total_ofertas)}</td>
+                <td class="text-end text-danger">${formatCurrency(data.total_despesas)}</td>
+                <td class="text-end ${data.saldo >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(data.saldo)}</td>
+            </tr>
+        `;
+    } else {
+        // Dados mensais
+        tbody.innerHTML = data.dados_mensais.map(d => `
+            <tr>
+                <td><span class="fw-medium">${d.nome_mes}</span></td>
+                <td class="text-end">${formatCurrency(d.dizimos)}</td>
+                <td class="text-end">${formatCurrency(d.ofertas)}</td>
+                <td class="text-end">${formatCurrency(d.despesas)}</td>
+                <td class="text-end fw-medium ${d.saldo >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(d.saldo)}</td>
+            </tr>
+        `).join('');
+        
+        tfoot.innerHTML = `
+            <tr>
+                <td><strong>Total Anual</strong></td>
+                <td class="text-end text-success">${formatCurrency(data.total_dizimos)}</td>
+                <td class="text-end text-primary">${formatCurrency(data.total_ofertas)}</td>
+                <td class="text-end text-danger">${formatCurrency(data.total_despesas)}</td>
+                <td class="text-end ${data.saldo >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(data.saldo)}</td>
+            </tr>
+        `;
+    }
+}
+
+// ========== MEMBROS ==========
+async function carregarDadosMembros() {
+    const loading = document.getElementById('loadingMembros');
+    const conteudo = document.getElementById('conteudoMembros');
+    
+    loading.classList.remove('d-none');
+    conteudo.classList.add('d-none');
+    
+    try {
+        const response = await fetch('/relatorios/api/membros');
+        const data = await response.json();
+        
+        renderizarKPIsMembros(data);
+        renderizarGraficosMembros(data);
+        renderizarTabelasMembros(data);
+        
+        loading.classList.add('d-none');
+        conteudo.classList.remove('d-none');
+    } catch (error) {
+        console.error('Erro ao carregar dados de membros:', error);
+        loading.innerHTML = '<div class="alert alert-danger">Erro ao carregar dados. Tente novamente.</div>';
+    }
+}
+
+function renderizarKPIsMembros(data) {
+    const container = document.getElementById('kpisMembros');
+    container.innerHTML = `
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-people fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.total_membros}</div>
+                        <div class="small text-muted">Total Membros</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-person-check fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.membros_ativos}</div>
+                        <div class="small text-muted">Ativos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-info h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-droplet fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.batizados}</div>
+                        <div class="small text-muted">Batizados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-card-heading fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.com_carteirinha}</div>
+                        <div class="small text-muted">Com Carteirinha</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderizarGraficosMembros(data) {
+    // Destruir gráficos anteriores
+    if (chartNovosMembros) chartNovosMembros.destroy();
+    if (chartFaixaEtaria) chartFaixaEtaria.destroy();
+    if (chartStatusMembros) chartStatusMembros.destroy();
+    
+    // Gráfico de novos membros por mês
+    const ctxNovos = document.getElementById('chartNovosMembros').getContext('2d');
+    chartNovosMembros = new Chart(ctxNovos, {
+        type: 'bar',
+        data: {
+            labels: data.novos_por_mes.map(d => d.nome_mes),
+            datasets: [{
+                label: 'Novos Membros',
+                data: data.novos_por_mes.map(d => d.quantidade),
+                backgroundColor: cores.primary + '99',
+                borderColor: cores.primary,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+    
+    // Gráfico de faixa etária
+    const faixasOrdenadas = data.por_faixa_etaria.filter(f => f.quantidade > 0);
+    const ctxFaixa = document.getElementById('chartFaixaEtaria').getContext('2d');
+    chartFaixaEtaria = new Chart(ctxFaixa, {
+        type: 'doughnut',
+        data: {
+            labels: faixasOrdenadas.map(f => f.faixa),
+            datasets: [{
+                data: faixasOrdenadas.map(f => f.quantidade),
+                backgroundColor: coresPaleta.slice(0, faixasOrdenadas.length).map(c => c + 'cc'),
+                borderColor: coresPaleta.slice(0, faixasOrdenadas.length),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // Gráfico de status
+    const statusData = [
+        { label: 'Ativos', value: data.membros_ativos, color: cores.success },
+        { label: 'Inativos', value: data.membros_inativos, color: cores.secondary },
+        { label: 'Afastados', value: data.membros_afastados, color: cores.warning },
+        { label: 'Transferidos', value: data.membros_transferidos, color: cores.info }
+    ].filter(s => s.value > 0);
+    
+    const ctxStatus = document.getElementById('chartStatusMembros').getContext('2d');
+    chartStatusMembros = new Chart(ctxStatus, {
+        type: 'pie',
+        data: {
+            labels: statusData.map(s => s.label),
+            datasets: [{
+                data: statusData.map(s => s.value),
+                backgroundColor: statusData.map(s => s.color + 'cc'),
+                borderColor: statusData.map(s => s.color),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function renderizarTabelasMembros(data) {
+    // Tabela de cargos
+    const tbodyCargos = document.getElementById('tabelaCargos');
+    tbodyCargos.innerHTML = data.por_cargo.map(c => `
+        <tr>
+            <td>${c.cargo}</td>
+            <td class="text-end fw-medium">${c.quantidade}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="2" class="text-center text-muted">Sem dados</td></tr>';
+    
+    // Tabela de estado civil
+    const tbodyEstado = document.getElementById('tabelaEstadoCivil');
+    tbodyEstado.innerHTML = data.por_estado_civil.map(e => `
+        <tr>
+            <td>${e.estado}</td>
+            <td class="text-end fw-medium">${e.quantidade}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="2" class="text-center text-muted">Sem dados</td></tr>';
+}
+
+// ========== EVENTOS ==========
+async function carregarDadosEventos() {
+    const loading = document.getElementById('loadingEventos');
+    const conteudo = document.getElementById('conteudoEventos');
+    
+    loading.classList.remove('d-none');
+    conteudo.classList.add('d-none');
+    
+    const ano = document.getElementById('filtroAnoEventos').value;
+    
+    try {
+        const response = await fetch(`/relatorios/api/eventos?ano=${ano}`);
+        const data = await response.json();
+        
+        renderizarKPIsEventos(data);
+        renderizarGraficosEventos(data);
+        renderizarTabelasEventos(data);
+        
+        loading.classList.add('d-none');
+        conteudo.classList.remove('d-none');
+    } catch (error) {
+        console.error('Erro ao carregar dados de eventos:', error);
+        loading.innerHTML = '<div class="alert alert-danger">Erro ao carregar dados. Tente novamente.</div>';
+    }
+}
+
+function renderizarKPIsEventos(data) {
+    const container = document.getElementById('kpisEventos');
+    container.innerHTML = `
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-calendar3 fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.total_eventos}</div>
+                        <div class="small text-muted">Total Eventos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-check-circle fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.eventos_realizados}</div>
+                        <div class="small text-muted">Realizados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-info h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-clock fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.eventos_futuros}</div>
+                        <div class="small text-muted">Futuros</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-people fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.total_inscricoes}</div>
+                        <div class="small text-muted">Inscrições</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-cash-coin fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-5">${formatCurrency(data.total_arrecadado)}</div>
+                        <div class="small text-muted">Arrecadado</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 shadow-sm border-start border-4 border-secondary h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex align-items-center justify-content-center" style="width:2.5rem; height:2.5rem;">
+                        <i class="bi bi-percent fs-5"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4">${data.taxa_checkin}%</div>
+                        <div class="small text-muted">Check-in</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderizarGraficosEventos(data) {
+    // Destruir gráficos anteriores
+    if (chartEventosMensal) chartEventosMensal.destroy();
+    if (chartEventosCategoria) chartEventosCategoria.destroy();
+    
+    // Gráfico de eventos por mês
+    const ctxMensal = document.getElementById('chartEventosMensal').getContext('2d');
+    chartEventosMensal = new Chart(ctxMensal, {
+        type: 'bar',
+        data: {
+            labels: data.eventos_por_mes.map(d => d.nome_mes),
+            datasets: [{
+                label: 'Eventos',
+                data: data.eventos_por_mes.map(d => d.quantidade),
+                backgroundColor: cores.primary + '99',
+                borderColor: cores.primary,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+    
+    // Gráfico por categoria
+    const categoriasValidas = data.por_categoria.filter(c => c.quantidade > 0);
+    if (categoriasValidas.length > 0) {
+        const ctxCategoria = document.getElementById('chartEventosCategoria').getContext('2d');
+        chartEventosCategoria = new Chart(ctxCategoria, {
+            type: 'doughnut',
+            data: {
+                labels: categoriasValidas.map(c => c.categoria),
+                datasets: [{
+                    data: categoriasValidas.map(c => c.quantidade),
+                    backgroundColor: coresPaleta.slice(0, categoriasValidas.length).map(c => c + 'cc'),
+                    borderColor: coresPaleta.slice(0, categoriasValidas.length),
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+}
+
+function renderizarTabelasEventos(data) {
+    const tbody = document.getElementById('tabelaTopEventos');
+    if (data.top_eventos.length > 0) {
+        tbody.innerHTML = data.top_eventos.map((e, index) => `
+            <tr>
+                <td>
+                    <span class="badge rounded-pill ${index === 0 ? 'bg-warning text-dark' : index === 1 ? 'bg-secondary' : 'bg-primary bg-opacity-50'} fs-6">
+                        ${index + 1}º
+                    </span>
+                </td>
+                <td class="fw-medium">${e.titulo}</td>
+                <td class="text-end">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                        ${e.inscricoes} inscrições
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+    } else {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">Nenhum evento com inscrições encontrado.</td></tr>';
+    }
+}
+
+// ========== INICIALIZAÇÃO ==========
+document.addEventListener('DOMContentLoaded', function() {
+    // Carregar dados da aba ativa inicialmente
+    const abaAtiva = '{{ aba_ativa }}';
+    if (abaAtiva === 'financeiro') {
+        carregarDadosFinanceiro();
+    } else if (abaAtiva === 'membros') {
+        carregarDadosMembros();
+    } else if (abaAtiva === 'eventos') {
+        carregarDadosEventos();
+    }
+    
+    // Eventos de troca de aba
+    document.getElementById('financeiro-tab').addEventListener('shown.bs.tab', function() {
+        if (!chartFinanceiroMensal) carregarDadosFinanceiro();
+    });
+    
+    document.getElementById('membros-tab').addEventListener('shown.bs.tab', function() {
+        if (!chartNovosMembros) carregarDadosMembros();
+    });
+    
+    document.getElementById('eventos-tab').addEventListener('shown.bs.tab', function() {
+        if (!chartEventosMensal) carregarDadosEventos();
+    });
+    
+    // Formulário de filtro financeiro
+    document.getElementById('filtroFinanceiroForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        carregarDadosFinanceiro();
+    });
+    
+    // Formulário de filtro eventos
+    document.getElementById('filtroEventosForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        carregarDadosEventos();
+    });
+});
+</script>
+
+{% endblock %}

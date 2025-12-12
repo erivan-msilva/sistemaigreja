@@ -1,0 +1,140 @@
+/**
+ * Sistema de Gestao de Igreja MEVAM
+ * Arquivo: pages/usuarios.css
+ * Gerado automaticamente em: 04/12/2025 12:53
+ * 
+ * NAO EDITE DIRETAMENTE - Use a estrutura modular de CSS
+ */
+
+/* ========================================
+   Origem: usuarios/trocar_senha.html
+   ======================================== */
+
+.input-group-text {
+        min-width: 45px;
+        justify-content: center;
+    }
+    
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    }
+    
+    .input-group:focus-within .input-group-text {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+        color: #0d6efd;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        background-color: #e9ecef;
+    }
+    
+    .progress-bar {
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+
+/* ========================================
+   Origem: usuarios/usuarios.html
+   ======================================== */
+
+/* Permitir overflow visível para dropdowns */
+    .table-responsive {
+        overflow: visible !important;
+    }
+    
+    .card-
+    
+    /* Container da tabela */
+    .table-container {
+        overflow-x: auto;
+        overflow-y: visible;
+        position: relative;
+        min-height: 300px; /* Garante altura mínima para dropdowns */
+    }
+    
+    /* Dropdown com posicionamento fixo para escapar do overflow */
+    .action-dropdown {
+        position: static;
+    }
+    
+    .action-dropdown .dropdown-menu {
+        position: fixed !important; /* Mudança chave: Fixed ao invés de Absolute */
+        z-index: 9999 !important;
+        min-width: 220px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 8px;
+        padding: 0.5rem 0;
+        transform: none !important; /* Desabilita transformações do Popper.js */
+    }
+    
+    /* Estilização dos itens do dropdown */
+    .dropdown-menu .dropdown-item {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .dropdown-menu .dropdown-item i {
+        width: 18px;
+        font-size: 1.125rem;
+    }
+    
+    .dropdown-menu .dropdown-item:hover {
+        background: #f8f9fa;
+        padding-left: 1.5rem;
+    }
+    
+    /* Cores dos itens */
+    .dropdown-menu .dropdown-item .text-primary { color: #0d6efd !important; }
+    .dropdown-menu .dropdown-item .text-info { color: #0dcaf0 !important; }
+    .dropdown-menu .dropdown-item .text-warning { color: #ffc107 !important; }
+    .dropdown-menu .dropdown-item .text-success { color: #198754 !important; }
+    .dropdown-menu .dropdown-item .text-danger { color: #dc3545 !important; }
+    
+    /* Divider */
+    .dropdown-menu .dropdown-divider {
+        margin: 0.5rem 0;
+        border-color: rgba(0,0,0,0.08);
+    }
+    
+    /* Avatar do usuário */
+    .user-avatar {
+        flex-shrink: 0;
+    }
+    
+    /* Responsivo - Mobile */
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .action-dropdown .dropdown-menu {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            transform: translate(-50%, -50%) !important;
+            min-width: 280px;
+            max-width: 90vw;
+        }
+        
+        /* Backdrop escuro */
+        .dropdown-menu.show::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: -1;
+        }
+    }
+

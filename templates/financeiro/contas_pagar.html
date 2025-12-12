@@ -1,0 +1,1098 @@
+{% extends "base.html" %}
+
+{% block title %}Contas a Pagar - Sistema de Gestão{% endblock %}
+{% block page_title %}Contas a Pagar{% endblock %}
+
+{% block content %}
+<!-- Cabeçalho com Filtros -->
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h4><i class="bi bi-receipt"></i> Contas a Pagar</h4>
+        <p class="text-muted mb-0">Controle de despesas e pagamentos</p>
+    </div>
+    <div>
+        <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novaDespesaModal">
+            <i class="bi bi-plus-circle"></i> Nova Despesa
+        </a>
+        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#contas FixasModal">
+            <i class="bi bi-arrow-repeat"></i> Contas Fixas
+        </button>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-three-dots"></i> Mais ações
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Imprimir</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Barra de Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('financeiro.contas_pagar') }}" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar-month"></i> Período</label>
+                <div class="input-group">
+                    <select name="mes" class="form-select">
+                        <option value="1" {% if mes_selecionado == 1 %}selected{% endif %}>Janeiro</option>
+                        <option value="2" {% if mes_selecionado == 2 %}selected{% endif %}>Fevereiro</option>
+                        <option value="3" {% if mes_selecionado == 3 %}selected{% endif %}>Março</option>
+                        <option value="4" {% if mes_selecionado == 4 %}selected{% endif %}>Abril</option>
+                        <option value="5" {% if mes_selecionado == 5 %}selected{% endif %}>Maio</option>
+                        <option value="6" {% if mes_selecionado == 6 %}selected{% endif %}>Junho</option>
+                        <option value="7" {% if mes_selecionado == 7 %}selected{% endif %}>Julho</option>
+                        <option value="8" {% if mes_selecionado == 8 %}selected{% endif %}>Agosto</option>
+                        <option value="9" {% if mes_selecionado == 9 %}selected{% endif %}>Setembro</option>
+                        <option value="10" {% if mes_selecionado == 10 %}selected{% endif %}>Outubro</option>
+                        <option value="11" {% if mes_selecionado == 11 %}selected{% endif %}>Novembro</option>
+                        <option value="12" {% if mes_selecionado == 12 %}selected{% endif %}>Dezembro</option>
+                    </select>
+                    <select name="ano" class="form-select">
+                        {% for y in range(2020, 2031) %}
+                        <option value="{{ y }}" {% if ano_selecionado == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-building"></i> Fornecedor</label>
+                <select name="fornecedor" class="form-select">
+                    <option value="">Todos os fornecedores</option>
+                    {% for f in fornecedores %}
+                    <option value="{{ f.id }}" {% if fornecedor_selecionado == f.id %}selected{% endif %}>
+                        {{ f.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-funnel"></i> Situação</label>
+                <select name="situacao" class="form-select">
+                    <option value="">Todas as situações</option>
+                    <option value="vencidas" {% if situacao_selecionada == 'vencidas' %}selected{% endif %}>Vencidas</option>
+                    <option value="hoje" {% if situacao_selecionada == 'hoje' %}selected{% endif %}>Vencem Hoje</option>
+                    <option value="a_vencer" {% if situacao_selecionada == 'a_vencer' %}selected{% endif %}>A Vencer</option>
+                    <option value="pagas" {% if situacao_selecionada == 'pagas' %}selected{% endif %}>Pagas</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Cards de Resumo -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card text-white bg-danger h-100">
+            <div class="card-body p-3">
+                <h6 class="card-title mb-2">
+                    <i class="bi bi-exclamation-triangle"></i> Vencidas
+                </h6>
+                <h4 class="mb-1">{{ "%.2f"|format(total_vencidas) }}</h4>
+                <p class="mb-0 small">{{ count_vencidas }} conta(s)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body p-3">
+                <h6 class="card-title mb-2">
+                    <i class="bi bi-clock"></i> Vencem hoje
+                </h6>
+                <h4 class="mb-1">{{ "%.2f"|format(total_vencendo_hoje) }}</h4>
+                <p class="mb-0 small">{{ count_hoje }} conta(s)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body p-3">
+                <h6 class="card-title mb-2">
+                    <i class="bi bi-calendar-event"></i> A vencer
+                </h6>
+                <h4 class="mb-1">{{ "%.2f"|format(total_a_vencer) }}</h4>
+                <p class="mb-0 small">{{ count_a_vencer }} conta(s)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body p-3">
+                <h6 class="card-title mb-2">
+                    <i class="bi bi-check-circle"></i> Pagos
+                </h6>
+                <h4 class="mb-1">{{ "%.2f"|format(total_pagas) }}</h4>
+                <p class="mb-0 small">{{ count_pagas }} conta(s)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark text-white h-100">
+            <div class="card-body p-3">
+                <h6 class="card-title mb-2">
+                    <i class="bi bi-calculator"></i> Total
+                </h6>
+                <h4 class="mb-1">{{ "%.2f"|format(total_periodo) }}</h4>
+                <p class="mb-0 small">Período selecionado</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Vencidas -->
+{% if vencidas %}
+<div class="card mb-4 border-danger">
+    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle"></i> Vencidas
+            <span class="badge bg-white text-danger ms-2">{{ count_vencidas }}</span>
+        </h5>
+        <span class="fw-bold">Total: R$ {{ "%.2f"|format(total_vencidas) }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>Descrição</th>
+                        <th>Fornecedor</th>
+                        <th>Classificação</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for despesa in vencidas %}
+                    <tr>
+                        <td>
+                            <strong class="text-danger">
+                                {{ despesa.data_vencimento.strftime('%d/%m/%Y') }}
+                            </strong>
+                            <br><small class="text-muted">
+                                <i class="bi bi-clock-history"></i>
+                                {{ (hoje.today() - despesa.data_vencimento).days }} dias de atraso
+                            </small>
+                        </td>
+                        <td>
+                            <strong>{{ despesa.subtipo or despesa.tipo }}</strong>
+                            {% if despesa.numero_recibo %}
+                            <br><small class="text-muted">{{ despesa.numero_recibo }}</small>
+                            {% endif %}
+                            {% if despesa.centro_custo %}
+                            <br><small class="badge bg-secondary">{{ despesa.centro_custo }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.fornecedor %}
+                            <i class="bi bi-building"></i> {{ despesa.fornecedor.nome }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.plano_contas %}
+                            <span class="badge bg-info">{{ despesa.plano_contas.nome }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-info" title="Visualizar" 
+                                        onclick="verDetalhes({{ despesa.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-warning" title="Editar"
+                                        onclick="editarDespesa({{ despesa.id }})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger" title="Excluir" 
+                                        onclick="confirmarExclusaoConta({{ despesa.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <button type="button" class="btn btn-success" title="Confirmar Pagamento" 
+                                        onclick="confirmarPagamento({{ despesa.id }})">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Vencendo Hoje -->
+{% if vencendo_hoje %}
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-clock"></i> Vencem Hoje
+            <span class="badge bg-dark ms-2">{{ count_hoje }}</span>
+        </h5>
+        <span class="fw-bold">Total: R$ {{ "%.2f"|format(total_vencendo_hoje) }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>Descrição</th>
+                        <th>Fornecedor</th>
+                        <th>Classificação</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for despesa in vencendo_hoje %}
+                    <tr>
+                        <td>
+                            <strong class="text-warning">{{ despesa.data_vencimento.strftime('%d/%m/%Y') }}</strong>
+                            <br><small class="text-muted"><i class="bi bi-clock"></i> Vence HOJE</small>
+                        </td>
+                        <td>
+                            <strong>{{ despesa.subtipo or despesa.tipo }}</strong>
+                            {% if despesa.numero_recibo %}
+                            <br><small class="text-muted">{{ despesa.numero_recibo }}</small>
+                            {% endif %}
+                            {% if despesa.centro_custo %}
+                            <br><small class="badge bg-secondary">{{ despesa.centro_custo }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.fornecedor %}
+                            <i class="bi bi-building"></i> {{ despesa.fornecedor.nome }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.plano_contas %}
+                            <span class="badge bg-info">{{ despesa.plano_contas.nome }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-info" title="Visualizar"
+                                        onclick="verDetalhes({{ despesa.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-warning" title="Editar"
+                                        onclick="editarDespesa({{ despesa.id }})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger" title="Excluir"
+                                        onclick="confirmarExclusaoConta({{ despesa.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <button type="button" class="btn btn-success" title="Confirmar Pagamento" 
+                                        onclick="confirmarPagamento({{ despesa.id }})">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- A Vencer -->
+{% if a_vencer %}
+<div class="card mb-4 border-info">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-calendar-event"></i> A Vencer
+            <span class="badge bg-white text-info ms-2">{{ count_a_vencer }}</span>
+        </h5>
+        <span class="fw-bold">Total: R$ {{ "%.2f"|format(total_a_vencer) }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>Descrição</th>
+                        <th>Fornecedor</th>
+                        <th>Classificação</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for despesa in a_vencer %}
+                    <tr>
+                        <td>
+                            <strong>{{ despesa.data_vencimento.strftime('%d/%m/%Y') }}</strong>
+                            <br><small class="text-muted">
+                                <i class="bi bi-calendar"></i>
+                                {{ (despesa.data_vencimento - hoje.today()).days }} dias
+                            </small>
+                        </td>
+                        <td>
+                            <strong>{{ despesa.subtipo or despesa.tipo }}</strong>
+                            {% if despesa.numero_recibo %}
+                            <br><small class="text-muted">{{ despesa.numero_recibo }}</small>
+                            {% endif %}
+                            {% if despesa.centro_custo %}
+                            <br><small class="badge bg-secondary">{{ despesa.centro_custo }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.fornecedor %}
+                            <i class="bi bi-building"></i> {{ despesa.fornecedor.nome }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.plano_contas %}
+                            <span class="badge bg-info">{{ despesa.plano_contas.nome }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-info" title="Visualizar"
+                                        onclick="verDetalhes({{ despesa.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-warning" title="Editar"
+                                        onclick="editarDespesa({{ despesa.id }})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger" title="Excluir"
+                                        onclick="confirmarExclusaoConta({{ despesa.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <button type="button" class="btn btn-success" title="Confirmar Pagamento" 
+                                        onclick="confirmarPagamento({{ despesa.id }})">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Pagas -->
+{% if pagas %}
+<div class="card mb-4 border-success">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-check-circle"></i> Pagos
+            <span class="badge bg-white text-success ms-2">{{ count_pagas }}</span>
+        </h5>
+        <span class="fw-bold">Total: R$ {{ "%.2f"|format(total_pagas) }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Data Pagamento</th>
+                        <th>Descrição</th>
+                        <th>Fornecedor</th>
+                        <th>Classificação</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for despesa in pagas %}
+                    <tr>
+                        <td>
+                            <strong>{{ despesa.data_pagamento.strftime('%d/%m/%Y') if despesa.data_pagamento else '-' }}</strong>
+                            {% if despesa.data_vencimento %}
+                            <br><small class="text-muted">Venc: {{ despesa.data_vencimento.strftime('%d/%m/%Y') }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ despesa.subtipo or despesa.tipo }}</strong>
+                            {% if despesa.numero_recibo %}
+                            <br><small class="text-muted">{{ despesa.numero_recibo }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.fornecedor %}
+                            <i class="bi bi-building"></i> {{ despesa.fornecedor.nome }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.plano_contas %}
+                            <span class="badge bg-info">{{ despesa.plano_contas.nome }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-info" title="Visualizar"
+                                        onclick="verDetalhes({{ despesa.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-secondary" title="Imprimir Comprovante"
+                                        onclick="imprimirComprovante({{ despesa.id }})">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if not vencidas and not vencendo_hoje and not a_vencer and not pagas %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
+        <h4 class="mt-3">Nenhuma conta encontrada</h4>
+        <p class="text-muted">Não há contas a pagar para os filtros selecionados.</p>
+        <a href="{{ url_for('financeiro.novo') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Adicionar Nova Conta
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Contas Fixas -->
+<div class="modal fade" id="contasFixasModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-arrow-repeat"></i> Contas Fixas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">
+                    <i class="bi bi-info-circle"></i> 
+                    Configure contas que se repetem mensalmente para lançamento automático.
+                </p>
+                <div class="alert alert-info">
+                    <i class="bi bi-wrench"></i> Funcionalidade em desenvolvimento
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova Despesa -->
+<div class="modal fade" id="novaDespesaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle text-danger me-2"></i>Nova Despesa
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('financeiro.novo') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Esta despesa já foi paga?</strong>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="jaFoiPago" name="ja_foi_pago">
+                            <label class="form-check-label" for="jaFoiPago">
+                                Sim — Será criada como <span class="badge bg-success">Pago</span> (pendente)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Descrição da Despesa -->
+                    <div class="mb-3">
+                        <label for="descricao_despesa" class="form-label fw-semibold">
+                            <i class="bi bi-file-text text-primary me-1"></i>Descrição da Despesa <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="descricao_despesa" name="subtipo" 
+                               placeholder="Ex: Conta de energia, Material de limpeza" required>
+                    </div>
+
+                    <!-- Fornecedor e Categoria -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="fornecedor_id" class="form-label fw-semibold">
+                                <i class="bi bi-building text-info me-1"></i>Fornecedor
+                            </label>
+                            <select class="form-select form-select-lg" id="fornecedor_id" name="fornecedor_id">
+                                <option value="">Selecione (opcional)</option>
+                                {% for f in fornecedores %}
+                                <option value="{{ f.id }}">{{ f.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="categoria_despesa" class="form-label fw-semibold">
+                                <i class="bi bi-tag text-warning me-1"></i>Categoria
+                            </label>
+                            <select class="form-select form-select-lg" id="categoria_despesa" name="categoria">
+                                <option value="">Selecione...</option>
+                                <option value="Pessoal">Pessoal</option>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Eventos">Eventos</option>
+                                <option value="Infantil">Dep. Infantil</option>
+                                <option value="Água/Luz/Telefone">Utilidades</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Datas -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="data_emissao_despesa" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-event text-primary me-1"></i>Data de Emissão <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="data_emissao_despesa" 
+                                   name="data_registro" value="{{ now().strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="data_vencimento_despesa" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-x text-warning me-1"></i>Data de Vencimento <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="data_vencimento_despesa" 
+                                   name="data_vencimento" required>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>Quando esta conta vence?
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Valor -->
+                    <div class="mb-3">
+                        <label for="valor_despesa" class="form-label fw-semibold">
+                            <i class="bi bi-cash-coin text-success me-1"></i>Valor <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-success text-white fw-bold">R$</span>
+                            <input type="number" class="form-control" id="valor_despesa" name="valor" 
+                                   step="0.01" min="0" required placeholder="0,00">
+                        </div>
+                    </div>
+
+                    <!-- Forma de Pagamento -->
+                    <div class="mb-3">
+                        <label for="forma_pagamento_despesa" class="form-label fw-semibold">
+                            <i class="bi bi-credit-card text-info me-1"></i>Forma de Pagamento
+                        </label>
+                        <select class="form-select form-select-lg" id="forma_pagamento_despesa" name="forma_pagamento">
+                            <option value="PIX">💳 PIX</option>
+                            <option value="Dinheiro">💰 Dinheiro</option>
+                            <option value="Cheque">📋 Cheque</option>
+                            <option value="Transferência">🏦 Transferência</option>
+                            <option value="Cartão Crédito">💳 Cartão Crédito</option>
+                        </select>
+                    </div>
+
+                    <!-- Observações -->
+                    <div class="mb-3">
+                        <label for="observacoes_despesa" class="form-label fw-semibold">
+                            <i class="bi bi-chat-dots text-secondary me-1"></i>Observações
+                        </label>
+                        <textarea class="form-control" id="observacoes_despesa" name="observacoes" rows="3" 
+                                  placeholder="Notas adicionais sobre esta despesa..."></textarea>
+                    </div>
+
+                    <!-- Comprovante -->
+                    <div class="mb-3">
+                        <label for="comprovante_despesa" class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Comprovante (Nota/Recibo)
+                        </label>
+                        <input type="file" class="form-control form-control-lg" id="comprovante_despesa" name="comprovante"
+                               accept=".pdf,.jpg,.jpeg,.png,.gif">
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>Aceita: PDF, JPG, PNG, GIF (máx 16MB)
+                        </div>
+                    </div>
+
+                    <!-- Input ocultos para tipo -->
+                    <input type="hidden" name="tipo" value="Despesa">
+                    <input type="hidden" name="status" id="status_despesa" value="Pendente">
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check-circle me-1"></i>Criar Conta a Pagar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Contas Fixas -->
+<div class="modal fade" id="contasFixasModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-arrow-repeat"></i> Contas Fixas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">
+                    <i class="bi bi-info-circle"></i> 
+                    Configure contas que se repetem mensalmente para lançamento automático.
+                </p>
+                <div class="alert alert-info">
+                    <i class="bi bi-wrench"></i> Funcionalidade em desenvolvimento
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Ao marcar "Já foi pago", mudar status para Confirmado
+document.getElementById('jaFoiPago')?.addEventListener('change', function() {
+    const statusInput = document.getElementById('status_despesa');
+    if (this.checked) {
+        statusInput.value = 'Confirmado';
+        this.nextElementSibling.innerHTML = 'Sim — Será criada como <span class="badge bg-success">Confirmado</span>';
+    } else {
+        statusInput.value = 'Pendente';
+        this.nextElementSibling.innerHTML = 'Sim — Será criada como <span class="badge bg-success">Pago</span> (pendente)';
+    }
+});
+
+// Função Toast simples
+function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+    const toastId = 'toast_' + Date.now();
+    const bgClass = type === 'success' ? 'bg-success' : type === 'danger' ? 'bg-danger' : type === 'warning' ? 'bg-warning' : 'bg-info';
+    
+    const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `;
+    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    const toastEl = document.getElementById(toastId);
+    new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '9999';
+    document.body.appendChild(container);
+    return container;
+}
+
+// Ver Detalhes da Despesa
+async function verDetalhes(id) {
+    console.log('Carregando detalhes para ID:', id);
+    try {
+        const response = await fetch(`/financeiro/api/registro/${id}`, {
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        console.log('Response status:', response.status, 'Type:', response.headers.get('content-type'));
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Dados recebidos:', data);
+        
+        const statusBadge = data.status === 'Confirmado' || data.status === 'Pago' 
+            ? '<span class="badge bg-success">Pago</span>' 
+            : '<span class="badge bg-warning">Pendente</span>';
+        
+        const html = `
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Descrição</label>
+                    <p class="fw-bold mb-0">${data.subtipo || '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Status</label>
+                    <p class="mb-0">${statusBadge}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Valor</label>
+                    <p class="fw-bold text-danger mb-0">R$ ${data.valor.toFixed(2).replace('.', ',')}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Fornecedor</label>
+                    <p class="mb-0">${data.fornecedor_nome || '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Data de Emissão</label>
+                    <p class="mb-0">${data.data_registro ? new Date(data.data_registro).toLocaleDateString('pt-BR') : '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Data de Vencimento</label>
+                    <p class="mb-0">${data.data_vencimento ? new Date(data.data_vencimento).toLocaleDateString('pt-BR') : '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Data de Pagamento</label>
+                    <p class="mb-0">${data.data_pagamento ? new Date(data.data_pagamento).toLocaleDateString('pt-BR') : '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Conta Bancária</label>
+                    <p class="mb-0">${data.conta_bancaria_nome || '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Centro de Custo</label>
+                    <p class="mb-0">${data.centro_custo || '-'}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small">Nº Documento</label>
+                    <p class="mb-0">${data.numero_documento || '-'}</p>
+                </div>
+                ${data.observacoes ? `
+                <div class="col-12 mb-3">
+                    <label class="form-label text-muted small">Observações</label>
+                    <p class="mb-0">${data.observacoes}</p>
+                </div>
+                ` : ''}
+            </div>
+        `;
+        
+        document.getElementById('detalhesContent').innerHTML = html;
+        new bootstrap.Modal(document.getElementById('detalhesModal')).show();
+    } catch (error) {
+        console.error('Erro:', error);
+        showToast('Erro ao carregar detalhes da despesa.', 'danger');
+    }
+}
+
+// Editar Despesa
+async function editarDespesa(id) {
+    console.log('Carregando dados para edição, ID:', id);
+    try {
+        const response = await fetch(`/financeiro/api/registro/${id}`, {
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Dados para edição:', data);
+        
+        document.getElementById('edit_id').value = data.id;
+        document.getElementById('edit_subtipo').value = data.subtipo || '';
+        document.getElementById('edit_valor').value = data.valor.toFixed(2).replace('.', ',');
+        document.getElementById('edit_data_vencimento').value = data.data_vencimento || '';
+        document.getElementById('edit_fornecedor_id').value = data.fornecedor_id || '';
+        document.getElementById('edit_observacoes').value = data.observacoes || '';
+        document.getElementById('edit_centro_custo').value = data.centro_custo || '';
+        
+        new bootstrap.Modal(document.getElementById('editarModal')).show();
+    } catch (error) {
+        console.error('Erro:', error);
+        showToast('Erro ao carregar dados para edição.', 'danger');
+    }
+}
+
+// Salvar Edição
+async function salvarEdicao() {
+    const id = document.getElementById('edit_id').value;
+    const data = {
+        subtipo: document.getElementById('edit_subtipo').value,
+        valor: document.getElementById('edit_valor').value,
+        data_vencimento: document.getElementById('edit_data_vencimento').value,
+        fornecedor_id: document.getElementById('edit_fornecedor_id').value,
+        observacoes: document.getElementById('edit_observacoes').value,
+        centro_custo: document.getElementById('edit_centro_custo').value
+    };
+    
+    try {
+        const response = await fetch(`/financeiro/registro/${id}/editar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            bootstrap.Modal.getInstance(document.getElementById('editarModal')).hide();
+            showToast('Despesa atualizada com sucesso!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast(result.error || 'Erro ao atualizar despesa.', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showToast('Erro ao salvar alterações.', 'danger');
+    }
+}
+
+// Confirmar Pagamento
+async function confirmarPagamento(id) {
+    // Mostrar modal de confirmação
+    document.getElementById('confirmarPagamentoId').value = id;
+    new bootstrap.Modal(document.getElementById('confirmarPagamentoModal')).show();
+}
+
+// Executar pagamento
+async function executarPagamento() {
+    const id = document.getElementById('confirmarPagamentoId').value;
+    
+    try {
+        const response = await fetch(`/financeiro/contas-pagar/${id}/pagar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin'
+        });
+        
+        if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('confirmarPagamentoModal')).hide();
+            showToast('Pagamento confirmado com sucesso!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Erro ao confirmar pagamento. Tente novamente.', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showToast('Erro ao confirmar pagamento.', 'danger');
+    }
+}
+
+// Confirmar Exclusão
+async function confirmarExclusaoConta(id) {
+    document.getElementById('excluirContaId').value = id;
+    new bootstrap.Modal(document.getElementById('excluirModal')).show();
+}
+
+// Executar Exclusão
+async function executarExclusao() {
+    const id = document.getElementById('excluirContaId').value;
+    
+    try {
+        const response = await fetch(`/financeiro/registro/${id}/excluir`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin'
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            bootstrap.Modal.getInstance(document.getElementById('excluirModal')).hide();
+            showToast('Conta excluída com sucesso!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast(result.error || 'Erro ao excluir conta.', 'danger');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showToast('Erro ao excluir conta.', 'danger');
+    }
+}
+
+// Imprimir Comprovante
+function imprimirComprovante(id) {
+    window.open(`/financeiro/comprovante/${id}`, '_blank');
+}
+</script>
+
+<!-- Modal Detalhes -->
+<div class="modal fade" id="detalhesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-eye me-2"></i>Detalhes da Despesa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detalhesContent">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div class="modal fade" id="editarModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Editar Despesa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit_id">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Descrição <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_subtipo" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Valor <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" class="form-control" id="edit_valor" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Data de Vencimento</label>
+                        <input type="date" class="form-control" id="edit_data_vencimento">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Fornecedor</label>
+                        <select class="form-select" id="edit_fornecedor_id">
+                            <option value="">Selecione...</option>
+                            {% for f in fornecedores %}
+                            <option value="{{ f.id }}">{{ f.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Centro de Custo</label>
+                        <input type="text" class="form-control" id="edit_centro_custo">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Observações</label>
+                        <textarea class="form-control" id="edit_observacoes" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" onclick="salvarEdicao()">
+                    <i class="bi bi-check-lg me-1"></i>Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Pagamento -->
+<div class="modal fade" id="confirmarPagamentoModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Confirmar Pagamento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <input type="hidden" id="confirmarPagamentoId">
+                <div class="mb-3">
+                    <i class="bi bi-question-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+                <h5>Deseja confirmar o pagamento desta conta?</h5>
+                <p class="text-muted">A conta será marcada como paga e registrada no sistema.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-success px-4" onclick="executarPagamento()">
+                    <i class="bi bi-check-lg me-1"></i>Confirmar Pagamento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Excluir -->
+<div class="modal fade" id="excluirModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-trash me-2"></i>Excluir Conta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <input type="hidden" id="excluirContaId">
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 4rem;"></i>
+                </div>
+                <h5>Deseja excluir esta conta a pagar?</h5>
+                <p class="text-muted">Esta ação não pode ser desfeita. Todos os dados serão removidos permanentemente.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-danger px-4" onclick="executarExclusao()">
+                    <i class="bi bi-trash me-1"></i>Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

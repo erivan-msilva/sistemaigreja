@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/financeiro.css') }}">
+{% endblock %}
+
+
+{% block title %}Relatório Financeiro{% endblock %}
+{% block print_titulo %}Relatório Financeiro{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-file-invoice-dollar"></i> Relatórios Financeiros</h2>
+        <button onclick="imprimirRelatorio()" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Relatório
+        </button>
+    </div>
+
+    <!-- Filtros de Relatório -->
+    <div class="card mb-4 no-print">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Filtros de Relatório</h5>
+            <form method="get" action="{{ url_for('financeiro.relatorio') }}" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Data Inicial</label>
+                    <input type="date" name="data_inicio" class="form-control" value="{{ data_inicio_str or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Data Final</label>
+                    <input type="date" name="data_fim" class="form-control" value="{{ data_fim_str or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Conta Bancária</label>
+                    <select name="conta_id" class="form-select">
+                        <option value="">Todas as Contas</option>
+                        {% for conta in contas_bancarias %}
+                        <option value="{{ conta.id }}" {% if conta_id and conta.id == conta_id|int %}selected{% endif %}>
+                            {{ conta.nome }}{% if conta.banco %} - {{ conta.banco }}{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if data_inicio or data_fim or conta_id %}
+    <!-- Conteúdo visível na tela E para impressão -->
+    <div id="relatorio-completo" class="card shadow-sm">
+        <div class="card-body p-4">
+            <!-- Cabeçalho Estilo Banco -->
+            <div class="cabecalho-relatorio mb-4 pb-4" style="border-bottom: 3px solid #0066cc;">
+                <div class="row align-items-center">
+                    <div class="col-md-2 text-center">
+                        {% if config.logo %}
+                        <img src="{{ url_for('static', filename=config.logo) }}" alt="Logo" style="max-width: 90px; max-height: 90px;">
+                        {% else %}
+                        <div style="width: 90px; height: 90px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; border-radius: 8px;">
+                            MEVAM
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h2 class="mb-1" style="color: #0066cc; font-size: 22px; font-weight: 700;">{{ config.nome_igreja }}</h2>
+                        <p class="mb-1" style="color: #333; font-size: 11px; font-weight: 600;">{{ config.razao_social }}</p>
+                        <p class="mb-0" style="color: #666; font-size: 10px;">CNPJ: {{ config.cnpj }}</p>
+                        <p class="mb-0" style="color: #666; font-size: 10px;">
+                            {{ config.endereco }} - {{ config.cidade }}/{{ config.uf }} - CEP: {{ config.cep }}
+                        </p>
+                        <p class="mb-0" style="color: #666; font-size: 10px;">
+                            Tel: {{ config.telefone }} | E-mail: {{ config.email }} | {{ config.site }}
+                        </p>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <div style="background: #f0f5ff; padding: 10px; border-radius: 5px; border: 1px solid #0066cc;">
+                            <p class="mb-0" style="font-size: 9px; color: #666; font-weight: 600;">EXTRATO FINANCEIRO</p>
+                            <p class="mb-0 mt-1" style="font-size: 18px; color: #0066cc; font-weight: 700;">
+                                Nº {{ now().strftime('%Y%m%d%H%M') }}
+                            </p>
+                            <p class="mb-0 mt-1" style="font-size: 9px; color: #666;">
+                                Emissão: {{ now().strftime('%d/%m/%Y %H:%M') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações do Período -->
+            <div class="mb-4 p-3" style="background: #f8f9fa; border-radius: 5px; border-left: 4px solid #0066cc;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Período:</strong> 
+                            {{ data_inicio.strftime('%d/%m/%Y') }} a {{ data_fim.strftime('%d/%m/%Y') }}
+                        </p>
+                        <p class="mb-0"><strong>Total de Transações:</strong> {{ registros|length }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Conta Bancária:</strong> 
+                            {% if conta_selecionada %}
+                                {{ conta_selecionada.nome }}{% if conta_selecionada.banco %} - {{ conta_selecionada.banco }}{% endif %}
+                            {% else %}
+                                Consolidado - Todas as Contas
+                            {% endif %}
+                        </p>
+                        <p class="mb-0"><strong>Gerado por:</strong> {{ current_user.nome }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo Consolidado -->
+            <div class="mb-4">
+                <table class="table table-bordered mb-0">
+                    <thead style="background: #0066cc; color: white;">
+                        <tr>
+                            <th style="padding: 10px;">Descrição</th>
+                            <th class="text-end" style="padding: 10px; width: 150px;">Valor (R$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #e8f5e9;">
+                            <td style="padding: 8px; font-weight: 600;">
+                                <i class="fas fa-arrow-up text-success"></i> Total de Receitas
+                            </td>
+                            <td class="text-end" style="padding: 8px; font-weight: 600; color: #4caf50;">
+                                {{ (total_dizimos + total_ofertas)|format_currency }}
+                            </td>
+                        </tr>
+                        <tr style="background: #fff3e0;">
+                            <td style="padding: 8px 8px 8px 30px; font-size: 14px;">Dízimos</td>
+                            <td class="text-end" style="padding: 8px; font-size: 14px;">{{ total_dizimos|format_currency }}</td>
+                        </tr>
+                        <tr style="background: #fff3e0;">
+                            <td style="padding: 8px 8px 8px 30px; font-size: 14px;">Ofertas e Doações</td>
+                            <td class="text-end" style="padding: 8px; font-size: 14px;">{{ total_ofertas|format_currency }}</td>
+                        </tr>
+                        <tr style="background: #ffebee;">
+                            <td style="padding: 8px; font-weight: 600;">
+                                <i class="fas fa-arrow-down text-danger"></i> Total de Despesas
+                            </td>
+                            <td class="text-end" style="padding: 8px; font-weight: 600; color: #f44336;">
+                                {{ total_despesas|format_currency }}
+                            </td>
+                        </tr>
+                        <tr style="background: #e3f2fd; font-weight: 700;">
+                            <td style="padding: 10px;">
+                                <i class="fas fa-calculator" style="color: #0066cc;"></i> SALDO DO PERÍODO
+                            </td>
+                            <td class="text-end" style="padding: 10px; color: #0066cc;">
+                                {{ ((total_dizimos + total_ofertas) - total_despesas)|format_currency }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Detalhamento de Transações -->
+            {% if registros %}
+            <h4 style="color: #0066cc; font-size: 16px; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #0066cc; padding-bottom: 5px;">
+                DETALHAMENTO DE TRANSAÇÕES
+            </h4>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0">
+                    <thead style="background: #f0f5ff; color: #0066cc; font-weight: 600;">
+                        <tr>
+                            <th style="padding: 8px; width: 100px;">Data</th>
+                            <th style="padding: 8px; width: 100px;">Tipo</th>
+                            <th style="padding: 8px;">Descrição</th>
+                            <th style="padding: 8px; width: 150px;">Conta</th>
+                            <th class="text-end" style="padding: 8px; width: 120px;">Entrada</th>
+                            <th class="text-end" style="padding: 8px; width: 120px;">Saída</th>
+                            <th class="text-end" style="padding: 8px; width: 120px;">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set saldo_corrente = 0 %}
+                        {% for registro in registros %}
+                        {% if registro.tipo in ['Dízimo', 'Oferta', 'Doação'] %}
+                            {% set saldo_corrente = saldo_corrente + (registro.valor|float) %}
+                        {% else %}
+                            {% set saldo_corrente = saldo_corrente - (registro.valor|float) %}
+                        {% endif %}
+                        <tr>
+                            <td style="padding: 8px;">
+                                {{ registro.data_registro.strftime('%d/%m/%Y') }}
+                            </td>
+                            <td style="padding: 8px;">
+                                {% if registro.tipo == 'Dízimo' %}
+                                    <span class="badge bg-success">Dízimo</span>
+                                {% elif registro.tipo == 'Oferta' %}
+                                    <span class="badge bg-primary">Oferta</span>
+                                {% elif registro.tipo == 'Doação' %}
+                                    <span class="badge bg-info">Doação</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Despesa</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 8px;">
+                                {{ registro.subtipo or registro.centro_custo or '-' }}
+                                {% if registro.membro %}
+                                    <br><small class="text-muted">{{ registro.membro.nome_completo }}</small>
+                                {% elif registro.fornecedor %}
+                                    <br><small class="text-muted">{{ registro.fornecedor.nome }}</small>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 8px; font-size: 12px;">
+                                {% if registro.conta_bancaria %}
+                                    {{ registro.conta_bancaria.nome }}<br>
+                                    <small class="text-muted">{{ registro.conta_bancaria.conta or '' }}</small>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold" style="padding: 8px; color: #4caf50;">
+                                {% if registro.tipo in ['Dízimo', 'Oferta', 'Doação'] %}
+                                    {{ registro.valor|format_currency }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold" style="padding: 8px; color: #f44336;">
+                                {% if registro.tipo not in ['Dízimo', 'Oferta', 'Doação'] %}
+                                    {{ registro.valor|format_currency }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold" style="padding: 8px; {% if saldo_corrente >= 0 %}color: #0066cc;{% else %}color: #f44336;{% endif %}">
+                                {{ saldo_corrente|format_currency }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- Rodapé com Assinaturas -->
+            <div class="mt-5 pt-4">
+                <div class="p-3 mb-4" style="background: #f0f5ff; border-radius: 5px; border: 1px solid #0066cc;">
+                    <p class="mb-0" style="font-size: 12px; color: #666; line-height: 1.6;">
+                        <strong>Informações de Auditoria:</strong><br>
+                        Este documento foi gerado eletronicamente em {{ now().strftime('%d/%m/%Y às %H:%M:%S') }} pelo usuário {{ current_user.nome }} ({{ current_user.email }}).
+                        Todas as informações aqui contidas são baseadas nos registros financeiros do sistema de gestão da {{ config.nome_igreja }}.
+                        Para validação, utilize o código de controle: {{ now().strftime('%Y%m%d%H%M') }}-{{ current_user.id }}.
+                    </p>
+                </div>
+
+                <div class="row text-center mt-5 assinaturas">
+                    <div class="col-md-4">
+                        <div style="border-top: 2px solid #333; padding-top: 10px; margin-top: 60px;">
+                            <strong>Tesoureiro(a)</strong><br>
+                            <small class="text-muted">Nome e Assinatura</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="border-top: 2px solid #333; padding-top: 10px; margin-top: 60px;">
+                            <strong>Pastor Presidente</strong><br>
+                            <small class="text-muted">Nome e Assinatura</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="border-top: 2px solid #333; padding-top: 10px; margin-top: 60px;">
+                            <strong>Conselho Fiscal</strong><br>
+                            <small class="text-muted">Nome e Assinatura</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 pt-3" style="border-top: 1px dashed #ccc; font-size: 11px; color: #999;">
+                    {{ config.nome_igreja }} - {{ config.site }}<br>
+                    Documento gerado automaticamente pelo Sistema de Gestão Eclesiástica
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Selecione um período e conta bancária para gerar o relatório.
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function imprimirRelatorio() {
+    window.print();
+}
+</script>
+
+{% endblock %}

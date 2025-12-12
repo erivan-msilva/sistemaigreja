@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}{{ evento.titulo }} - Eventos{% endblock %}
+{% block page_title %}{{ evento.titulo }}{% endblock %}
+
+{% block page_actions %}
+<a href="{{ url_for('eventos.editar', id=evento.id) }}" class="btn btn-secondary">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+<a href="{{ url_for('eventos.relatorio', id=evento.id) }}" class="btn btn-info">
+    <i class="bi bi-file-earmark-bar-graph"></i> Relatório
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Informações do Evento -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            {% if evento.imagem_evento %}
+            <img src="{{ url_for('static', filename='uploads/eventos/' + evento.imagem_evento) }}" 
+                 class="card-img-top" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="card-title">{{ evento.titulo }}</h4>
+                        <span class="badge bg-secondary">{{ evento.categoria }}</span>
+                        {% if evento.requer_pagamento and evento.valor_inscricao > 0 %}
+                        <span class="badge bg-success">Pago - R$ {{ "%.2f"|format(evento.valor_inscricao) }}</span>
+                        {% else %}
+                        <span class="badge bg-info">Gratuito</span>
+                        {% endif %}
+                    </div>
+                    {% if evento.inscricoes_abertas %}
+                    <span class="badge bg-success fs-6">
+                        <i class="bi bi-check-circle"></i> Inscrições Abertas
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger fs-6">
+                        <i class="bi bi-x-circle"></i> Inscrições Fechadas
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <p class="card-text">{{ evento.descricao }}</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-calendar3"></i> Data e Hora</h6>
+                        <p class="text-muted">
+                            <strong>Início:</strong> {{ evento.data_inicio.strftime('%d/%m/%Y às %H:%M') }}<br>
+                            {% if evento.data_fim %}
+                            <strong>Fim:</strong> {{ evento.data_fim.strftime('%d/%m/%Y às %H:%M') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-geo-alt"></i> Local</h6>
+                        <p class="text-muted">
+                            {{ evento.local }}<br>
+                            {% if evento.endereco_completo %}
+                            <small>{{ evento.endereco_completo }}</small>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if evento.link_streaming %}
+                <div class="alert alert-info">
+                    <i class="bi bi-camera-video"></i> 
+                    <strong>Streaming:</strong> 
+                    <a href="{{ evento.link_streaming }}" target="_blank">{{ evento.link_streaming }}</a>
+                </div>
+                {% endif %}
+                
+                {% if evento.requer_inscricao %}
+                <div class="alert alert-primary">
+                    <h6><i class="bi bi-link-45deg"></i> Link Público de Inscrição</h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="linkPublico" value="{{ link_publico }}" readonly>
+                        <button class="btn btn-outline-secondary" onclick="copiarLink()">
+                            <i class="bi bi-clipboard"></i> Copiar
+                        </button>
+                    </div>
+                    <small class="text-muted">Compartilhe este link para permitir inscrições públicas</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estatísticas -->
+    <div class="col-md-4">
+        <div class="card mb-3" style="border-left: 4px solid #4299e1;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Total de Inscritos</h6>
+                <h2 class="mb-0">{{ total_inscritos }}</h2>
+                {% if evento.capacidade_maxima %}
+                <small class="text-muted">de {{ evento.capacidade_maxima }} vagas</small>
+                <div class="progress mt-2" style="height: 8px;">
+                    <div class="progress-bar bg-info" role="progressbar" 
+                         style="width: {{ (total_inscritos / evento.capacidade_maxima * 100) if evento.capacidade_maxima > 0 else 0 }}%"></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-3" style="border-left: 4px solid #48bb78;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Confirmadas</h6>
+                <h2 class="mb-0">{{ confirmadas }}</h2>
+            </div>
+        </div>
+        
+        <div class="card mb-3" style="border-left: 4px solid #9f7aea;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Check-ins</h6>
+                <h2 class="mb-0">{{ checkins }}</h2>
+            </div>
+        </div>
+        
+        {% if evento.requer_pagamento %}
+        <div class="card mb-3" style="border-left: 4px solid #ed8936;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Aguardando Pagamento</h6>
+                <h2 class="mb-0">{{ aguardando_pagamento }}</h2>
+            </div>
+        </div>
+        
+        <div class="card mb-3" style="border-left: 4px solid #38b2ac;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Pagamentos Confirmados</h6>
+                <h2 class="mb-0">{{ pagamentos_confirmados }}</h2>
+            </div>
+        </div>
+        
+        <div class="card mb-3" style="border-left: 4px solid #48bb78;">
+            <div class="card-body">
+                <h6 class="text-muted mb-2">Receita Total</h6>
+                <h2 class="mb-0 text-success">R$ {{ "%.2f"|format(receita_total) }}</h2>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Lista de Inscrições -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-people"></i> Inscrições</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Data Inscrição</th>
+                        <th>Status</th>
+                        {% if evento.requer_pagamento %}
+                        <th>Pagamento</th>
+                        {% endif %}
+                        <th class="text-center">Check-in</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inscricao in inscricoes %}
+                    <tr>
+                        <td><strong>{{ inscricao.nome_completo }}</strong></td>
+                        <td>{{ inscricao.email }}</td>
+                        <td>{{ inscricao.telefone }}</td>
+                        <td>{{ inscricao.data_inscricao.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <span class="badge {% if inscricao.status_inscricao == 'Confirmada' %}bg-success{% elif inscricao.status_inscricao == 'Aguardando Pagamento' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ inscricao.status_inscricao }}
+                            </span>
+                        </td>
+                        {% if evento.requer_pagamento %}
+                        <td>
+                            <span class="badge {% if inscricao.status_pagamento == 'Pago' %}bg-success{% elif inscricao.status_pagamento == 'Pendente' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ inscricao.status_pagamento }}
+                            </span>
+                            {% if inscricao.comprovante_pagamento and inscricao.status_pagamento == 'Pendente' %}
+                            <br><small class="text-info">Comprovante enviado</small>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        <td class="text-center">
+                            {% if inscricao.checkin %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i> {{ inscricao.data_checkin.strftime('%H:%M') }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <form method="POST" action="{{ url_for('eventos.checkin', id=inscricao.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-{% if inscricao.checkin %}warning{% else %}success{% endif %}" 
+                                        title="{% if inscricao.checkin %}Desfazer{% else %}Fazer{% endif %} Check-in">
+                                    <i class="bi bi-{% if inscricao.checkin %}x-circle{% else %}check-circle{% endif %}"></i>
+                                </button>
+                            </form>
+                            
+                            {% if evento.requer_pagamento and inscricao.comprovante_pagamento and inscricao.status_pagamento == 'Pendente' %}
+                            <button class="btn btn-sm btn-outline-info" onclick="verComprovante('{{ inscricao.id }}')" title="Ver Comprovante">
+                                <i class="bi bi-file-earmark-image"></i>
+                            </button>
+                            <form method="POST" action="{{ url_for('eventos.confirmar_pagamento', id=inscricao.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Confirmar Pagamento">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ 8 if evento.requer_pagamento else 7 }}" class="text-center py-4 text-muted">
+                            Nenhuma inscrição ainda
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copiarLink() {
+        const link = document.getElementById('linkPublico');
+        link.select();
+        document.execCommand('copy');
+        
+        const btn = event.target.closest('button');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check"></i> Copiado!';
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+        }, 2000);
+    }
+    
+    function verComprovante(inscricaoId) {
+        // Aqui você pode implementar um modal para exibir o comprovante
+        alert('Funcionalidade de visualização de comprovante - ID: ' + inscricaoId);
+    }
+</script>
+{% endblock %}
